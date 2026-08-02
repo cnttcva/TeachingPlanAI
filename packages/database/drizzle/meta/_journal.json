@@ -15,6 +15,13 @@
       "when": 1785678887038,
       "tag": "0001_create_school_units",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785679907098,
+      "tag": "0002_create_users_and_memberships",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,8 @@
  */
 
 export * from './identity-access/schema.js';
+export * from './identity-access/user.js';
+export * from './identity-access/school-unit-membership.js';
 export * from './organization/schema.js';
 export * from './organization/school-unit.js';
 export * from './planning/schema.js';
