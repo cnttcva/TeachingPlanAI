@@ -22,6 +22,13 @@
       "when": 1785679907098,
       "tag": "0002_create_users_and_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1785681186683,
+      "tag": "0003_create_roles_and_assignments",
+      "breakpoints": true
     }
   ]
 }
