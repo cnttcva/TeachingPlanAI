@@ -7,6 +7,7 @@
 
 export * from './identity-access/schema.js';
 export * from './organization/schema.js';
+export * from './organization/school-unit.js';
 export * from './planning/schema.js';
 export * from './appendix/schema.js';
 export * from './digital-competency/schema.js';
