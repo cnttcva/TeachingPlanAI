@@ -1,0 +1,46 @@
+{
+  "name": "teaching-plan-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ứng dụng hỗ trợ xây dựng kế hoạch giáo dục có tích hợp năng lực số.",
+  "type": "module",
+  "packageManager": "pnpm@11.18.0",
+  "engines": {
+    "node": ">=24.0.0 <25.0.0",
+    "pnpm": ">=11.18.0 <12.0.0"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "build:web": "pnpm --filter web build",
+    "typecheck:web": "pnpm --filter web exec tsc --noEmit",
+    "lint:web": "pnpm --filter web lint",
+    "dev:api": "nodemon --watch apps/api/src --ext ts --exec \"pnpm build:api && node --env-file=.env apps/api/dist/main\"",
+    "build:api": "pnpm --filter \"api...\" run build",
+    "typecheck:api": "pnpm --filter api exec tsc --noEmit",
+    "lint:api": "eslint \"apps/api/{src,test}/**/*.ts\"",
+    "test:api": "pnpm --filter api test",
+    "test:e2e:api": "pnpm --filter api test:e2e",
+    "dev:worker": "nodemon --watch apps/worker/src --ext ts --exec \"pnpm build:worker && node --env-file=.env apps/worker/dist/main\"",
+    "build:worker": "pnpm --filter \"worker...\" run build",
+    "typecheck:worker": "pnpm --filter worker exec tsc --noEmit",
+    "lint:worker": "eslint \"apps/worker/{src,test}/**/*.ts\"",
+    "test:worker": "pnpm --filter worker test",
+    "test:e2e:worker": "pnpm --filter worker test:e2e",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "deps:check": "depcruise . --config .dependency-cruiser.cjs --output-type err-long"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "dependency-cruiser": "18.1.0",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.1.8",
+    "globals": "17.8.0",
+    "nodemon": "3.1.14",
+    "prettier": "3.9.6",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.65.0"
+  }
+}

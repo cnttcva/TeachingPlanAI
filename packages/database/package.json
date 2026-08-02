@@ -1,0 +1,43 @@
+{
+  "name": "@teaching-plan-ai/database",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Các thành phần truy cập và quản lý cơ sở dữ liệu dùng chung của Teaching Plan AI.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:ping": "tsx src/scripts/check-connection.ts",
+    "db:generate": "drizzle-kit generate --config=drizzle.config.ts",
+    "db:migrate": "drizzle-kit migrate --config=drizzle.config.ts",
+    "db:check": "drizzle-kit check --config=drizzle.config.ts",
+    "db:studio": "drizzle-kit studio --config=drizzle.config.ts",
+    "db:check-schema-registry": "tsx scripts/check-schema-registry.ts",
+    "db:seed": "tsx src/scripts/seed-database.ts",
+    "db:reset": "tsx src/scripts/reset-database.ts",
+    "db:reset:check": "tsx src/scripts/reset-database.ts --dry-run"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.2",
+    "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.20.3",
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.23.1"
+  }
+}

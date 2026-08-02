@@ -1,0 +1,7 @@
+/**
+ * Public API của package contracts.
+ *
+ * Chỉ các hợp đồng dữ liệu được export từ file này mới được phép
+ * sử dụng bởi Web, API, Worker và các package khác.
+ */
+export {};

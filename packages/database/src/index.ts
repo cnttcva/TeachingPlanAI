@@ -1,0 +1,9 @@
+/**
+ * Public API của package database.
+ *
+ * Chỉ các thành phần được export từ file này mới được sử dụng
+ * bởi các ứng dụng và package khác.
+ */
+
+export * from './client.js';
+export * from './schema/index.js';

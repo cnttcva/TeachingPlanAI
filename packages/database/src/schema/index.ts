@@ -1,0 +1,21 @@
+/**
+ * Public schema registry của Teaching Plan AI.
+ *
+ * Các ứng dụng và package khác chỉ sử dụng schema được export
+ * chính thức từ vị trí này.
+ */
+
+export * from './identity-access/schema.js';
+export * from './organization/schema.js';
+export * from './planning/schema.js';
+export * from './appendix/schema.js';
+export * from './digital-competency/schema.js';
+export * from './learning-design/schema.js';
+export * from './ai-orchestration/schema.js';
+export * from './dts/schema.js';
+export * from './review/schema.js';
+export * from './workflow/schema.js';
+export * from './file-template/schema.js';
+export * from './notification-job/schema.js';
+export * from './audit-operations/schema.js';
+export * from './registry.js';
