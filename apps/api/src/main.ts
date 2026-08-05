@@ -8,6 +8,8 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(AppModule);
 
+  app.enableShutdownHooks();
+
   await app.listen(environment.API_PORT);
 }
 

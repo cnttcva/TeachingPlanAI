@@ -50,6 +50,9 @@ importers:
       '@teaching-plan-ai/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
+      '@teaching-plan-ai/database':
+        specifier: workspace:*
+        version: link:../../packages/database
       reflect-metadata:
         specifier: ^0.2.2
         version: 0.2.2
