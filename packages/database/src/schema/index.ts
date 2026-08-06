@@ -7,7 +7,9 @@
 
 export * from './identity-access/schema.js';
 export * from './identity-access/user.js';
+export * from './identity-access/user-credential.js';
 export * from './identity-access/school-unit-membership.js';
+export * from './identity-access/user-session.js';
 export * from './identity-access/role.js';
 export * from './identity-access/membership-role-assignment.js';
 export * from './organization/schema.js';
