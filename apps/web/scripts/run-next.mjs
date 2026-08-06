@@ -42,6 +42,10 @@ const nextCliPath = fileURLToPath(new URL('../node_modules/next/dist/bin/next', 
 
 const nextArguments = [mode];
 
+if (mode === 'dev') {
+  nextArguments.push('--hostname', '127.0.0.1');
+}
+
 if (mode === 'dev' || mode === 'start') {
   nextArguments.push('--port', String(environment.WEB_PORT));
 }

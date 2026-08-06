@@ -1,9 +1,15 @@
 'use client';
 
+import type { CurrentContext } from '@teaching-plan-ai/contracts';
 import Link from 'next/link';
 
 import type { ReactNode, SVGProps } from 'react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import {
+  CurrentContextRequestError,
+  fetchCurrentContext,
+} from '@/features/current-context/current-context-client';
 
 type NavigationIconName =
   'dashboard' | 'planning' | 'competency' | 'knowledge' | 'review' | 'settings';
@@ -13,6 +19,73 @@ interface NavigationItem {
   readonly description: string;
   readonly icon: NavigationIconName;
   readonly active?: boolean;
+}
+
+type CurrentContextLoadState =
+  | {
+      readonly status: 'loading';
+    }
+  | {
+      readonly status: 'ready';
+      readonly value: CurrentContext;
+    }
+  | {
+      readonly status: 'unavailable';
+      readonly message: string;
+    };
+
+interface CurrentContextViewModel {
+  readonly schoolUnitName: string;
+  readonly schoolUnitDetail: string;
+  readonly userDisplayName: string;
+  readonly userRoleLabel: string;
+  readonly userInitials: string;
+}
+
+function getInitials(displayName: string): string {
+  const initials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word[0] ?? '')
+    .join('');
+
+  return initials.toLocaleUpperCase('vi-VN') || '--';
+}
+
+function createCurrentContextViewModel(state: CurrentContextLoadState): CurrentContextViewModel {
+  if (state.status === 'loading') {
+    return {
+      schoolUnitName: 'Đang tải thông tin đơn vị',
+      schoolUnitDetail: 'Đang kết nối Current Context',
+      userDisplayName: 'Đang tải người dùng',
+      userRoleLabel: 'Vui lòng chờ',
+      userInitials: '···',
+    };
+  }
+
+  if (state.status === 'unavailable') {
+    return {
+      schoolUnitName: 'Chưa có ngữ cảnh hoạt động',
+      schoolUnitDetail: state.message,
+      userDisplayName: 'Chưa xác định người dùng',
+      userRoleLabel: 'Current Context chưa sẵn sàng',
+      userInitials: '--',
+    };
+  }
+
+  const roleLabel =
+    state.value.roles.length > 0
+      ? state.value.roles.map(({ name }) => name).join(', ')
+      : 'Chưa được gán vai trò';
+
+  return {
+    schoolUnitName: state.value.schoolUnit.name,
+    schoolUnitDetail: `${state.value.schoolUnit.code} · Đang hoạt động`,
+    userDisplayName: state.value.user.displayName,
+    userRoleLabel: roleLabel,
+    userInitials: getInitials(state.value.user.displayName),
+  };
 }
 
 const navigationItems: readonly NavigationItem[] = [
@@ -148,6 +221,42 @@ function CloseIcon(props: SVGProps<SVGSVGElement>) {
 
 export function AppShell({ children }: { readonly children: ReactNode }) {
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
+  const [currentContextState, setCurrentContextState] = useState<CurrentContextLoadState>({
+    status: 'loading',
+  });
+
+  useEffect(() => {
+    const abortController = new AbortController();
+
+    void fetchCurrentContext(abortController.signal)
+      .then((currentContext) => {
+        setCurrentContextState({
+          status: 'ready',
+          value: currentContext,
+        });
+      })
+      .catch((error: unknown) => {
+        if (abortController.signal.aborted) {
+          return;
+        }
+
+        const message =
+          error instanceof CurrentContextRequestError && error.status === 404
+            ? 'Chưa có ngữ cảnh người dùng hoạt động.'
+            : 'Không thể tải thông tin Current Context.';
+
+        setCurrentContextState({
+          status: 'unavailable',
+          message,
+        });
+      });
+
+    return () => {
+      abortController.abort();
+    };
+  }, []);
+
+  const currentContextView = createCurrentContextViewModel(currentContextState);
 
   return (
     <div className="min-h-screen bg-[var(--app-background)] text-slate-900">
@@ -198,14 +307,26 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           </button>
         </div>
 
-        <div className="border-b border-white/10 px-5 py-5">
+        <div
+          className="border-b border-white/10 px-5 py-5"
+          aria-live="polite"
+          aria-busy={currentContextState.status === 'loading'}
+        >
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-200/70">
             Đơn vị sử dụng
           </p>
-          <p className="mt-2 truncate text-sm font-semibold text-white">
-            Trường học đang thiết lập
+          <p
+            className="mt-2 truncate text-sm font-semibold text-white"
+            title={currentContextView.schoolUnitName}
+          >
+            {currentContextView.schoolUnitName}
           </p>
-          <p className="mt-1 text-xs leading-5 text-blue-100/70">Môi trường phát triển nội bộ</p>
+          <p
+            className="mt-1 line-clamp-2 text-xs leading-5 text-blue-100/70"
+            title={currentContextView.schoolUnitDetail}
+          >
+            {currentContextView.schoolUnitDetail}
+          </p>
         </div>
 
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5" aria-label="Điều hướng chính">
@@ -306,14 +427,28 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                 Hệ thống hoạt động
               </span>
 
-              <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white py-1.5 pr-2 pl-1.5 shadow-sm">
+              <div
+                className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white py-1.5 pr-2 pl-1.5 shadow-sm"
+                aria-live="polite"
+                aria-busy={currentContextState.status === 'loading'}
+              >
                 <span className="grid h-9 w-9 place-items-center rounded-xl bg-blue-600 text-xs font-bold text-white">
-                  QT
+                  {currentContextView.userInitials}
                 </span>
 
-                <span className="hidden pr-1 sm:block">
-                  <span className="block text-xs font-semibold text-slate-800">Quản trị viên</span>
-                  <span className="block text-[10px] text-slate-500">Development</span>
+                <span className="hidden min-w-0 max-w-56 pr-1 sm:block">
+                  <span
+                    className="block truncate text-xs font-semibold text-slate-800"
+                    title={currentContextView.userDisplayName}
+                  >
+                    {currentContextView.userDisplayName}
+                  </span>
+                  <span
+                    className="block truncate text-[10px] text-slate-500"
+                    title={currentContextView.userRoleLabel}
+                  >
+                    {currentContextView.userRoleLabel}
+                  </span>
                 </span>
               </div>
             </div>
