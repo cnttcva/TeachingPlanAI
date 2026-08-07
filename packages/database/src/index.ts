@@ -8,3 +8,4 @@
 export * from './client.js';
 export * from './schema/index.js';
 export * from './queries/development/read-development-current-context.js';
+export * from './queries/authentication/read-session-authentication-record.js';
