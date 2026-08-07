@@ -26,6 +26,7 @@
     "@teaching-plan-ai/configuration": "workspace:*",
     "@teaching-plan-ai/contracts": "workspace:*",
     "@teaching-plan-ai/database": "workspace:*",
+    "@teaching-plan-ai/security": "workspace:*",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -55,12 +56,28 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "module": "CommonJS",
+            "moduleResolution": "Node10",
+            "ignoreDeprecations": "6.0",
+            "esModuleInterop": true,
+            "allowSyntheticDefaultImports": true,
+            "resolvePackageJsonExports": false
+          }
+        }
+      ]
     },
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@teaching-plan-ai/security$": "\u003crootDir\u003e/../../../packages/security/src/index.ts",
+      "^(\\.{1,2}/.*)\\.js$": "$1"
+    }
   }
 }
