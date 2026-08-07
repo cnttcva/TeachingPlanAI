@@ -36,6 +36,17 @@ export function loadDatabaseConnectionString(): string {
   return connectionString.trim();
 }
 
+export function loadDevelopmentAdminPassword(): string {
+  void loadDatabaseConnectionString();
+
+  const password = process.env['DEVELOPMENT_ADMIN_PASSWORD'];
+
+  if (typeof password !== 'string' || password.length === 0) {
+    throw new Error('DEVELOPMENT_ADMIN_PASSWORD is not configured.');
+  }
+
+  return password;
+}
 export function assertDevelopmentDatabaseTarget(
   connectionString: string,
 ): DevelopmentDatabaseTarget {

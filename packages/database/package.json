@@ -26,11 +26,13 @@
     "db:check": "drizzle-kit check --config=drizzle.config.ts",
     "db:studio": "drizzle-kit studio --config=drizzle.config.ts",
     "db:check-schema-registry": "tsx scripts/check-schema-registry.ts",
+    "predb:seed": "pnpm --filter @teaching-plan-ai/security run build",
     "db:seed": "tsx src/scripts/seed-database.ts",
     "db:reset": "tsx src/scripts/reset-database.ts",
     "db:reset:check": "tsx src/scripts/reset-database.ts --dry-run"
   },
   "dependencies": {
+    "@teaching-plan-ai/security": "workspace:*",
     "drizzle-orm": "^0.45.2",
     "pg": "^8.22.0"
   },

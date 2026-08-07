@@ -233,6 +233,9 @@ importers:
 
   packages/database:
     dependencies:
+      '@teaching-plan-ai/security':
+        specifier: workspace:*
+        version: link:../security
       drizzle-orm:
         specifier: ^0.45.2
         version: 0.45.2(@types/pg@8.20.3)(pg@8.22.0)

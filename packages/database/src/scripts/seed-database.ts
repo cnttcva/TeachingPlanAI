@@ -4,6 +4,7 @@ import { databaseSeeders } from '../seeds/index.js';
 import {
   assertDevelopmentDatabaseTarget,
   loadDatabaseConnectionString,
+  loadDevelopmentAdminPassword,
 } from './database-environment.js';
 
 interface PlatformState {
@@ -48,6 +49,7 @@ async function main(): Promise<void> {
   const connectionString = loadDatabaseConnectionString();
 
   const target = assertDevelopmentDatabaseTarget(connectionString);
+  const developmentAdminPassword = loadDevelopmentAdminPassword();
 
   const client = createDatabaseClient({
     connectionString,
@@ -84,6 +86,9 @@ async function main(): Promise<void> {
 
       await seeder.run({
         database: client.database,
+        secrets: {
+          developmentAdminPassword,
+        },
       });
 
       console.log(`[OK] ${seeder.name}`);
