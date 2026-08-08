@@ -11,6 +11,7 @@ import { SecurityPasswordVerifier } from './infrastructure/security-password-ver
 import { SecuritySessionTokenGenerator } from './infrastructure/security-session-token-generator';
 import { SecuritySessionTokenHasher } from './infrastructure/security-session-token-hasher';
 import { AuthenticationController } from './presentation/authentication.controller';
+import { SessionAuthenticationGuard } from './presentation/session-authentication.guard';
 
 @Module({
   imports: [DatabaseModule],
@@ -22,6 +23,7 @@ import { AuthenticationController } from './presentation/authentication.controll
     SecurityPasswordVerifier,
     SecuritySessionTokenGenerator,
     SecuritySessionTokenHasher,
+    SessionAuthenticationGuard,
     {
       provide: SessionResolverService,
       inject: [DrizzleSessionRepository, SecuritySessionTokenHasher],
@@ -55,6 +57,6 @@ import { AuthenticationController } from './presentation/authentication.controll
       ): LogoutService => new LogoutService(repository, tokenHasher),
     },
   ],
-  exports: [LoginService, LogoutService, SessionResolverService],
+  exports: [LoginService, LogoutService, SessionResolverService, SessionAuthenticationGuard],
 })
 export class AuthenticationModule {}

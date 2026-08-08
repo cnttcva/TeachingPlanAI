@@ -18,6 +18,7 @@ import {
 } from '../application/login.service';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { LogoutService } from '../application/logout.service';
+import { parseBearerToken } from './bearer-token';
 
 function parseLoginRequestBody(body: unknown): LoginRequest {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) {
@@ -46,27 +47,6 @@ function throwInvalidLoginRequest(): never {
     code: 'AUTHENTICATION_LOGIN_REQUEST_INVALID',
     message: 'email, password, and schoolUnitCode must be strings.',
   });
-}
-
-function throwAuthenticationRequired(): never {
-  throw new UnauthorizedException({
-    code: 'AUTHENTICATION_REQUIRED',
-    message: 'Authentication is required.',
-  });
-}
-
-function parseBearerToken(authorization: string | undefined): string {
-  if (typeof authorization !== 'string') {
-    throwAuthenticationRequired();
-  }
-
-  const match = /^Bearer ([^\s]+)$/i.exec(authorization);
-
-  if (match === null || match[1] === undefined) {
-    throwAuthenticationRequired();
-  }
-
-  return match[1];
 }
 
 @Controller('authentication')
@@ -104,7 +84,10 @@ export class AuthenticationController {
 
   @Post('logout')
   @HttpCode(204)
-  async logout(@Headers('authorization') authorization: string | undefined): Promise<void> {
+  async logout(
+    @Headers('authorization')
+    authorization: string | undefined,
+  ): Promise<void> {
     const sessionToken = parseBearerToken(authorization);
 
     await this.logoutService.logout(sessionToken);
