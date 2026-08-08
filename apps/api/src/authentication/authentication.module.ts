@@ -10,9 +10,11 @@ import { DrizzleSessionRepository } from './infrastructure/drizzle-session.repos
 import { SecurityPasswordVerifier } from './infrastructure/security-password-verifier';
 import { SecuritySessionTokenGenerator } from './infrastructure/security-session-token-generator';
 import { SecuritySessionTokenHasher } from './infrastructure/security-session-token-hasher';
+import { AuthenticationController } from './presentation/authentication.controller';
 
 @Module({
   imports: [DatabaseModule],
+  controllers: [AuthenticationController],
   providers: [
     DrizzleLoginRepository,
     DrizzleLogoutRepository,
