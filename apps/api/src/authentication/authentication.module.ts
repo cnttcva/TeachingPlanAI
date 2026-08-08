@@ -2,8 +2,10 @@ import { Module } from '@nestjs/common';
 
 import { DatabaseModule } from '../infrastructure/database/database.module';
 import { LoginService } from './application/login.service';
+import { LogoutService } from './application/logout.service';
 import { SessionResolverService } from './application/session-resolver.service';
 import { DrizzleLoginRepository } from './infrastructure/drizzle-login.repository';
+import { DrizzleLogoutRepository } from './infrastructure/drizzle-logout.repository';
 import { DrizzleSessionRepository } from './infrastructure/drizzle-session.repository';
 import { SecurityPasswordVerifier } from './infrastructure/security-password-verifier';
 import { SecuritySessionTokenGenerator } from './infrastructure/security-session-token-generator';
@@ -13,6 +15,7 @@ import { SecuritySessionTokenHasher } from './infrastructure/security-session-to
   imports: [DatabaseModule],
   providers: [
     DrizzleLoginRepository,
+    DrizzleLogoutRepository,
     DrizzleSessionRepository,
     SecurityPasswordVerifier,
     SecuritySessionTokenGenerator,
@@ -41,7 +44,15 @@ import { SecuritySessionTokenHasher } from './infrastructure/security-session-to
       ): LoginService =>
         new LoginService(repository, passwordVerifier, tokenGenerator, tokenHasher),
     },
+    {
+      provide: LogoutService,
+      inject: [DrizzleLogoutRepository, SecuritySessionTokenHasher],
+      useFactory: (
+        repository: DrizzleLogoutRepository,
+        tokenHasher: SecuritySessionTokenHasher,
+      ): LogoutService => new LogoutService(repository, tokenHasher),
+    },
   ],
-  exports: [LoginService, SessionResolverService],
+  exports: [LoginService, LogoutService, SessionResolverService],
 })
 export class AuthenticationModule {}
