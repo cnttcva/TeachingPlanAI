@@ -40,46 +40,10 @@ describe('CurrentContextService', () => {
     schoolUnitId: '4cca59fe-47d3-4190-ad67-66a2de7df618',
   };
 
-  it('trả về Current Context từ transitional Development repository path', async () => {
-    const findCurrentContext = jest.fn().mockResolvedValue(currentContext);
-    const findCurrentContextForIdentity = jest.fn();
-
-    const repository: CurrentContextRepository = {
-      findCurrentContext,
-      findCurrentContextForIdentity,
-    };
-
-    const service = new CurrentContextService(repository);
-
-    await expect(service.getCurrentContext()).resolves.toBe(currentContext);
-
-    expect(findCurrentContext).toHaveBeenCalledTimes(1);
-    expect(findCurrentContextForIdentity).not.toHaveBeenCalled();
-  });
-
-  it('ném lỗi nghiệp vụ khi transitional Development path không tìm thấy Current Context', async () => {
-    const findCurrentContext = jest.fn().mockResolvedValue(null);
-    const findCurrentContextForIdentity = jest.fn();
-
-    const repository: CurrentContextRepository = {
-      findCurrentContext,
-      findCurrentContextForIdentity,
-    };
-
-    const service = new CurrentContextService(repository);
-
-    await expect(service.getCurrentContext()).rejects.toBeInstanceOf(CurrentContextNotFoundError);
-
-    expect(findCurrentContext).toHaveBeenCalledTimes(1);
-    expect(findCurrentContextForIdentity).not.toHaveBeenCalled();
-  });
-
   it('trả về Current Context được scope bởi authenticated identity', async () => {
-    const findCurrentContext = jest.fn();
     const findCurrentContextForIdentity = jest.fn().mockResolvedValue(currentContext);
 
     const repository: CurrentContextRepository = {
-      findCurrentContext,
       findCurrentContextForIdentity,
     };
 
@@ -89,15 +53,12 @@ describe('CurrentContextService', () => {
 
     expect(findCurrentContextForIdentity).toHaveBeenCalledWith(identity);
     expect(findCurrentContextForIdentity).toHaveBeenCalledTimes(1);
-    expect(findCurrentContext).not.toHaveBeenCalled();
   });
 
   it('ném lỗi nghiệp vụ khi authenticated identity không có Current Context tương ứng', async () => {
-    const findCurrentContext = jest.fn();
     const findCurrentContextForIdentity = jest.fn().mockResolvedValue(null);
 
     const repository: CurrentContextRepository = {
-      findCurrentContext,
       findCurrentContextForIdentity,
     };
 
@@ -109,6 +70,5 @@ describe('CurrentContextService', () => {
 
     expect(findCurrentContextForIdentity).toHaveBeenCalledWith(identity);
     expect(findCurrentContextForIdentity).toHaveBeenCalledTimes(1);
-    expect(findCurrentContext).not.toHaveBeenCalled();
   });
 });

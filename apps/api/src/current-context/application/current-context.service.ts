@@ -12,31 +12,17 @@ export class CurrentContextNotFoundError extends Error {
   }
 }
 
-function requireCurrentContext(currentContext: CurrentContext | null): CurrentContext {
-  if (currentContext === null) {
-    throw new CurrentContextNotFoundError();
-  }
-
-  return currentContext;
-}
-
 export class CurrentContextService {
   constructor(private readonly currentContextRepository: CurrentContextRepository) {}
-
-  /**
-   * Transitional Development path retained until the HTTP controller is
-   * switched to SessionResolverService in the next integration step.
-   */
-  async getCurrentContext(): Promise<CurrentContext> {
-    const currentContext = await this.currentContextRepository.findCurrentContext();
-
-    return requireCurrentContext(currentContext);
-  }
 
   async getCurrentContextForIdentity(identity: CurrentContextIdentity): Promise<CurrentContext> {
     const currentContext =
       await this.currentContextRepository.findCurrentContextForIdentity(identity);
 
-    return requireCurrentContext(currentContext);
+    if (currentContext === null) {
+      throw new CurrentContextNotFoundError();
+    }
+
+    return currentContext;
   }
 }
