@@ -2,9 +2,15 @@
 
 import type { CurrentContext } from '@teaching-plan-ai/contracts';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 import type { ReactNode, SVGProps } from 'react';
 import { useEffect, useState } from 'react';
+
+import {
+  AuthenticationRequestError,
+  logout,
+} from '@/features/authentication/authentication-client';
 
 import {
   CurrentContextRequestError,
@@ -31,6 +37,18 @@ type CurrentContextLoadState =
     }
   | {
       readonly status: 'unavailable';
+      readonly message: string;
+    };
+
+type LogoutState =
+  | {
+      readonly status: 'idle';
+    }
+  | {
+      readonly status: 'submitting';
+    }
+  | {
+      readonly status: 'error';
       readonly message: string;
     };
 
@@ -86,6 +104,22 @@ function createCurrentContextViewModel(state: CurrentContextLoadState): CurrentC
     userRoleLabel: roleLabel,
     userInitials: getInitials(state.value.user.displayName),
   };
+}
+
+function getLogoutErrorMessage(error: unknown): string {
+  if (!(error instanceof AuthenticationRequestError)) {
+    return 'Không thể đăng xuất lúc này. Vui lòng thử lại.';
+  }
+
+  if (error.status === 502 || error.status === 503) {
+    return 'Dịch vụ đăng xuất đang tạm thời không khả dụng. Vui lòng thử lại.';
+  }
+
+  if (error.status >= 500) {
+    return 'Không thể hoàn tất đăng xuất lúc này. Vui lòng thử lại.';
+  }
+
+  return 'Không thể hoàn tất đăng xuất. Vui lòng thử lại.';
 }
 
 const navigationItems: readonly NavigationItem[] = [
@@ -220,9 +254,13 @@ function CloseIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 export function AppShell({ children }: { readonly children: ReactNode }) {
+  const router = useRouter();
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [currentContextState, setCurrentContextState] = useState<CurrentContextLoadState>({
     status: 'loading',
+  });
+  const [logoutState, setLogoutState] = useState<LogoutState>({
+    status: 'idle',
   });
 
   useEffect(() => {
@@ -240,6 +278,15 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           return;
         }
 
+        if (
+          error instanceof CurrentContextRequestError &&
+          error.status === 401 &&
+          error.code === 'AUTHENTICATION_REQUIRED'
+        ) {
+          router.replace('/login');
+          return;
+        }
+
         const message =
           error instanceof CurrentContextRequestError && error.status === 404
             ? 'Chưa có ngữ cảnh người dùng hoạt động.'
@@ -254,7 +301,29 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
     return () => {
       abortController.abort();
     };
-  }, []);
+  }, [router]);
+
+  async function handleLogout() {
+    if (logoutState.status === 'submitting') {
+      return;
+    }
+
+    setLogoutState({
+      status: 'submitting',
+    });
+
+    try {
+      await logout();
+
+      setMobileNavigationOpen(false);
+      router.replace('/login');
+    } catch (error: unknown) {
+      setLogoutState({
+        status: 'error',
+        message: getLogoutErrorMessage(error),
+      });
+    }
+  }
 
   const currentContextView = createCurrentContextViewModel(currentContextState);
 
@@ -396,6 +465,21 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
               Web, API và Worker ổn định
             </div>
           </div>
+
+          <button
+            type="button"
+            disabled={logoutState.status === 'submitting'}
+            className="mt-3 flex h-11 w-full items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] px-4 text-xs font-bold text-white transition hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={() => void handleLogout()}
+          >
+            {logoutState.status === 'submitting' ? 'Đang đăng xuất...' : 'Đăng xuất'}
+          </button>
+
+          {logoutState.status === 'error' && (
+            <p role="alert" aria-live="polite" className="mt-2 text-xs leading-5 text-red-200">
+              {logoutState.message}
+            </p>
+          )}
         </div>
       </aside>
 

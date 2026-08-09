@@ -64,3 +64,34 @@ export async function login(input: LoginInput): Promise<void> {
 
   throw new AuthenticationRequestError(response.status, code, message);
 }
+export async function logout(): Promise<void> {
+  const response = await fetch('/api/authentication/logout', {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  if (response.status === 204) {
+    return;
+  }
+
+  const payload = await readJson(response);
+
+  let code = `AUTHENTICATION_HTTP_${response.status}`;
+  let message = 'Không thể đăng xuất khỏi Teaching Plan AI.';
+
+  if (isRecord(payload)) {
+    if (typeof payload['code'] === 'string') {
+      code = payload['code'];
+    }
+
+    if (typeof payload['message'] === 'string') {
+      message = payload['message'];
+    }
+  }
+
+  throw new AuthenticationRequestError(response.status, code, message);
+}
