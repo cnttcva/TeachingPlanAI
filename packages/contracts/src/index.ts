@@ -6,3 +6,4 @@
  */
 
 export * from './current-context.js';
+export * from './education-plan.js';
