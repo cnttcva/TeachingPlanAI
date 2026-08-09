@@ -22,6 +22,23 @@ export function getUpstreamApiUrl(pathname: string): URL {
   return new URL(normalizedPathname, normalizedBaseUrl);
 }
 
+export async function readSessionToken(): Promise<string | null> {
+  const cookieStore = await cookies();
+
+  const sessionToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+
+  if (typeof sessionToken !== 'string' || sessionToken.length === 0) {
+    return null;
+  }
+
+  /*
+   * Opaque-token validation remains authoritative in the API
+   * SessionResolver. The Web BFF only transports the cookie value
+   * across the trusted server-to-server boundary.
+   */
+  return sessionToken;
+}
+
 export async function setSessionCookie(sessionToken: string, expiresAt: string): Promise<void> {
   const expires = new Date(expiresAt);
 
