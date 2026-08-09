@@ -56,3 +56,16 @@ export async function setSessionCookie(sessionToken: string, expiresAt: string):
     expires,
   });
 }
+
+export async function clearSessionCookie(): Promise<void> {
+  const cookieStore = await cookies();
+
+  cookieStore.set(SESSION_COOKIE_NAME, '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    expires: new Date(0),
+    maxAge: 0,
+  });
+}
