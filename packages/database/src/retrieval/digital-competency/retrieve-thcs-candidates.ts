@@ -158,6 +158,31 @@ function findMatchedPhrases(
   );
 }
 
+const digitalInteractionAnchorPhrases = [
+  'công nghệ số',
+  'công cụ số',
+  'môi trường số',
+  'nền tảng số',
+  'nền tảng trực tuyến',
+  'trực tuyến',
+  'ứng dụng số',
+  'ứng dụng trực tuyến',
+  'thư điện tử',
+  'email',
+  'nhắn tin',
+  'tin nhắn',
+  'chat',
+  'họp trực tuyến',
+  'mạng xã hội',
+] as const;
+
+export function hasDigitalInteractionEvidenceAnchor(value: string): boolean {
+  const normalized = normalizeSearchText(value);
+
+  return digitalInteractionAnchorPhrases.some((anchor) =>
+    containsNormalizedPhrase(normalized, anchor),
+  );
+}
 function subjectMatchesPriority(subjectName: string, prioritySubjects: readonly string[]): boolean {
   const normalizedSubject = normalizeSearchText(subjectName);
 
@@ -436,6 +461,15 @@ export async function retrieveThcsDigitalCompetencyCandidates(
     const matchedKeywords = findMatchedPhrases(normalizedPlanCorpus, triggerKeywords);
 
     if (matchedKeywords.length === 0) {
+      continue;
+    }
+
+    if (
+      component.componentCode === '2.1' &&
+      !hasDigitalInteractionEvidenceAnchor(
+        [input.contentText, input.conditions.additionalNotes].join(' '),
+      )
+    ) {
       continue;
     }
 
