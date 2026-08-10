@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 const overviewMetrics = [
   {
     label: 'Kế hoạch giáo dục',
@@ -146,13 +148,12 @@ export default function Home() {
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                disabled
-                className="h-12 rounded-2xl bg-blue-700 px-5 text-sm font-bold text-white opacity-80 shadow-lg shadow-blue-700/20"
+              <Link
+                href="/education-plans"
+                className="flex h-12 items-center justify-center rounded-2xl bg-blue-700 px-5 text-sm font-bold text-white shadow-lg shadow-blue-700/20 transition hover:bg-blue-800"
               >
                 Tạo kế hoạch đầu tiên
-              </button>
+              </Link>
 
               <button
                 type="button"
@@ -164,7 +165,7 @@ export default function Home() {
             </div>
 
             <p className="mt-3 text-xs text-slate-500">
-              Các nút nghiệp vụ sẽ được kích hoạt trong giai đoạn phát triển chức năng tiếp theo.
+              Chức năng tạo Kế hoạch giáo dục đã sẵn sàng để bắt đầu sử dụng.
             </p>
           </div>
 

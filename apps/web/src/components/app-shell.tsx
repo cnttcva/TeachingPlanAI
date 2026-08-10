@@ -2,7 +2,7 @@
 
 import type { CurrentContext } from '@teaching-plan-ai/contracts';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import type { ReactNode, SVGProps } from 'react';
 import { useEffect, useState } from 'react';
@@ -24,7 +24,7 @@ interface NavigationItem {
   readonly label: string;
   readonly description: string;
   readonly icon: NavigationIconName;
-  readonly active?: boolean;
+  readonly href?: string;
 }
 
 type CurrentContextLoadState =
@@ -127,12 +127,13 @@ const navigationItems: readonly NavigationItem[] = [
     label: 'Tổng quan',
     description: 'Không gian làm việc',
     icon: 'dashboard',
-    active: true,
+    href: '/',
   },
   {
     label: 'Kế hoạch giáo dục',
     description: 'Quản lý và cập nhật',
     icon: 'planning',
+    href: '/education-plans',
   },
   {
     label: 'Năng lực số',
@@ -255,6 +256,7 @@ function CloseIcon(props: SVGProps<SVGSVGElement>) {
 
 export function AppShell({ children }: { readonly children: ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
   const [currentContextState, setCurrentContextState] = useState<CurrentContextLoadState>({
     status: 'loading',
@@ -400,12 +402,18 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
 
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5" aria-label="Điều hướng chính">
           {navigationItems.map((item) => {
+            const isActive =
+              item.href !== undefined &&
+              (item.href === '/'
+                ? pathname === '/'
+                : pathname === item.href || pathname.startsWith(item.href + '/'));
+
             const content = (
               <>
                 <span
                   className={[
                     'grid h-10 w-10 shrink-0 place-items-center rounded-xl',
-                    item.active ? 'bg-white/15 text-white' : 'bg-white/[0.06] text-blue-100',
+                    isActive ? 'bg-white/15 text-white' : 'bg-white/[0.06] text-blue-100',
                   ].join(' ')}
                 >
                   <NavigationIcon name={item.icon} className="h-5 w-5" />
@@ -416,14 +424,14 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
                   <span
                     className={[
                       'mt-0.5 block truncate text-[11px]',
-                      item.active ? 'text-blue-100' : 'text-blue-200/60',
+                      isActive ? 'text-blue-100' : 'text-blue-200/60',
                     ].join(' ')}
                   >
                     {item.description}
                   </span>
                 </span>
 
-                {!item.active && (
+                {item.href === undefined && (
                   <span className="rounded-full border border-white/10 bg-white/[0.06] px-2 py-1 text-[9px] font-bold uppercase tracking-wide text-blue-100/70">
                     Sắp có
                   </span>
@@ -431,13 +439,18 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
               </>
             );
 
-            if (item.active) {
+            if (item.href !== undefined) {
               return (
                 <Link
                   key={item.label}
-                  href="/"
-                  aria-current="page"
-                  className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 px-3 py-2.5 shadow-sm transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={[
+                    'flex items-center gap-3 rounded-2xl border px-3 py-2.5 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70',
+                    isActive
+                      ? 'border-white/10 bg-white/10 hover:bg-white/15'
+                      : 'border-transparent hover:bg-white/[0.07]',
+                  ].join(' ')}
                   onClick={() => setMobileNavigationOpen(false)}
                 >
                   {content}

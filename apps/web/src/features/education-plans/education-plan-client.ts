@@ -1,0 +1,130 @@
+import type {
+  CreateEducationPlanRequest,
+  EducationPlan,
+  EducationPlanStatus,
+} from '@teaching-plan-ai/contracts';
+
+type UnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isEducationPlanStatus(value: unknown): value is EducationPlanStatus {
+  return value === 'DRAFT' || value === 'FINALIZED';
+}
+
+function isEducationPlan(value: unknown): value is EducationPlan {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['id'] === 'string' &&
+    typeof value['title'] === 'string' &&
+    typeof value['academicYear'] === 'string' &&
+    typeof value['subjectName'] === 'string' &&
+    typeof value['gradeLevel'] === 'number' &&
+    isEducationPlanStatus(value['status']) &&
+    typeof value['revision'] === 'number' &&
+    typeof value['createdAt'] === 'string' &&
+    typeof value['updatedAt'] === 'string' &&
+    (typeof value['finalizedAt'] === 'string' || value['finalizedAt'] === null)
+  );
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+export class EducationPlanRequestError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+
+    this.name = 'EducationPlanRequestError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function createRequestError(response: Response, payload: unknown): EducationPlanRequestError {
+  let code = `EDUCATION_PLAN_HTTP_${response.status}`;
+  let message = 'Không thể xử lý Kế hoạch giáo dục.';
+
+  if (isRecord(payload)) {
+    if (typeof payload['code'] === 'string') {
+      code = payload['code'];
+    }
+
+    if (typeof payload['message'] === 'string') {
+      message = payload['message'];
+    }
+  }
+
+  return new EducationPlanRequestError(response.status, code, message);
+}
+
+export async function listEducationPlans(): Promise<readonly EducationPlan[]> {
+  const response = await fetch('/api/education-plans', {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!Array.isArray(payload) || !payload.every(isEducationPlan)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Danh sách Kế hoạch giáo dục nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function createEducationPlan(
+  input: CreateEducationPlanRequest,
+): Promise<EducationPlan> {
+  const response = await fetch('/api/education-plans', {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlan(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Kế hoạch giáo dục vừa tạo có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
