@@ -105,6 +105,11 @@ export const digitalCompetencyFrameworkVersions = digitalCompetencySchema.table(
       length: 64,
     }),
 
+    mappingRules: jsonb('mapping_rules')
+      .$type<readonly string[]>()
+      .default(sql`'[]'::jsonb`)
+      .notNull(),
+
     activatedAt: timestamp('activated_at', {
       withTimezone: true,
       mode: 'date',

@@ -64,6 +64,13 @@
       "when": 1786332764245,
       "tag": "0008_create_digital_competency_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1786334353345,
+      "tag": "0009_add_framework_mapping_rules",
+      "breakpoints": true
     }
   ]
 }

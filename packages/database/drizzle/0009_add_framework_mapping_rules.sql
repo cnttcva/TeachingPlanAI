@@ -1,0 +1,1 @@
+ALTER TABLE "digital_competency"."framework_versions" ADD COLUMN "mapping_rules" jsonb DEFAULT '[]'::jsonb NOT NULL;
