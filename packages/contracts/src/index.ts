@@ -9,3 +9,4 @@ export * from './current-context.js';
 export * from './education-plan.js';
 
 export * from './education-plan-digital-competency.js';
+export * from './education-plan-pedagogical-suggestion.js';
