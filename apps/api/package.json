@@ -27,6 +27,7 @@
     "@teaching-plan-ai/contracts": "workspace:*",
     "@teaching-plan-ai/database": "workspace:*",
     "@teaching-plan-ai/security": "workspace:*",
+    "mammoth": "^1.12.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -76,7 +77,7 @@
     "coverageDirectory": "../coverage",
     "testEnvironment": "node",
     "moduleNameMapper": {
-      "^@teaching-plan-ai/security$": "\u003crootDir\u003e/../../../packages/security/src/index.ts",
+      "^@teaching-plan-ai/security$": "<rootDir>/../../../packages/security/src/index.ts",
       "^(\\.{1,2}/.*)\\.js$": "$1"
     }
   }

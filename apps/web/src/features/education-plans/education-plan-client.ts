@@ -197,3 +197,51 @@ export async function updateEducationPlanContent(
 
   return payload;
 }
+export const educationPlanDocxMaximumFileSizeBytes = 10 * 1024 * 1024;
+
+export async function importEducationPlanDocx(
+  id: string,
+  file: File,
+): Promise<EducationPlanDetail> {
+  if (
+    file.size <= 0 ||
+    file.size > educationPlanDocxMaximumFileSizeBytes ||
+    !file.name.toLowerCase().endsWith('.docx')
+  ) {
+    throw new EducationPlanRequestError(
+      400,
+      'EDUCATION_PLAN_DOCUMENT_INVALID',
+      'Chỉ chấp nhận file .docx có dung lượng không quá 10 MB.',
+    );
+  }
+
+  const formData = new FormData();
+
+  formData.append('file', file, file.name);
+
+  const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}/import-docx`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: formData,
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanDetail(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Kế hoạch giáo dục sau khi nhập Word có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}

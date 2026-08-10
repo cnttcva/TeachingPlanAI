@@ -4,6 +4,7 @@ import { AuthenticationModule } from '../authentication/authentication.module';
 import { DatabaseModule } from '../infrastructure/database/database.module';
 import { EducationPlanService } from './application/education-plan.service';
 import { DrizzleEducationPlanRepository } from './infrastructure/drizzle-education-plan.repository';
+import { MammothDocxTextExtractor } from './infrastructure/mammoth-docx-text-extractor';
 import { EducationPlanController } from './presentation/education-plan.controller';
 
 @Module({
@@ -11,11 +12,14 @@ import { EducationPlanController } from './presentation/education-plan.controlle
   controllers: [EducationPlanController],
   providers: [
     DrizzleEducationPlanRepository,
+    MammothDocxTextExtractor,
     {
       provide: EducationPlanService,
-      inject: [DrizzleEducationPlanRepository],
-      useFactory: (repository: DrizzleEducationPlanRepository): EducationPlanService =>
-        new EducationPlanService(repository),
+      inject: [DrizzleEducationPlanRepository, MammothDocxTextExtractor],
+      useFactory: (
+        repository: DrizzleEducationPlanRepository,
+        documentTextExtractor: MammothDocxTextExtractor,
+      ): EducationPlanService => new EducationPlanService(repository, documentTextExtractor),
     },
   ],
 })

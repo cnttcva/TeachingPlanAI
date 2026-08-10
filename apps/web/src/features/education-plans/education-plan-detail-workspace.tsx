@@ -5,12 +5,13 @@ import type { EducationPlanDetail } from '@teaching-plan-ai/contracts';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-import type { FormEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 
 import {
   EducationPlanRequestError,
   getEducationPlan,
+  importEducationPlanDocx,
   updateEducationPlanContent,
 } from './education-plan-client';
 
@@ -46,6 +47,21 @@ type SaveState =
       readonly message: string;
     };
 
+type ImportState =
+  | {
+      readonly status: 'idle';
+    }
+  | {
+      readonly status: 'importing';
+    }
+  | {
+      readonly status: 'imported';
+    }
+  | {
+      readonly status: 'error';
+      readonly message: string;
+    };
+
 function getErrorMessage(error: unknown): string {
   if (!(error instanceof EducationPlanRequestError)) {
     return 'Không thể hoàn tất yêu cầu. Vui lòng thử lại.';
@@ -74,6 +90,10 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
   });
 
   const [saveState, setSaveState] = useState<SaveState>({
+    status: 'idle',
+  });
+
+  const [importState, setImportState] = useState<ImportState>({
     status: 'idle',
   });
 
@@ -116,6 +136,54 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
     };
   }, [planId, router]);
 
+  async function handleDocxImport(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+
+    input.value = '';
+
+    if (
+      file === undefined ||
+      loadState.status !== 'ready' ||
+      loadState.plan.status !== 'DRAFT' ||
+      importState.status === 'importing'
+    ) {
+      return;
+    }
+
+    setImportState({
+      status: 'importing',
+    });
+
+    try {
+      const updated = await importEducationPlanDocx(planId, file);
+
+      setLoadState({
+        status: 'ready',
+        plan: updated,
+      });
+
+      setContentText(updated.contentText ?? '');
+
+      setSaveState({
+        status: 'idle',
+      });
+
+      setImportState({
+        status: 'imported',
+      });
+    } catch (error: unknown) {
+      if (error instanceof EducationPlanRequestError && error.status === 401) {
+        router.replace('/login');
+        return;
+      }
+
+      setImportState({
+        status: 'error',
+        message: getErrorMessage(error),
+      });
+    }
+  }
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -243,6 +311,51 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
           </span>
         </div>
 
+        <div className="mt-6 rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-bold text-slate-900">Nhập nội dung từ Microsoft Word</p>
+
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                Chọn file .docx tối đa 10 MB. Nội dung văn bản sẽ được trích xuất và lưu vào kế
+                hoạch hiện tại.
+              </p>
+            </div>
+
+            <label
+              className={[
+                'inline-flex h-11 shrink-0 items-center justify-center rounded-2xl px-5 text-sm font-bold transition',
+                editable && importState.status !== 'importing'
+                  ? 'cursor-pointer bg-white text-blue-700 shadow-sm ring-1 ring-blue-200 hover:bg-blue-50'
+                  : 'cursor-not-allowed bg-slate-100 text-slate-400',
+              ].join(' ')}
+            >
+              {importState.status === 'importing'
+                ? 'Đang đọc file Word...'
+                : 'Nhập từ Word (.docx)'}
+
+              <input
+                type="file"
+                accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                disabled={!editable || importState.status === 'importing'}
+                onChange={handleDocxImport}
+                className="sr-only"
+              />
+            </label>
+          </div>
+
+          {importState.status === 'imported' && (
+            <p role="status" className="mt-3 text-sm font-semibold text-emerald-700">
+              Đã nhập và lưu nội dung từ file Word thành công.
+            </p>
+          )}
+
+          {importState.status === 'error' && (
+            <p role="alert" className="mt-3 text-sm font-semibold text-red-700">
+              {importState.message}
+            </p>
+          )}
+        </div>
         <textarea
           name="contentText"
           required
@@ -255,6 +368,12 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
 
             if (saveState.status !== 'idle') {
               setSaveState({
+                status: 'idle',
+              });
+            }
+
+            if (importState.status !== 'idle') {
+              setImportState({
                 status: 'idle',
               });
             }

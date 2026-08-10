@@ -7,6 +7,10 @@ import type {
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import type {
+  EducationPlanDocumentSource,
+  EducationPlanDocumentTextExtractor,
+} from './document-text-extractor-port';
+import type {
   EducationPlanOwnerScope,
   EducationPlanRepository,
 } from './education-plan.repository-port';
@@ -14,6 +18,8 @@ import type {
 type UnknownRecord = Record<string, unknown>;
 
 const educationPlanContentMaximumLength = 500_000;
+
+export const educationPlanDocxMaximumFileSize = 10 * 1024 * 1024;
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -28,6 +34,13 @@ export class EducationPlanNotFoundError extends Error {
   constructor() {
     super('Education Plan was not found.');
     this.name = 'EducationPlanNotFoundError';
+  }
+}
+
+export class EducationPlanDocumentImportError extends Error {
+  constructor() {
+    super('Education Plan DOCX document is invalid.');
+    this.name = 'EducationPlanDocumentImportError';
   }
 }
 
@@ -130,6 +143,7 @@ function getOwnerScope(principal: AuthenticatedPrincipal): EducationPlanOwnerSco
 export class EducationPlanService {
   constructor(
     private readonly educationPlanRepository: EducationPlanRepository,
+    private readonly documentTextExtractor: EducationPlanDocumentTextExtractor,
     private readonly now: () => Date = () => new Date(),
   ) {}
 
@@ -182,5 +196,42 @@ export class EducationPlanService {
     }
 
     return plan;
+  }
+
+  async importDocx(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    document: EducationPlanDocumentSource,
+  ): Promise<EducationPlanDetail> {
+    validatePlanId(id);
+
+    if (
+      document.size <= 0 ||
+      document.size > educationPlanDocxMaximumFileSize ||
+      document.bytes.byteLength !== document.size ||
+      !document.fileName.toLowerCase().endsWith('.docx')
+    ) {
+      throw new EducationPlanDocumentImportError();
+    }
+
+    let contentText: string;
+
+    try {
+      contentText = await this.documentTextExtractor.extract(document);
+    } catch {
+      throw new EducationPlanDocumentImportError();
+    }
+
+    try {
+      return await this.updateContent(principal, id, {
+        contentText,
+      });
+    } catch (error: unknown) {
+      if (error instanceof EducationPlanValidationError) {
+        throw new EducationPlanDocumentImportError();
+      }
+
+      throw error;
+    }
   }
 }

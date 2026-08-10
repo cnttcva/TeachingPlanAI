@@ -9,19 +9,26 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
   Patch,
   Post,
   Req,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import { SessionAuthenticationGuard } from '../../authentication/presentation/session-authentication.guard';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import {
+  educationPlanDocxMaximumFileSize,
+  EducationPlanDocumentImportError,
   EducationPlanNotFoundError,
   EducationPlanService,
   EducationPlanValidationError,
@@ -31,11 +38,25 @@ interface AuthenticatedRequest extends Request {
   readonly authenticatedPrincipal: AuthenticatedPrincipal;
 }
 
+interface UploadedEducationPlanDocument {
+  readonly buffer: Buffer;
+  readonly originalname: string;
+  readonly mimetype: string;
+  readonly size: number;
+}
+
 function throwHttpApplicationError(error: unknown): never {
   if (error instanceof EducationPlanValidationError) {
     throw new BadRequestException({
       code: 'EDUCATION_PLAN_REQUEST_INVALID',
       message: 'Thông tin Kế hoạch giáo dục chưa hợp lệ.',
+    });
+  }
+
+  if (error instanceof EducationPlanDocumentImportError) {
+    throw new BadRequestException({
+      code: 'EDUCATION_PLAN_DOCUMENT_INVALID',
+      message: 'File Word không hợp lệ, không có nội dung hoặc vượt quá giới hạn cho phép.',
     });
   }
 
@@ -95,6 +116,40 @@ export class EducationPlanController {
         id,
         body,
       );
+    } catch (error: unknown) {
+      return throwHttpApplicationError(error);
+    }
+  }
+
+  @Post(':id/import-docx')
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: {
+        files: 1,
+        fileSize: educationPlanDocxMaximumFileSize,
+      },
+    }),
+  )
+  async importDocx(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @UploadedFile() file: UploadedEducationPlanDocument | undefined,
+  ): Promise<EducationPlanDetail> {
+    if (file === undefined) {
+      throw new BadRequestException({
+        code: 'EDUCATION_PLAN_DOCUMENT_REQUIRED',
+        message: 'Chưa chọn file Word để nhập.',
+      });
+    }
+
+    try {
+      return await this.educationPlanService.importDocx(request.authenticatedPrincipal, id, {
+        fileName: file.originalname,
+        mimeType: file.mimetype,
+        size: file.size,
+        bytes: new Uint8Array(file.buffer),
+      });
     } catch (error: unknown) {
       return throwHttpApplicationError(error);
     }
