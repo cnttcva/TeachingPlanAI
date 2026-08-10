@@ -22,6 +22,7 @@ export * from './learning-design/schema.js';
 export * from './ai-orchestration/schema.js';
 export * from './dts/schema.js';
 export * from './review/schema.js';
+export * from './review/pedagogical-review.js';
 export * from './workflow/schema.js';
 export * from './file-template/schema.js';
 export * from './notification-job/schema.js';

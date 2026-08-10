@@ -71,6 +71,13 @@
       "when": 1786334353345,
       "tag": "0009_add_framework_mapping_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1786368122133,
+      "tag": "0010_create_pedagogical_review_workflow",
+      "breakpoints": true
     }
   ]
 }
