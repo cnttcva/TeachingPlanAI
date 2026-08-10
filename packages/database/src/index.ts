@@ -20,3 +20,5 @@ export * from './queries/planning/update-education-plan-content.js';
 export * from './queries/planning/update-education-plan-conditions.js';
 
 export * from './importers/digital-competency/import-thcs-framework.js';
+
+export * from './retrieval/digital-competency/retrieve-thcs-candidates.js';
