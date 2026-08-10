@@ -1,7 +1,12 @@
-import type { EducationPlan as EducationPlanContract } from '@teaching-plan-ai/contracts';
+import type {
+  EducationPlan as EducationPlanContract,
+  EducationPlanDetail,
+} from '@teaching-plan-ai/contracts';
 import {
   createEducationPlan,
   listEducationPlansByOwner,
+  readEducationPlanById,
+  updateEducationPlanContent,
   type EducationPlan as DatabaseEducationPlan,
 } from '@teaching-plan-ai/database';
 import { Injectable } from '@nestjs/common';
@@ -10,6 +15,8 @@ import type {
   CreateEducationPlanRecord,
   EducationPlanOwnerScope,
   EducationPlanRepository,
+  ReadEducationPlanRecord,
+  UpdateEducationPlanContentRecord,
 } from '../application/education-plan.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { DatabaseService } from '../../infrastructure/database/database.service';
@@ -29,6 +36,13 @@ function toContract(row: DatabaseEducationPlan): EducationPlanContract {
   };
 }
 
+function toDetailContract(row: DatabaseEducationPlan): EducationPlanDetail {
+  return {
+    ...toContract(row),
+    contentText: row.contentText,
+  };
+}
+
 @Injectable()
 export class DrizzleEducationPlanRepository implements EducationPlanRepository {
   constructor(private readonly databaseService: DatabaseService) {}
@@ -43,5 +57,19 @@ export class DrizzleEducationPlanRepository implements EducationPlanRepository {
     const rows = await listEducationPlansByOwner(this.databaseService.database, scope);
 
     return rows.map(toContract);
+  }
+
+  async readById(input: ReadEducationPlanRecord): Promise<EducationPlanDetail | null> {
+    const row = await readEducationPlanById(this.databaseService.database, input);
+
+    return row === null ? null : toDetailContract(row);
+  }
+
+  async updateContent(
+    input: UpdateEducationPlanContentRecord,
+  ): Promise<EducationPlanDetail | null> {
+    const row = await updateEducationPlanContent(this.databaseService.database, input);
+
+    return row === null ? null : toDetailContract(row);
   }
 }

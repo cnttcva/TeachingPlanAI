@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import type { EducationPlan } from '@teaching-plan-ai/contracts';
 
 import type { FormEvent } from 'react';
@@ -342,6 +344,12 @@ export function EducationPlanWorkspace() {
                     <span className="w-fit shrink-0 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700">
                       {plan.status === 'DRAFT' ? 'Bản nháp' : 'Đã chốt'}
                     </span>
+                    <Link
+                      href={'/education-plans/' + plan.id}
+                      className="w-fit shrink-0 rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-800"
+                    >
+                      Mở nội dung
+                    </Link>
                   </div>
                 </article>
               ))}

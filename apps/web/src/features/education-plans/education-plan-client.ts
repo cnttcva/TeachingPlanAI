@@ -1,7 +1,9 @@
 import type {
   CreateEducationPlanRequest,
   EducationPlan,
+  EducationPlanDetail,
   EducationPlanStatus,
+  UpdateEducationPlanContentRequest,
 } from '@teaching-plan-ai/contracts';
 
 type UnknownRecord = Record<string, unknown>;
@@ -30,6 +32,14 @@ function isEducationPlan(value: unknown): value is EducationPlan {
     typeof value['createdAt'] === 'string' &&
     typeof value['updatedAt'] === 'string' &&
     (typeof value['finalizedAt'] === 'string' || value['finalizedAt'] === null)
+  );
+}
+
+function isEducationPlanDetail(value: unknown): value is EducationPlanDetail {
+  return (
+    isEducationPlan(value) &&
+    isRecord(value) &&
+    (typeof value['contentText'] === 'string' || value['contentText'] === null)
   );
 }
 
@@ -123,6 +133,65 @@ export async function createEducationPlan(
       502,
       'EDUCATION_PLAN_INVALID_RESPONSE',
       'Kế hoạch giáo dục vừa tạo có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function getEducationPlan(id: string): Promise<EducationPlanDetail> {
+  const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanDetail(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Nội dung Kế hoạch giáo dục nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function updateEducationPlanContent(
+  id: string,
+  input: UpdateEducationPlanContentRequest,
+): Promise<EducationPlanDetail> {
+  const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanDetail(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Kế hoạch giáo dục sau khi lưu có dữ liệu không hợp lệ.',
     );
   }
 

@@ -1,4 +1,4 @@
-import type { EducationPlan } from '@teaching-plan-ai/contracts';
+import type { EducationPlan, EducationPlanDetail } from '@teaching-plan-ai/contracts';
 
 export interface CreateEducationPlanRecord {
   readonly schoolUnitId: string;
@@ -15,8 +15,21 @@ export interface EducationPlanOwnerScope {
   readonly ownerMembershipId: string;
 }
 
+export interface ReadEducationPlanRecord extends EducationPlanOwnerScope {
+  readonly id: string;
+}
+
+export interface UpdateEducationPlanContentRecord extends ReadEducationPlanRecord {
+  readonly contentText: string;
+  readonly updatedAt: Date;
+}
+
 export interface EducationPlanRepository {
   create(input: CreateEducationPlanRecord): Promise<EducationPlan>;
 
   listByOwner(scope: EducationPlanOwnerScope): Promise<readonly EducationPlan[]>;
+
+  readById(input: ReadEducationPlanRecord): Promise<EducationPlanDetail | null>;
+
+  updateContent(input: UpdateEducationPlanContentRecord): Promise<EducationPlanDetail | null>;
 }

@@ -1,17 +1,33 @@
-import type { CreateEducationPlanRequest, EducationPlan } from '@teaching-plan-ai/contracts';
+import type {
+  CreateEducationPlanRequest,
+  EducationPlan,
+  EducationPlanDetail,
+  UpdateEducationPlanContentRequest,
+} from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import type {
-  EducationPlanRepository,
   EducationPlanOwnerScope,
+  EducationPlanRepository,
 } from './education-plan.repository-port';
 
 type UnknownRecord = Record<string, unknown>;
+
+const educationPlanContentMaximumLength = 500_000;
+
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export class EducationPlanValidationError extends Error {
   constructor() {
     super('Education Plan request is invalid.');
     this.name = 'EducationPlanValidationError';
+  }
+}
+
+export class EducationPlanNotFoundError extends Error {
+  constructor() {
+    super('Education Plan was not found.');
+    this.name = 'EducationPlanNotFoundError';
   }
 }
 
@@ -76,6 +92,34 @@ function parseCreateRequest(value: unknown): CreateEducationPlanRequest {
   };
 }
 
+function parseUpdateContentRequest(value: unknown): UpdateEducationPlanContentRequest {
+  if (!isRecord(value)) {
+    throw new EducationPlanValidationError();
+  }
+
+  const contentText = value['contentText'];
+
+  if (
+    typeof contentText !== 'string' ||
+    contentText.trim().length === 0 ||
+    contentText.length > educationPlanContentMaximumLength
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  return {
+    contentText,
+  };
+}
+
+function validatePlanId(id: string): string {
+  if (!uuidPattern.test(id)) {
+    throw new EducationPlanNotFoundError();
+  }
+
+  return id;
+}
+
 function getOwnerScope(principal: AuthenticatedPrincipal): EducationPlanOwnerScope {
   return {
     schoolUnitId: principal.schoolUnitId,
@@ -104,5 +148,39 @@ export class EducationPlanService {
 
   async list(principal: AuthenticatedPrincipal): Promise<readonly EducationPlan[]> {
     return await this.educationPlanRepository.listByOwner(getOwnerScope(principal));
+  }
+
+  async getById(principal: AuthenticatedPrincipal, id: string): Promise<EducationPlanDetail> {
+    const plan = await this.educationPlanRepository.readById({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+    });
+
+    if (plan === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    return plan;
+  }
+
+  async updateContent(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    request: unknown,
+  ): Promise<EducationPlanDetail> {
+    const input = parseUpdateContentRequest(request);
+
+    const plan = await this.educationPlanRepository.updateContent({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+      contentText: input.contentText,
+      updatedAt: this.now(),
+    });
+
+    if (plan === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    return plan;
   }
 }
