@@ -57,6 +57,13 @@
       "when": 1786331672629,
       "tag": "0007_add_education_plan_conditions",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1786332764245,
+      "tag": "0008_create_digital_competency_catalog",
+      "breakpoints": true
     }
   ]
 }

@@ -27,3 +27,4 @@ export * from './file-template/schema.js';
 export * from './notification-job/schema.js';
 export * from './audit-operations/schema.js';
 export * from './registry.js';
+export * from './digital-competency/catalog.js';
