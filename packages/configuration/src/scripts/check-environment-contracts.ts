@@ -42,6 +42,27 @@ if (apiEnvironment.API_PORT !== 3001 || apiEnvironment.MAIL_SECURE !== false) {
   throw new Error('API environment parsing failed.');
 }
 
+if (
+  apiEnvironment.GEMINI_API_KEY !== undefined ||
+  apiEnvironment.GEMINI_MODEL !== 'gemini-3.6-flash'
+) {
+  throw new Error('API Gemini optional/default environment parsing failed.');
+}
+
+const apiEnvironmentWithGemini = parseApiEnvironment({
+  NODE_ENV: 'development',
+  API_PORT: '3001',
+  ...infrastructureEnvironment,
+  GEMINI_API_KEY: 'development-gemini-key',
+  GEMINI_MODEL: 'gemini-3.6-flash',
+});
+
+if (
+  apiEnvironmentWithGemini.GEMINI_API_KEY !== 'development-gemini-key' ||
+  apiEnvironmentWithGemini.GEMINI_MODEL !== 'gemini-3.6-flash'
+) {
+  throw new Error('API Gemini configured environment parsing failed.');
+}
 const workerEnvironment = parseWorkerEnvironment({
   NODE_ENV: 'development',
   WORKER_PORT: '3002',
@@ -83,6 +104,9 @@ if (redactEnvironmentValue('MINIO_ROOT_PASSWORD', 'object-storage-secret') !== '
   throw new Error('Secret redaction failed.');
 }
 
+if (redactEnvironmentValue('GEMINI_API_KEY', 'development-gemini-key') !== '[REDACTED]') {
+  throw new Error('Gemini API key redaction failed.');
+}
 if (redactEnvironmentValue('API_PORT', 3001) !== '3001') {
   throw new Error('Non-sensitive environment redaction failed.');
 }

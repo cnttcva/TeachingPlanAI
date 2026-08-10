@@ -39,6 +39,9 @@ export const apiEnvironmentSchema = z
   .object({
     NODE_ENV: nodeEnvironmentSchema,
     API_PORT: portSchema,
+
+    GEMINI_API_KEY: requiredStringSchema.optional(),
+    GEMINI_MODEL: requiredStringSchema.default('gemini-3.6-flash'),
     ...infrastructureEnvironmentShape,
   })
   .readonly();
