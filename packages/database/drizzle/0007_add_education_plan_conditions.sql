@@ -1,0 +1,1 @@
+ALTER TABLE "planning"."education_plans" ADD COLUMN "conditions" jsonb;

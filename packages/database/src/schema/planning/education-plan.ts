@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { check, index, integer, jsonb, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { schoolUnitMemberships } from '../identity-access/school-unit-membership.js';
 import { schoolUnits } from '../organization/school-unit.js';
@@ -8,6 +8,17 @@ import { planningSchema } from './schema.js';
 export const educationPlanStatuses = ['DRAFT', 'FINALIZED'] as const;
 
 export type EducationPlanStatus = (typeof educationPlanStatuses)[number];
+
+export interface EducationPlanConditionsRecord {
+  readonly internetAccess: 'NONE' | 'LIMITED' | 'STABLE';
+  readonly studentDeviceAccess: 'NONE' | 'SHARED' | 'MOST_STUDENTS' | 'ONE_TO_ONE';
+  readonly teacherDeviceAvailable: boolean;
+  readonly classroomDisplayAvailable: boolean;
+  readonly computerLabAvailable: boolean;
+  readonly studentDigitalReadiness: 'LOW' | 'MIXED' | 'ADEQUATE' | 'HIGH';
+  readonly classSize: number | null;
+  readonly additionalNotes: string;
+}
 
 export const educationPlans = planningSchema.table(
   'education_plans',
@@ -41,6 +52,8 @@ export const educationPlans = planningSchema.table(
     gradeLevel: integer('grade_level').notNull(),
 
     contentText: text('content_text'),
+
+    conditions: jsonb('conditions').$type<EducationPlanConditionsRecord>(),
 
     status: varchar('status', {
       length: 32,

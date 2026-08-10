@@ -40,6 +40,7 @@ function toDetailContract(row: DatabaseEducationPlan): EducationPlanDetail {
   return {
     ...toContract(row),
     contentText: row.contentText,
+    conditions: row.conditions,
   };
 }
 

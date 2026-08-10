@@ -2,6 +2,41 @@ export const educationPlanStatuses = ['DRAFT', 'FINALIZED'] as const;
 
 export type EducationPlanStatus = (typeof educationPlanStatuses)[number];
 
+export const educationPlanInternetAccessLevels = ['NONE', 'LIMITED', 'STABLE'] as const;
+
+export type EducationPlanInternetAccess = (typeof educationPlanInternetAccessLevels)[number];
+
+export const educationPlanStudentDeviceAccessLevels = [
+  'NONE',
+  'SHARED',
+  'MOST_STUDENTS',
+  'ONE_TO_ONE',
+] as const;
+
+export type EducationPlanStudentDeviceAccess =
+  (typeof educationPlanStudentDeviceAccessLevels)[number];
+
+export const educationPlanStudentDigitalReadinessLevels = [
+  'LOW',
+  'MIXED',
+  'ADEQUATE',
+  'HIGH',
+] as const;
+
+export type EducationPlanStudentDigitalReadiness =
+  (typeof educationPlanStudentDigitalReadinessLevels)[number];
+
+export interface EducationPlanConditions {
+  readonly internetAccess: EducationPlanInternetAccess;
+  readonly studentDeviceAccess: EducationPlanStudentDeviceAccess;
+  readonly teacherDeviceAvailable: boolean;
+  readonly classroomDisplayAvailable: boolean;
+  readonly computerLabAvailable: boolean;
+  readonly studentDigitalReadiness: EducationPlanStudentDigitalReadiness;
+  readonly classSize: number | null;
+  readonly additionalNotes: string;
+}
+
 export interface CreateEducationPlanRequest {
   readonly title: string;
   readonly academicYear: string;
@@ -21,10 +56,14 @@ export interface EducationPlan {
   readonly updatedAt: string;
   readonly finalizedAt: string | null;
 }
+
 export interface EducationPlanDetail extends EducationPlan {
   readonly contentText: string | null;
+  readonly conditions: EducationPlanConditions | null;
 }
 
 export interface UpdateEducationPlanContentRequest {
   readonly contentText: string;
 }
+
+export type UpdateEducationPlanConditionsRequest = EducationPlanConditions;
