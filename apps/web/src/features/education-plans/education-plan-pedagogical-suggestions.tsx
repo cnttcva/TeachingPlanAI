@@ -164,7 +164,7 @@ export function EducationPlanPedagogicalSuggestions({
 
   const isFinalized = plan.status === 'FINALIZED';
   const run = state.status === 'ready' ? state.run : null;
-  const isStale = run !== null && run.planRevision !== plan.revision;
+  const isStale = !isFinalized && run !== null && run.planRevision !== plan.revision;
   const allReviewed =
     run !== null &&
     (run.status === 'INSUFFICIENT_BASIS' ||
