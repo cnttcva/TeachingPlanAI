@@ -60,3 +60,10 @@ volumes/
 .env
 .env.*
 !.env.example
+
+# Tracked canonical Digital Competency source data
+!packages/database/data/
+packages/database/data/*
+!packages/database/data/digital-competency/
+packages/database/data/digital-competency/*
+!packages/database/data/digital-competency/Bo_du_lieu_anh_xa_NLS_THCS_v1.0.json
