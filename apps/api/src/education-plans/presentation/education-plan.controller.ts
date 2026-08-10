@@ -2,6 +2,7 @@ import type {
   CreateEducationPlanRequest,
   EducationPlan,
   EducationPlanDetail,
+  UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
 } from '@teaching-plan-ai/contracts';
 import {
@@ -112,6 +113,23 @@ export class EducationPlanController {
   ): Promise<EducationPlanDetail> {
     try {
       return await this.educationPlanService.updateContent(
+        request.authenticatedPrincipal,
+        id,
+        body,
+      );
+    } catch (error: unknown) {
+      return throwHttpApplicationError(error);
+    }
+  }
+
+  @Patch(':id/conditions')
+  async updateConditions(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() body: UpdateEducationPlanConditionsRequest,
+  ): Promise<EducationPlanDetail> {
+    try {
+      return await this.educationPlanService.updateConditions(
         request.authenticatedPrincipal,
         id,
         body,

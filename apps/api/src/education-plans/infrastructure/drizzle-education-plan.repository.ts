@@ -6,6 +6,7 @@ import {
   createEducationPlan,
   listEducationPlansByOwner,
   readEducationPlanById,
+  updateEducationPlanConditions,
   updateEducationPlanContent,
   type EducationPlan as DatabaseEducationPlan,
 } from '@teaching-plan-ai/database';
@@ -16,6 +17,7 @@ import type {
   EducationPlanOwnerScope,
   EducationPlanRepository,
   ReadEducationPlanRecord,
+  UpdateEducationPlanConditionsRecord,
   UpdateEducationPlanContentRecord,
 } from '../application/education-plan.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
@@ -70,6 +72,14 @@ export class DrizzleEducationPlanRepository implements EducationPlanRepository {
     input: UpdateEducationPlanContentRecord,
   ): Promise<EducationPlanDetail | null> {
     const row = await updateEducationPlanContent(this.databaseService.database, input);
+
+    return row === null ? null : toDetailContract(row);
+  }
+
+  async updateConditions(
+    input: UpdateEducationPlanConditionsRecord,
+  ): Promise<EducationPlanDetail | null> {
+    const row = await updateEducationPlanConditions(this.databaseService.database, input);
 
     return row === null ? null : toDetailContract(row);
   }

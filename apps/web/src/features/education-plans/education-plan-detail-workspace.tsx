@@ -14,6 +14,7 @@ import {
   importEducationPlanDocx,
   updateEducationPlanContent,
 } from './education-plan-client';
+import { EducationPlanConditionsForm } from './education-plan-conditions-form';
 
 interface EducationPlanDetailWorkspaceProps {
   readonly planId: string;
@@ -286,6 +287,15 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
         </div>
       </section>
 
+      <EducationPlanConditionsForm
+        plan={plan}
+        onUpdated={(updatedPlan) => {
+          setLoadState({
+            status: 'ready',
+            plan: updatedPlan,
+          });
+        }}
+      />
       <form
         className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-7"
         onSubmit={handleSave}

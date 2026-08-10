@@ -1,8 +1,10 @@
 import type {
   CreateEducationPlanRequest,
   EducationPlan,
+  EducationPlanConditions,
   EducationPlanDetail,
   EducationPlanStatus,
+  UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
 } from '@teaching-plan-ai/contracts';
 
@@ -14,6 +16,37 @@ function isRecord(value: unknown): value is UnknownRecord {
 
 function isEducationPlanStatus(value: unknown): value is EducationPlanStatus {
   return value === 'DRAFT' || value === 'FINALIZED';
+}
+
+function isEducationPlanConditions(value: unknown): value is EducationPlanConditions {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const classSize = value['classSize'];
+
+  return (
+    (value['internetAccess'] === 'NONE' ||
+      value['internetAccess'] === 'LIMITED' ||
+      value['internetAccess'] === 'STABLE') &&
+    (value['studentDeviceAccess'] === 'NONE' ||
+      value['studentDeviceAccess'] === 'SHARED' ||
+      value['studentDeviceAccess'] === 'MOST_STUDENTS' ||
+      value['studentDeviceAccess'] === 'ONE_TO_ONE') &&
+    typeof value['teacherDeviceAvailable'] === 'boolean' &&
+    typeof value['classroomDisplayAvailable'] === 'boolean' &&
+    typeof value['computerLabAvailable'] === 'boolean' &&
+    (value['studentDigitalReadiness'] === 'LOW' ||
+      value['studentDigitalReadiness'] === 'MIXED' ||
+      value['studentDigitalReadiness'] === 'ADEQUATE' ||
+      value['studentDigitalReadiness'] === 'HIGH') &&
+    (classSize === null ||
+      (typeof classSize === 'number' &&
+        Number.isInteger(classSize) &&
+        classSize >= 1 &&
+        classSize <= 200)) &&
+    typeof value['additionalNotes'] === 'string'
+  );
 }
 
 function isEducationPlan(value: unknown): value is EducationPlan {
@@ -39,7 +72,8 @@ function isEducationPlanDetail(value: unknown): value is EducationPlanDetail {
   return (
     isEducationPlan(value) &&
     isRecord(value) &&
-    (typeof value['contentText'] === 'string' || value['contentText'] === null)
+    (typeof value['contentText'] === 'string' || value['contentText'] === null) &&
+    (value['conditions'] === null || isEducationPlanConditions(value['conditions']))
   );
 }
 
@@ -197,6 +231,39 @@ export async function updateEducationPlanContent(
 
   return payload;
 }
+
+export async function updateEducationPlanConditions(
+  id: string,
+  input: UpdateEducationPlanConditionsRequest,
+): Promise<EducationPlanDetail> {
+  const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}/conditions`, {
+    method: 'PATCH',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanDetail(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Điều kiện thực tế sau khi lưu có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
 export const educationPlanDocxMaximumFileSizeBytes = 10 * 1024 * 1024;
 
 export async function importEducationPlanDocx(

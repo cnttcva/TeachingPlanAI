@@ -1,7 +1,9 @@
 import type {
   CreateEducationPlanRequest,
   EducationPlan,
+  EducationPlanConditions,
   EducationPlanDetail,
+  UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
 } from '@teaching-plan-ai/contracts';
 
@@ -18,6 +20,8 @@ import type {
 type UnknownRecord = Record<string, unknown>;
 
 const educationPlanContentMaximumLength = 500_000;
+const educationPlanAdditionalNotesMaximumLength = 4_000;
+const educationPlanMaximumClassSize = 200;
 
 export const educationPlanDocxMaximumFileSize = 10 * 1024 * 1024;
 
@@ -125,6 +129,92 @@ function parseUpdateContentRequest(value: unknown): UpdateEducationPlanContentRe
   };
 }
 
+function isInternetAccess(value: unknown): value is EducationPlanConditions['internetAccess'] {
+  return value === 'NONE' || value === 'LIMITED' || value === 'STABLE';
+}
+
+function isStudentDeviceAccess(
+  value: unknown,
+): value is EducationPlanConditions['studentDeviceAccess'] {
+  return (
+    value === 'NONE' || value === 'SHARED' || value === 'MOST_STUDENTS' || value === 'ONE_TO_ONE'
+  );
+}
+
+function isStudentDigitalReadiness(
+  value: unknown,
+): value is EducationPlanConditions['studentDigitalReadiness'] {
+  return value === 'LOW' || value === 'MIXED' || value === 'ADEQUATE' || value === 'HIGH';
+}
+
+function readBoolean(record: UnknownRecord, key: string): boolean {
+  const value = record[key];
+
+  if (typeof value !== 'boolean') {
+    throw new EducationPlanValidationError();
+  }
+
+  return value;
+}
+
+function readClassSize(record: UnknownRecord): number | null {
+  const value = record['classSize'];
+
+  if (value === null) {
+    return null;
+  }
+
+  if (
+    typeof value !== 'number' ||
+    !Number.isInteger(value) ||
+    value < 1 ||
+    value > educationPlanMaximumClassSize
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  return value;
+}
+
+function readAdditionalNotes(record: UnknownRecord): string {
+  const value = record['additionalNotes'];
+
+  if (typeof value !== 'string' || value.length > educationPlanAdditionalNotesMaximumLength) {
+    throw new EducationPlanValidationError();
+  }
+
+  return value.trim();
+}
+
+function parseConditionsRequest(value: unknown): UpdateEducationPlanConditionsRequest {
+  if (!isRecord(value)) {
+    throw new EducationPlanValidationError();
+  }
+
+  const internetAccess = value['internetAccess'];
+  const studentDeviceAccess = value['studentDeviceAccess'];
+  const studentDigitalReadiness = value['studentDigitalReadiness'];
+
+  if (
+    !isInternetAccess(internetAccess) ||
+    !isStudentDeviceAccess(studentDeviceAccess) ||
+    !isStudentDigitalReadiness(studentDigitalReadiness)
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  return {
+    internetAccess,
+    studentDeviceAccess,
+    teacherDeviceAvailable: readBoolean(value, 'teacherDeviceAvailable'),
+    classroomDisplayAvailable: readBoolean(value, 'classroomDisplayAvailable'),
+    computerLabAvailable: readBoolean(value, 'computerLabAvailable'),
+    studentDigitalReadiness,
+    classSize: readClassSize(value),
+    additionalNotes: readAdditionalNotes(value),
+  };
+}
+
 function validatePlanId(id: string): string {
   if (!uuidPattern.test(id)) {
     throw new EducationPlanNotFoundError();
@@ -188,6 +278,27 @@ export class EducationPlanService {
       ...getOwnerScope(principal),
       id: validatePlanId(id),
       contentText: input.contentText,
+      updatedAt: this.now(),
+    });
+
+    if (plan === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    return plan;
+  }
+
+  async updateConditions(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    request: unknown,
+  ): Promise<EducationPlanDetail> {
+    const conditions = parseConditionsRequest(request);
+
+    const plan = await this.educationPlanRepository.updateConditions({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+      conditions,
       updatedAt: this.now(),
     });
 
