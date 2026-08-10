@@ -16,6 +16,7 @@ import {
 } from './education-plan-client';
 import { EducationPlanConditionsForm } from './education-plan-conditions-form';
 import { EducationPlanDigitalCompetencySuggestions } from './education-plan-digital-competency-suggestions';
+import { EducationPlanPedagogicalSuggestions } from './education-plan-pedagogical-suggestions';
 
 interface EducationPlanDetailWorkspaceProps {
   readonly planId: string;
@@ -298,6 +299,10 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
         }}
       />
       <EducationPlanDigitalCompetencySuggestions
+        plan={plan}
+        hasUnsavedContent={contentText !== (plan.contentText ?? '')}
+      />
+      <EducationPlanPedagogicalSuggestions
         plan={plan}
         hasUnsavedContent={contentText !== (plan.contentText ?? '')}
       />

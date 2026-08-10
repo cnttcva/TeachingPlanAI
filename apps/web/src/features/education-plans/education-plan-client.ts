@@ -7,6 +7,7 @@ import type {
   EducationPlanStatus,
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
+  EducationPlanPedagogicalSuggestionResult,
 } from '@teaching-plan-ai/contracts';
 
 type UnknownRecord = Record<string, unknown>;
@@ -413,6 +414,76 @@ export async function getEducationPlanDigitalCompetencyCandidates(
       'EDUCATION_PLAN_DIGITAL_COMPETENCY_INVALID_RESPONSE',
       'Dữ liệu gợi ý năng lực số nhận được không hợp lệ.',
     );
+  }
+
+  return payload;
+}
+
+function isEducationPlanPedagogicalSuggestion(
+  value: unknown,
+): value is EducationPlanPedagogicalSuggestionResult['suggestions'][number] {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+
+  return (
+    isDigitalCompetencyComponentCandidate(candidate['candidate']) &&
+    typeof candidate['integrationSuggestion'] === 'string' &&
+    typeof candidate['learningActivity'] === 'string' &&
+    typeof candidate['studentDigitalAction'] === 'string' &&
+    typeof candidate['productEvidence'] === 'string' &&
+    typeof candidate['assessmentSuggestion'] === 'string' &&
+    typeof candidate['rationale'] === 'string'
+  );
+}
+
+function isEducationPlanPedagogicalSuggestionResult(
+  value: unknown,
+): value is EducationPlanPedagogicalSuggestionResult {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  const suggestions = candidate['suggestions'];
+
+  return (
+    (candidate['status'] === 'SUGGESTIONS_GENERATED' ||
+      candidate['status'] === 'INSUFFICIENT_BASIS') &&
+    candidate['frameworkVersion'] === '1.0' &&
+    typeof candidate['gradeBand'] === 'string' &&
+    typeof candidate['proficiencyLevel'] === 'string' &&
+    isStringArray(candidate['mappingRules']) &&
+    Array.isArray(suggestions) &&
+    suggestions.every(isEducationPlanPedagogicalSuggestion)
+  );
+}
+
+export async function generateEducationPlanPedagogicalSuggestions(
+  id: string,
+): Promise<EducationPlanPedagogicalSuggestionResult> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/pedagogical-suggestions`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+      },
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanPedagogicalSuggestionResult(payload)) {
+    throw new Error('AI pedagogical suggestion response is invalid.');
   }
 
   return payload;
