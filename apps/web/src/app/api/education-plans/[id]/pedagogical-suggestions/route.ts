@@ -93,27 +93,27 @@ export async function POST(_request: Request, context: RouteContext): Promise<Re
     }
 
     return jsonResponse(upstreamResponse.status, {
-      code: `EDUCATION_PLAN_DIGITAL_COMPETENCY_HTTP_${upstreamResponse.status}`,
+      code: `EDUCATION_PLAN_PEDAGOGICAL_SUGGESTION_HTTP_${upstreamResponse.status}`,
 
-      message: 'Không thể lấy gợi ý năng lực số.',
+      message: 'Không thể nhận đề xuất sư phạm từ dịch vụ AI.',
     });
   }
 
-  if (upstreamResponse.status !== 200) {
+  if (upstreamResponse.status !== 201) {
     return jsonResponse(502, {
-      code: 'EDUCATION_PLAN_DIGITAL_COMPETENCY_UPSTREAM_ERROR',
+      code: 'EDUCATION_PLAN_PEDAGOGICAL_SUGGESTION_UPSTREAM_ERROR',
 
-      message: 'Digital Competency suggestion service returned an unexpected response.',
+      message: 'AI pedagogical suggestion service returned an unexpected response.',
     });
   }
 
   if (!isRecord(payload)) {
     return jsonResponse(502, {
-      code: 'EDUCATION_PLAN_DIGITAL_COMPETENCY_INVALID_RESPONSE',
+      code: 'EDUCATION_PLAN_PEDAGOGICAL_SUGGESTION_INVALID_RESPONSE',
 
-      message: 'Dữ liệu gợi ý năng lực số nhận được không hợp lệ.',
+      message: 'Dữ liệu đề xuất sư phạm AI nhận được không hợp lệ.',
     });
   }
 
-  return jsonResponse(200, payload);
+  return jsonResponse(201, payload);
 }
