@@ -21,3 +21,10 @@ export interface EducationPlan {
   readonly updatedAt: string;
   readonly finalizedAt: string | null;
 }
+export interface EducationPlanDetail extends EducationPlan {
+  readonly contentText: string | null;
+}
+
+export interface UpdateEducationPlanContentRequest {
+  readonly contentText: string;
+}

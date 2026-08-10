@@ -43,6 +43,13 @@
       "when": 1786318930880,
       "tag": "0005_create_education_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1786329264914,
+      "tag": "0006_add_education_plan_content",
+      "breakpoints": true
     }
   ]
 }

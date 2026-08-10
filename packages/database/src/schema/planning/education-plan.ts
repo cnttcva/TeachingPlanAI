@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { check, index, integer, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { schoolUnitMemberships } from '../identity-access/school-unit-membership.js';
 import { schoolUnits } from '../organization/school-unit.js';
@@ -39,6 +39,8 @@ export const educationPlans = planningSchema.table(
     }).notNull(),
 
     gradeLevel: integer('grade_level').notNull(),
+
+    contentText: text('content_text'),
 
     status: varchar('status', {
       length: 32,

@@ -16,3 +16,4 @@ export * from './queries/current-context/read-current-context.js';
 export * from './queries/planning/create-education-plan.js';
 export * from './queries/planning/read-education-plan.js';
 export * from './queries/planning/list-education-plans.js';
+export * from './queries/planning/update-education-plan-content.js';
