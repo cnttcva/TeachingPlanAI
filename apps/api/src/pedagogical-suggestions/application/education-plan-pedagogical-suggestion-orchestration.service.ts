@@ -1,0 +1,101 @@
+import type { EducationPlanPedagogicalSuggestionResult } from '@teaching-plan-ai/contracts';
+
+import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
+import type { EducationPlanDigitalCompetencyService } from '../../digital-competency-suggestions/application/education-plan-digital-competency.service';
+import {
+  EducationPlanPedagogicalSuggestionContextInvalidError,
+  EducationPlanPedagogicalSuggestionGenerationInvalidError,
+  EducationPlanPedagogicalSuggestionService,
+} from './education-plan-pedagogical-suggestion.service';
+import type { PedagogicalSuggestionGenerator } from './pedagogical-suggestion-generator-port';
+import type { SchoolUnitPedagogicalSuggestionGeneratorResolver } from './school-unit-pedagogical-suggestion-generator-resolver-port';
+
+export class EducationPlanPedagogicalSuggestionProviderUnavailableError extends Error {
+  constructor() {
+    super('No usable AI provider is configured for the SchoolUnit.');
+
+    this.name = 'EducationPlanPedagogicalSuggestionProviderUnavailableError';
+  }
+}
+
+export class EducationPlanPedagogicalSuggestionProviderRequestFailedError extends Error {
+  constructor() {
+    super('The AI provider failed to generate a pedagogical suggestion.');
+
+    this.name = 'EducationPlanPedagogicalSuggestionProviderRequestFailedError';
+  }
+}
+
+export class EducationPlanPedagogicalSuggestionOrchestrationService {
+  constructor(
+    private readonly digitalCompetencyService: EducationPlanDigitalCompetencyService,
+
+    private readonly resolver: SchoolUnitPedagogicalSuggestionGeneratorResolver,
+  ) {}
+
+  async generate(
+    principal: AuthenticatedPrincipal,
+    id: string,
+  ): Promise<EducationPlanPedagogicalSuggestionResult> {
+    const context = await this.digitalCompetencyService.getCandidateContext(principal, id);
+
+    const retrievalResult = context.retrievalResult;
+
+    /*
+     * Deterministic retrieval remains the authority.
+     * If there is insufficient basis, do not resolve or call any AI provider.
+     */
+    if (retrievalResult.status === 'INSUFFICIENT_BASIS') {
+      return {
+        status: 'INSUFFICIENT_BASIS',
+
+        frameworkVersion: retrievalResult.frameworkVersion,
+
+        gradeBand: retrievalResult.gradeBand,
+
+        proficiencyLevel: retrievalResult.proficiencyLevel,
+
+        mappingRules: retrievalResult.mappingRules,
+
+        suggestions: [],
+      };
+    }
+
+    let generator: PedagogicalSuggestionGenerator | null;
+
+    try {
+      generator = await this.resolver.resolve(principal.schoolUnitId);
+    } catch {
+      throw new EducationPlanPedagogicalSuggestionProviderUnavailableError();
+    }
+
+    if (generator === null) {
+      throw new EducationPlanPedagogicalSuggestionProviderUnavailableError();
+    }
+
+    const service = new EducationPlanPedagogicalSuggestionService(generator);
+
+    try {
+      return await service.generate({
+        subjectName: context.plan.subjectName,
+
+        gradeLevel: context.plan.gradeLevel,
+
+        contentText: context.plan.contentText as string,
+
+        conditions: context.plan.conditions as NonNullable<typeof context.plan.conditions>,
+
+        retrievalResult,
+      });
+    } catch (error: unknown) {
+      if (
+        error instanceof EducationPlanPedagogicalSuggestionGenerationInvalidError ||
+        error instanceof EducationPlanPedagogicalSuggestionContextInvalidError
+      ) {
+        throw error;
+      }
+
+      throw new EducationPlanPedagogicalSuggestionProviderRequestFailedError();
+    }
+  }
+}

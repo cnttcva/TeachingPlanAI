@@ -34,5 +34,7 @@ const educationPlanDigitalCompetencyRepositoryToken = Symbol(
         new EducationPlanDigitalCompetencyService(repository),
     },
   ],
+
+  exports: [EducationPlanDigitalCompetencyService],
 })
 export class DigitalCompetencySuggestionsModule {}

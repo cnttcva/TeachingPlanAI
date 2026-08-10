@@ -1,7 +1,10 @@
 import type { EducationPlanDigitalCompetencySuggestionResult } from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
-import type { EducationPlanDigitalCompetencyRepository } from './education-plan-digital-competency.repository-port';
+import type {
+  EducationPlanDigitalCompetencyRepository,
+  EducationPlanDigitalCompetencySource,
+} from './education-plan-digital-competency.repository-port';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -31,6 +34,12 @@ export class EducationPlanDigitalCompetencyUnsupportedGradeError extends Error {
   }
 }
 
+export interface EducationPlanDigitalCompetencyContext {
+  readonly plan: EducationPlanDigitalCompetencySource;
+
+  readonly retrievalResult: EducationPlanDigitalCompetencySuggestionResult;
+}
+
 function validatePlanId(id: string): string {
   if (!uuidPattern.test(id)) {
     throw new EducationPlanDigitalCompetencyNotFoundError();
@@ -42,10 +51,10 @@ function validatePlanId(id: string): string {
 export class EducationPlanDigitalCompetencyService {
   constructor(private readonly repository: EducationPlanDigitalCompetencyRepository) {}
 
-  async getCandidates(
+  async getCandidateContext(
     principal: AuthenticatedPrincipal,
     id: string,
-  ): Promise<EducationPlanDigitalCompetencySuggestionResult> {
+  ): Promise<EducationPlanDigitalCompetencyContext> {
     const plan = await this.repository.readOwnedPlan({
       id: validatePlanId(id),
 
@@ -70,7 +79,7 @@ export class EducationPlanDigitalCompetencyService {
       throw new EducationPlanDigitalCompetencyInputIncompleteError();
     }
 
-    return await this.repository.retrieveCandidates({
+    const retrievalResult = await this.repository.retrieveCandidates({
       subjectName: plan.subjectName,
 
       gradeLevel: plan.gradeLevel,
@@ -79,5 +88,20 @@ export class EducationPlanDigitalCompetencyService {
 
       conditions: plan.conditions,
     });
+
+    return {
+      plan,
+
+      retrievalResult,
+    };
+  }
+
+  async getCandidates(
+    principal: AuthenticatedPrincipal,
+    id: string,
+  ): Promise<EducationPlanDigitalCompetencySuggestionResult> {
+    const context = await this.getCandidateContext(principal, id);
+
+    return context.retrievalResult;
   }
 }

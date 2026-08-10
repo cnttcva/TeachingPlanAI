@@ -1,13 +1,22 @@
 import { Module } from '@nestjs/common';
 
+import { AuthenticationModule } from '../authentication/authentication.module';
+import { DigitalCompetencySuggestionsModule } from '../digital-competency-suggestions/digital-competency-suggestions.module';
+import { EducationPlanDigitalCompetencyService } from '../digital-competency-suggestions/application/education-plan-digital-competency.service';
+import { EducationPlanPedagogicalSuggestionOrchestrationService } from './application/education-plan-pedagogical-suggestion-orchestration.service';
 import type { SchoolUnitPedagogicalSuggestionGeneratorResolver } from './application/school-unit-pedagogical-suggestion-generator-resolver-port';
 import { EnvironmentSchoolUnitPedagogicalSuggestionGeneratorResolver } from './infrastructure/environment-school-unit-pedagogical-suggestion-generator-resolver';
+import { EducationPlanPedagogicalSuggestionController } from './presentation/education-plan-pedagogical-suggestion.controller';
 
 export const schoolUnitPedagogicalSuggestionGeneratorResolverToken = Symbol(
   'SchoolUnitPedagogicalSuggestionGeneratorResolver',
 );
 
 @Module({
+  imports: [AuthenticationModule, DigitalCompetencySuggestionsModule],
+
+  controllers: [EducationPlanPedagogicalSuggestionController],
+
   providers: [
     {
       provide: schoolUnitPedagogicalSuggestionGeneratorResolverToken,
@@ -33,8 +42,24 @@ export const schoolUnitPedagogicalSuggestionGeneratorResolverToken = Symbol(
         });
       },
     },
-  ],
 
-  exports: [schoolUnitPedagogicalSuggestionGeneratorResolverToken],
+    {
+      provide: EducationPlanPedagogicalSuggestionOrchestrationService,
+
+      inject: [
+        EducationPlanDigitalCompetencyService,
+        schoolUnitPedagogicalSuggestionGeneratorResolverToken,
+      ],
+
+      useFactory: (
+        digitalCompetencyService: EducationPlanDigitalCompetencyService,
+        resolver: SchoolUnitPedagogicalSuggestionGeneratorResolver,
+      ) =>
+        new EducationPlanPedagogicalSuggestionOrchestrationService(
+          digitalCompetencyService,
+          resolver,
+        ),
+    },
+  ],
 })
 export class PedagogicalSuggestionsModule {}
