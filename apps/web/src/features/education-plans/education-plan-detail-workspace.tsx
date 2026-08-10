@@ -15,6 +15,7 @@ import {
   updateEducationPlanContent,
 } from './education-plan-client';
 import { EducationPlanConditionsForm } from './education-plan-conditions-form';
+import { EducationPlanDigitalCompetencySuggestions } from './education-plan-digital-competency-suggestions';
 
 interface EducationPlanDetailWorkspaceProps {
   readonly planId: string;
@@ -295,6 +296,10 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
             plan: updatedPlan,
           });
         }}
+      />
+      <EducationPlanDigitalCompetencySuggestions
+        plan={plan}
+        hasUnsavedContent={contentText !== (plan.contentText ?? '')}
       />
       <form
         className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-7"

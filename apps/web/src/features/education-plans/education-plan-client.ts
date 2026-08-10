@@ -2,6 +2,7 @@ import type {
   CreateEducationPlanRequest,
   EducationPlan,
   EducationPlanConditions,
+  EducationPlanDigitalCompetencySuggestionResult,
   EducationPlanDetail,
   EducationPlanStatus,
   UpdateEducationPlanConditionsRequest,
@@ -307,6 +308,110 @@ export async function importEducationPlanDocx(
       502,
       'EDUCATION_PLAN_INVALID_RESPONSE',
       'Kế hoạch giáo dục sau khi nhập Word có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+function isStringArray(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isDigitalCompetencyGradeBand(value: unknown): value is '6-7' | '8-9' {
+  return value === '6-7' || value === '8-9';
+}
+
+function isDigitalCompetencyProficiencyLevel(value: unknown): value is 'TC1' | 'TC2' {
+  return value === 'TC1' || value === 'TC2';
+}
+
+function isDigitalCompetencyIndicatorCandidate(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['code'] === 'string' &&
+    typeof value['description'] === 'string' &&
+    isDigitalCompetencyGradeBand(value['gradeBand']) &&
+    isDigitalCompetencyProficiencyLevel(value['proficiencyLevel']) &&
+    typeof value['sourceReference'] === 'string'
+  );
+}
+
+function isDigitalCompetencyComponentCandidate(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const indicators = value['indicators'];
+
+  return (
+    typeof value['domainCode'] === 'string' &&
+    typeof value['domainName'] === 'string' &&
+    typeof value['componentCode'] === 'string' &&
+    typeof value['componentName'] === 'string' &&
+    typeof value['score'] === 'number' &&
+    Number.isFinite(value['score']) &&
+    isStringArray(value['matchedKeywords']) &&
+    typeof value['subjectPriorityMatched'] === 'boolean' &&
+    isStringArray(value['matchedRequiredConditions']) &&
+    isStringArray(value['requiredConditions']) &&
+    isStringArray(value['exclusionCases']) &&
+    isStringArray(value['suggestedEvidence']) &&
+    typeof value['representativeExample'] === 'string' &&
+    typeof value['sourceReference'] === 'string' &&
+    Array.isArray(indicators) &&
+    indicators.every(isDigitalCompetencyIndicatorCandidate)
+  );
+}
+
+function isEducationPlanDigitalCompetencySuggestionResult(
+  value: unknown,
+): value is EducationPlanDigitalCompetencySuggestionResult {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const candidates = value['candidates'];
+
+  return (
+    (value['status'] === 'CANDIDATES_FOUND' || value['status'] === 'INSUFFICIENT_BASIS') &&
+    value['frameworkVersion'] === '1.0' &&
+    isDigitalCompetencyGradeBand(value['gradeBand']) &&
+    isDigitalCompetencyProficiencyLevel(value['proficiencyLevel']) &&
+    isStringArray(value['mappingRules']) &&
+    Array.isArray(candidates) &&
+    candidates.every(isDigitalCompetencyComponentCandidate)
+  );
+}
+
+export async function getEducationPlanDigitalCompetencyCandidates(
+  id: string,
+): Promise<EducationPlanDigitalCompetencySuggestionResult> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/digital-competency-candidates`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanDigitalCompetencySuggestionResult(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_DIGITAL_COMPETENCY_INVALID_RESPONSE',
+      'Dữ liệu gợi ý năng lực số nhận được không hợp lệ.',
     );
   }
 
