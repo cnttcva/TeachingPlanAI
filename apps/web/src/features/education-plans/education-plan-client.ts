@@ -8,6 +8,8 @@ import type {
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
   EducationPlanPedagogicalSuggestionResult,
+  EducationPlanPedagogicalReviewRun,
+  UpdateEducationPlanPedagogicalSuggestionReviewRequest,
 } from '@teaching-plan-ai/contracts';
 
 type UnknownRecord = Record<string, unknown>;
@@ -484,6 +486,155 @@ export async function generateEducationPlanPedagogicalSuggestions(
 
   if (!isEducationPlanPedagogicalSuggestionResult(payload)) {
     throw new Error('AI pedagogical suggestion response is invalid.');
+  }
+
+  return payload;
+}
+function isEducationPlanPedagogicalReviewDecision(
+  value: unknown,
+): value is 'PENDING' | 'ACCEPTED' | 'REJECTED' {
+  return value === 'PENDING' || value === 'ACCEPTED' || value === 'REJECTED';
+}
+
+function isEducationPlanPedagogicalSuggestionReview(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['id'] === 'string' &&
+    isDigitalCompetencyComponentCandidate(value['candidate']) &&
+    typeof value['integrationSuggestion'] === 'string' &&
+    typeof value['learningActivity'] === 'string' &&
+    typeof value['studentDigitalAction'] === 'string' &&
+    typeof value['productEvidence'] === 'string' &&
+    typeof value['assessmentSuggestion'] === 'string' &&
+    typeof value['rationale'] === 'string' &&
+    isEducationPlanPedagogicalReviewDecision(value['decision']) &&
+    typeof value['revision'] === 'number' &&
+    Number.isInteger(value['revision']) &&
+    value['revision'] >= 1 &&
+    (typeof value['decidedAt'] === 'string' || value['decidedAt'] === null) &&
+    typeof value['createdAt'] === 'string' &&
+    typeof value['updatedAt'] === 'string'
+  );
+}
+
+function isEducationPlanPedagogicalReviewRun(
+  value: unknown,
+): value is EducationPlanPedagogicalReviewRun {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const suggestions = value['suggestions'];
+
+  return (
+    typeof value['id'] === 'string' &&
+    typeof value['planRevision'] === 'number' &&
+    Number.isInteger(value['planRevision']) &&
+    value['planRevision'] >= 1 &&
+    (value['status'] === 'SUGGESTIONS_GENERATED' || value['status'] === 'INSUFFICIENT_BASIS') &&
+    value['frameworkVersion'] === '1.0' &&
+    isDigitalCompetencyGradeBand(value['gradeBand']) &&
+    isDigitalCompetencyProficiencyLevel(value['proficiencyLevel']) &&
+    isStringArray(value['mappingRules']) &&
+    typeof value['createdAt'] === 'string' &&
+    Array.isArray(suggestions) &&
+    suggestions.every(isEducationPlanPedagogicalSuggestionReview)
+  );
+}
+
+export async function getEducationPlanPedagogicalReview(
+  id: string,
+): Promise<EducationPlanPedagogicalReviewRun> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/pedagogical-suggestion-reviews`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanPedagogicalReviewRun(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_PEDAGOGICAL_REVIEW_INVALID_RESPONSE',
+      'Dữ liệu rà soát đề xuất sư phạm nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function updateEducationPlanPedagogicalReview(
+  id: string,
+  reviewId: string,
+  input: UpdateEducationPlanPedagogicalSuggestionReviewRequest,
+): Promise<EducationPlanPedagogicalReviewRun> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/pedagogical-suggestion-reviews/${encodeURIComponent(reviewId)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanPedagogicalReviewRun(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_PEDAGOGICAL_REVIEW_INVALID_RESPONSE',
+      'Dữ liệu rà soát đề xuất sư phạm sau cập nhật không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function finalizeEducationPlan(id: string): Promise<EducationPlanDetail> {
+  const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}/finalize`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanDetail(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_FINALIZATION_INVALID_RESPONSE',
+      'Kế hoạch giáo dục sau khi chốt có dữ liệu không hợp lệ.',
+    );
   }
 
   return payload;

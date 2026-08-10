@@ -2,45 +2,151 @@
 
 import type {
   EducationPlanDetail,
-  EducationPlanPedagogicalSuggestionResult,
+  EducationPlanPedagogicalReviewRun,
+  EducationPlanPedagogicalSuggestionReview,
 } from '@teaching-plan-ai/contracts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { generateEducationPlanPedagogicalSuggestions } from './education-plan-client';
+import {
+  EducationPlanRequestError,
+  finalizeEducationPlan,
+  generateEducationPlanPedagogicalSuggestions,
+  getEducationPlanPedagogicalReview,
+  updateEducationPlanPedagogicalReview,
+} from './education-plan-client';
 
 interface EducationPlanPedagogicalSuggestionsProps {
   readonly plan: EducationPlanDetail;
   readonly hasUnsavedContent: boolean;
+  readonly onPlanFinalized: (plan: EducationPlanDetail) => void;
 }
 
-type AiSuggestionState =
-  | { readonly status: 'idle' }
-  | { readonly status: 'loading' }
-  | {
-      readonly status: 'ready';
-      readonly result: EducationPlanPedagogicalSuggestionResult;
-    }
-  | {
-      readonly status: 'error';
-      readonly message: string;
-    };
+interface ReviewDraft {
+  readonly integrationSuggestion: string;
+  readonly learningActivity: string;
+  readonly studentDigitalAction: string;
+  readonly productEvidence: string;
+  readonly assessmentSuggestion: string;
+  readonly rationale: string;
+}
 
-function SuggestionField({ title, value }: { readonly title: string; readonly value: string }) {
+type ReviewState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'idle' }
+  | { readonly status: 'ready'; readonly run: EducationPlanPedagogicalReviewRun }
+  | { readonly status: 'error'; readonly message: string };
+
+function toDraft(review: EducationPlanPedagogicalSuggestionReview): ReviewDraft {
+  return {
+    integrationSuggestion: review.integrationSuggestion,
+    learningActivity: review.learningActivity,
+    studentDigitalAction: review.studentDigitalAction,
+    productEvidence: review.productEvidence,
+    assessmentSuggestion: review.assessmentSuggestion,
+    rationale: review.rationale,
+  };
+}
+
+function DecisionBadge({
+  decision,
+}: {
+  readonly decision: EducationPlanPedagogicalSuggestionReview['decision'];
+}) {
+  const label =
+    decision === 'ACCEPTED'
+      ? 'Đã chấp nhận'
+      : decision === 'REJECTED'
+        ? 'Đã từ chối'
+        : 'Chờ giáo viên quyết định';
+
+  const className =
+    decision === 'ACCEPTED'
+      ? 'bg-emerald-100 text-emerald-800'
+      : decision === 'REJECTED'
+        ? 'bg-rose-100 text-rose-800'
+        : 'bg-amber-100 text-amber-800';
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-      <h4 className="text-sm font-semibold text-slate-800">{title}</h4>
-      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">{value}</p>
-    </div>
+    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${className}`}>{label}</span>
+  );
+}
+
+function ReviewTextarea({
+  label,
+  value,
+  disabled,
+  onChange,
+}: {
+  readonly label: string;
+  readonly value: string;
+  readonly disabled: boolean;
+  readonly onChange: (value: string) => void;
+}) {
+  return (
+    <label className="block rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <span className="text-sm font-semibold text-slate-800">{label}</span>
+      <textarea
+        value={value}
+        disabled={disabled}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+        rows={6}
+        className="mt-3 w-full resize-y rounded-xl border border-slate-200 bg-white p-3 text-sm leading-6 text-slate-700 outline-none focus:border-slate-400 disabled:cursor-not-allowed disabled:bg-slate-100"
+      />
+    </label>
   );
 }
 
 export function EducationPlanPedagogicalSuggestions({
   plan,
   hasUnsavedContent,
+  onPlanFinalized,
 }: EducationPlanPedagogicalSuggestionsProps) {
-  const [state, setState] = useState<AiSuggestionState>({
-    status: 'idle',
-  });
+  const [state, setState] = useState<ReviewState>({ status: 'loading' });
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<ReviewDraft | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      setState({ status: 'loading' });
+
+      try {
+        const run = await getEducationPlanPedagogicalReview(plan.id);
+
+        if (!cancelled) {
+          setState({ status: 'ready', run });
+        }
+      } catch (error: unknown) {
+        if (cancelled) {
+          return;
+        }
+
+        if (
+          error instanceof EducationPlanRequestError &&
+          error.code === 'EDUCATION_PLAN_PEDAGOGICAL_REVIEW_NOT_FOUND'
+        ) {
+          setState({ status: 'idle' });
+          return;
+        }
+
+        setState({
+          status: 'error',
+          message:
+            error instanceof Error ? error.message : 'Không thể tải phiên rà soát đề xuất sư phạm.',
+        });
+      }
+    }
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [plan.id, plan.revision]);
 
   const prerequisites: string[] = [];
 
@@ -57,69 +163,175 @@ export function EducationPlanPedagogicalSuggestions({
   }
 
   const isFinalized = plan.status === 'FINALIZED';
-  const canGenerate = prerequisites.length === 0 && !isFinalized && state.status !== 'loading';
+  const run = state.status === 'ready' ? state.run : null;
+  const isStale = run !== null && run.planRevision !== plan.revision;
+  const allReviewed =
+    run !== null &&
+    (run.status === 'INSUFFICIENT_BASIS' ||
+      (run.suggestions.length > 0 &&
+        run.suggestions.every((review) => review.decision !== 'PENDING')));
+
+  const canGenerate = prerequisites.length === 0 && !isFinalized && busyAction === null;
+
+  const canFinalize =
+    !isFinalized &&
+    !hasUnsavedContent &&
+    run !== null &&
+    !isStale &&
+    allReviewed &&
+    busyAction === null;
+
+  async function refreshReview() {
+    const latest = await getEducationPlanPedagogicalReview(plan.id);
+    setState({ status: 'ready', run: latest });
+    return latest;
+  }
 
   async function handleGenerate() {
     if (!canGenerate) {
       return;
     }
 
-    setState({
-      status: 'loading',
-    });
+    setBusyAction('generate');
 
     try {
-      const result = await generateEducationPlanPedagogicalSuggestions(plan.id);
-
-      setState({
-        status: 'ready',
-        result,
-      });
+      await generateEducationPlanPedagogicalSuggestions(plan.id);
+      await refreshReview();
+      setEditingReviewId(null);
+      setDraft(null);
     } catch (error: unknown) {
       setState({
         status: 'error',
         message: error instanceof Error ? error.message : 'Không thể tạo đề xuất sư phạm bằng AI.',
       });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleDecision(
+    review: EducationPlanPedagogicalSuggestionReview,
+    action: 'ACCEPT' | 'REJECT',
+  ) {
+    if (isFinalized || isStale || busyAction !== null) {
+      return;
+    }
+
+    setBusyAction(`${action}-${review.id}`);
+
+    try {
+      const latest = await updateEducationPlanPedagogicalReview(plan.id, review.id, { action });
+
+      setState({ status: 'ready', run: latest });
+      setEditingReviewId(null);
+      setDraft(null);
+    } catch (error: unknown) {
+      setState({
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Không thể cập nhật quyết định rà soát.',
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleSaveEdit(review: EducationPlanPedagogicalSuggestionReview) {
+    if (draft === null || isFinalized || isStale || busyAction !== null) {
+      return;
+    }
+
+    setBusyAction(`EDIT-${review.id}`);
+
+    try {
+      const latest = await updateEducationPlanPedagogicalReview(plan.id, review.id, {
+        action: 'EDIT',
+        ...draft,
+      });
+
+      setState({ status: 'ready', run: latest });
+      setEditingReviewId(null);
+      setDraft(null);
+    } catch (error: unknown) {
+      setState({
+        status: 'error',
+        message:
+          error instanceof Error ? error.message : 'Không thể lưu nội dung giáo viên chỉnh sửa.',
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleFinalize() {
+    if (!canFinalize) {
+      return;
+    }
+
+    setBusyAction('finalize');
+
+    try {
+      const finalizedPlan = await finalizeEducationPlan(plan.id);
+      onPlanFinalized(finalizedPlan);
+    } catch (error: unknown) {
+      setState({
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Không thể chốt Kế hoạch giáo dục.',
+      });
+    } finally {
+      setBusyAction(null);
     }
   }
 
   return (
     <section className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-            Trợ lý AI
+            Trợ lý AI · Giáo viên quyết định
           </p>
           <h2 className="mt-1 text-xl font-semibold text-slate-950">
-            Đề xuất sư phạm tích hợp năng lực số
+            Rà soát đề xuất sư phạm tích hợp năng lực số
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-            AI chỉ đề xuất cách tổ chức hoạt động học tập, sản phẩm và đánh giá. Mã năng lực số vẫn
-            do lớp truy xuất deterministic từ bộ dữ liệu chuẩn xác định.
+          <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
+            Mã năng lực số do deterministic retrieval xác định. AI tạo bản nháp sư phạm; giáo viên
+            có quyền chỉnh sửa, chấp nhận hoặc từ chối trước khi chốt kế hoạch.
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={!canGenerate}
-          onClick={() => {
-            void handleGenerate();
-          }}
-          className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
-        >
-          {state.status === 'loading' ? 'AI đang phân tích...' : 'Tạo đề xuất sư phạm bằng AI'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={!canGenerate}
+            onClick={() => {
+              void handleGenerate();
+            }}
+            className="rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            {busyAction === 'generate' ? 'AI đang phân tích...' : 'Tạo đề xuất bằng AI'}
+          </button>
+
+          <button
+            type="button"
+            disabled={!canFinalize}
+            onClick={() => {
+              void handleFinalize();
+            }}
+            className="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-600 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            {busyAction === 'finalize' ? 'Đang chốt...' : 'Chốt Kế hoạch giáo dục'}
+          </button>
+        </div>
       </div>
 
       {isFinalized ? (
-        <p className="mt-4 rounded-2xl bg-slate-100 p-4 text-sm text-slate-700">
-          Kế hoạch đã chốt. Chức năng tạo đề xuất mới đang ở chế độ chỉ đọc.
-        </p>
+        <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          Kế hoạch đã được chốt và chuyển sang chế độ chỉ đọc.
+        </div>
       ) : null}
 
       {prerequisites.length > 0 ? (
         <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-          <p className="text-sm font-semibold text-amber-900">Chưa thể gọi AI</p>
+          <p className="text-sm font-semibold text-amber-900">Chưa thể tạo đề xuất mới</p>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-amber-800">
             {prerequisites.map((item) => (
               <li key={item}>{item}</li>
@@ -128,64 +340,203 @@ export function EducationPlanPedagogicalSuggestions({
         </div>
       ) : null}
 
+      {isStale ? (
+        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          Nội dung hoặc điều kiện của kế hoạch đã thay đổi sau phiên AI gần nhất. Hãy tạo lại đề
+          xuất trước khi tiếp tục rà soát hoặc chốt.
+        </div>
+      ) : null}
+
+      {state.status === 'loading' ? (
+        <p className="mt-5 text-sm text-slate-500">Đang tải phiên rà soát gần nhất...</p>
+      ) : null}
+
       {state.status === 'error' ? (
         <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
           {state.message}
         </div>
       ) : null}
 
-      {state.status === 'ready' && state.result.status === 'INSUFFICIENT_BASIS' ? (
+      {state.status === 'idle' ? (
+        <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+          Chưa có phiên đề xuất sư phạm được lưu. Hãy tạo đề xuất bằng AI để bắt đầu rà soát.
+        </div>
+      ) : null}
+
+      {run?.status === 'INSUFFICIENT_BASIS' ? (
         <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <p className="font-semibold text-slate-900">Chưa đủ căn cứ để đề xuất tích hợp</p>
+          <p className="font-semibold text-slate-900">
+            Chưa đủ căn cứ để đề xuất tích hợp năng lực số
+          </p>
           <p className="mt-2 text-sm leading-6 text-slate-600">
-            Hệ thống không gọi AI khi lớp truy xuất deterministic chưa xác định được căn cứ năng lực
-            số phù hợp.
+            Deterministic retrieval không xác định được căn cứ phù hợp nên AI không được gọi. Phiên
+            kết quả này đã được lưu và có thể dùng để chốt kế hoạch.
           </p>
         </div>
       ) : null}
 
-      {state.status === 'ready' && state.result.status === 'SUGGESTIONS_GENERATED' ? (
+      {run?.status === 'SUGGESTIONS_GENERATED' ? (
         <div className="mt-6 space-y-6">
-          {state.result.suggestions.map((suggestion, index) => (
-            <article
-              key={`${suggestion.candidate.componentCode}-${index}`}
-              className="rounded-3xl border border-slate-200 p-5"
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-semibold text-white">
-                  {suggestion.candidate.componentCode}
-                </span>
-                <h3 className="font-semibold text-slate-950">
-                  {suggestion.candidate.componentName}
-                </h3>
-              </div>
+          {run.suggestions.map((review) => {
+            const editing = editingReviewId === review.id;
+            const activeDraft = editing && draft !== null ? draft : toDraft(review);
+            const reviewBusy = busyAction !== null && busyAction.endsWith(review.id);
 
-              <p className="mt-2 text-xs text-slate-500">
-                Mã và thành phần năng lực số do deterministic retrieval xác định.
-              </p>
+            return (
+              <article key={review.id} className="rounded-3xl border border-slate-200 p-5">
+                <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-semibold text-white">
+                        {review.candidate.componentCode}
+                      </span>
+                      <h3 className="font-semibold text-slate-950">
+                        {review.candidate.componentName}
+                      </h3>
+                      <DecisionBadge decision={review.decision} />
+                    </div>
+                    <p className="mt-2 text-xs text-slate-500">
+                      Mã NLS do deterministic retrieval xác định. Giáo viên chỉ rà soát nội dung sư
+                      phạm.
+                    </p>
+                  </div>
 
-              <div className="mt-5 grid gap-3 lg:grid-cols-2">
-                <SuggestionField
-                  title="1. Cách tích hợp đề xuất"
-                  value={suggestion.integrationSuggestion}
-                />
-                <SuggestionField title="2. Hoạt động học tập" value={suggestion.learningActivity} />
-                <SuggestionField
-                  title="3. Hành động số trực tiếp của học sinh"
-                  value={suggestion.studentDigitalAction}
-                />
-                <SuggestionField
-                  title="4. Sản phẩm / minh chứng"
-                  value={suggestion.productEvidence}
-                />
-                <SuggestionField
-                  title="5. Gợi ý đánh giá"
-                  value={suggestion.assessmentSuggestion}
-                />
-                <SuggestionField title="6. Lý do đề xuất" value={suggestion.rationale} />
-              </div>
-            </article>
-          ))}
+                  <div className="flex flex-wrap gap-2">
+                    {!editing ? (
+                      <button
+                        type="button"
+                        disabled={isFinalized || isStale || busyAction !== null}
+                        onClick={() => {
+                          setEditingReviewId(review.id);
+                          setDraft(toDraft(review));
+                        }}
+                        className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Chỉnh sửa
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          disabled={reviewBusy}
+                          onClick={() => {
+                            void handleSaveEdit(review);
+                          }}
+                          className="rounded-lg bg-slate-950 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                        >
+                          Lưu chỉnh sửa
+                        </button>
+                        <button
+                          type="button"
+                          disabled={reviewBusy}
+                          onClick={() => {
+                            setEditingReviewId(null);
+                            setDraft(null);
+                          }}
+                          className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:opacity-50"
+                        >
+                          Hủy
+                        </button>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      disabled={isFinalized || isStale || busyAction !== null || editing}
+                      onClick={() => {
+                        void handleDecision(review, 'ACCEPT');
+                      }}
+                      className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Chấp nhận
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isFinalized || isStale || busyAction !== null || editing}
+                      onClick={() => {
+                        void handleDecision(review, 'REJECT');
+                      }}
+                      className="rounded-lg bg-rose-700 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Từ chối
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid gap-3 lg:grid-cols-2">
+                  <ReviewTextarea
+                    label="1. Cách tích hợp đề xuất"
+                    value={activeDraft.integrationSuggestion}
+                    disabled={!editing}
+                    onChange={(value) => {
+                      if (draft !== null) {
+                        setDraft({ ...draft, integrationSuggestion: value });
+                      }
+                    }}
+                  />
+                  <ReviewTextarea
+                    label="2. Hoạt động học tập"
+                    value={activeDraft.learningActivity}
+                    disabled={!editing}
+                    onChange={(value) => {
+                      if (draft !== null) {
+                        setDraft({ ...draft, learningActivity: value });
+                      }
+                    }}
+                  />
+                  <ReviewTextarea
+                    label="3. Hành động số trực tiếp của học sinh"
+                    value={activeDraft.studentDigitalAction}
+                    disabled={!editing}
+                    onChange={(value) => {
+                      if (draft !== null) {
+                        setDraft({ ...draft, studentDigitalAction: value });
+                      }
+                    }}
+                  />
+                  <ReviewTextarea
+                    label="4. Sản phẩm / minh chứng"
+                    value={activeDraft.productEvidence}
+                    disabled={!editing}
+                    onChange={(value) => {
+                      if (draft !== null) {
+                        setDraft({ ...draft, productEvidence: value });
+                      }
+                    }}
+                  />
+                  <ReviewTextarea
+                    label="5. Gợi ý đánh giá"
+                    value={activeDraft.assessmentSuggestion}
+                    disabled={!editing}
+                    onChange={(value) => {
+                      if (draft !== null) {
+                        setDraft({ ...draft, assessmentSuggestion: value });
+                      }
+                    }}
+                  />
+                  <ReviewTextarea
+                    label="6. Lý do đề xuất"
+                    value={activeDraft.rationale}
+                    disabled={!editing}
+                    onChange={(value) => {
+                      if (draft !== null) {
+                        setDraft({ ...draft, rationale: value });
+                      }
+                    }}
+                  />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {run !== null && !isFinalized ? (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+          {allReviewed
+            ? 'Tất cả đề xuất đã được giáo viên quyết định. Có thể chốt Kế hoạch giáo dục.'
+            : 'Cần chấp nhận hoặc từ chối tất cả đề xuất trước khi chốt Kế hoạch giáo dục.'}
         </div>
       ) : null}
     </section>

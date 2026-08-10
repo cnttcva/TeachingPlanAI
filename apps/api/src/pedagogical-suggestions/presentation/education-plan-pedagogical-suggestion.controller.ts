@@ -10,6 +10,9 @@ import {
   Req,
   ServiceUnavailableException,
   UseGuards,
+  Optional,
+  ConflictException,
+  Inject,
 } from '@nestjs/common';
 
 import type { AuthenticatedRequest } from '../../authentication/presentation/session-authentication.guard';
@@ -30,10 +33,21 @@ import {
   EducationPlanPedagogicalSuggestionProviderUnavailableError,
 } from '../application/education-plan-pedagogical-suggestion-orchestration.service';
 
+import {
+  EducationPlanPedagogicalReviewPlanFinalizedError,
+  EducationPlanPedagogicalReviewService,
+  EducationPlanPedagogicalReviewStaleError,
+} from '../application/education-plan-pedagogical-review.service';
 @Controller('education-plans')
 @UseGuards(SessionAuthenticationGuard)
 export class EducationPlanPedagogicalSuggestionController {
-  constructor(private readonly service: EducationPlanPedagogicalSuggestionOrchestrationService) {}
+  constructor(
+    private readonly service: EducationPlanPedagogicalSuggestionOrchestrationService,
+
+    @Optional()
+    @Inject(EducationPlanPedagogicalReviewService)
+    private readonly reviewService?: EducationPlanPedagogicalReviewService,
+  ) {}
 
   @Post(':id/pedagogical-suggestions')
   async generate(
@@ -44,7 +58,23 @@ export class EducationPlanPedagogicalSuggestionController {
     id: string,
   ): Promise<EducationPlanPedagogicalSuggestionResult> {
     try {
-      return await this.service.generate(request.authenticatedPrincipal, id);
+      const persistenceContext =
+        this.reviewService === undefined
+          ? null
+          : await this.reviewService.captureGenerationContext(request.authenticatedPrincipal, id);
+
+      const result = await this.service.generate(request.authenticatedPrincipal, id);
+
+      if (this.reviewService !== undefined && persistenceContext !== null) {
+        await this.reviewService.persistGeneratedResult(
+          request.authenticatedPrincipal,
+          id,
+          persistenceContext,
+          result,
+        );
+      }
+
+      return result;
     } catch (error: unknown) {
       if (error instanceof EducationPlanDigitalCompetencyNotFoundError) {
         throw new NotFoundException({
@@ -92,6 +122,19 @@ export class EducationPlanPedagogicalSuggestionController {
         });
       }
 
+      if (error instanceof EducationPlanPedagogicalReviewPlanFinalizedError) {
+        throw new ConflictException({
+          code: 'EDUCATION_PLAN_ALREADY_FINALIZED',
+          message: 'Kế hoạch giáo dục đã được chốt.',
+        });
+      }
+
+      if (error instanceof EducationPlanPedagogicalReviewStaleError) {
+        throw new ConflictException({
+          code: 'EDUCATION_PLAN_PEDAGOGICAL_REVIEW_STALE',
+          message: 'Kế hoạch đã thay đổi trong lúc AI phân tích. Vui lòng tạo lại đề xuất.',
+        });
+      }
       throw error;
     }
   }

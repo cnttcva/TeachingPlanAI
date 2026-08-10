@@ -1,0 +1,217 @@
+import type {
+  EducationPlanDetail,
+  EducationPlanDigitalCompetencyComponentCandidate,
+  EducationPlanPedagogicalReviewRun,
+  EducationPlanPedagogicalSuggestionReview,
+  UpdateEducationPlanPedagogicalSuggestionReviewRequest,
+} from '@teaching-plan-ai/contracts';
+import {
+  decideEducationPlanPedagogicalSuggestionReview,
+  editEducationPlanPedagogicalSuggestionReview,
+  finalizeEducationPlanWithPedagogicalReview,
+  persistEducationPlanPedagogicalReviewRun,
+  readEducationPlanById,
+  readLatestEducationPlanPedagogicalReview,
+  type DatabaseEducationPlanPedagogicalReview,
+  type EducationPlan as DatabaseEducationPlan,
+} from '@teaching-plan-ai/database';
+import { Injectable } from '@nestjs/common';
+
+import type {
+  EducationPlanPedagogicalReviewRepository,
+  EducationPlanPedagogicalReviewRepositoryFinalizeResult,
+  EducationPlanPedagogicalReviewRepositoryRunResult,
+  EducationPlanPedagogicalReviewScope,
+  PersistEducationPlanPedagogicalReviewInput,
+  ReadEducationPlanPedagogicalReviewGenerationContextResult,
+} from '../application/pedagogical-review.repository-port';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
+import { DatabaseService } from '../../infrastructure/database/database.service';
+
+function toReviewContract(
+  row: DatabaseEducationPlanPedagogicalReview['suggestions'][number],
+): EducationPlanPedagogicalSuggestionReview {
+  return {
+    id: row.id,
+    candidate: row.candidate as unknown as EducationPlanDigitalCompetencyComponentCandidate,
+    integrationSuggestion: row.integrationSuggestion,
+    learningActivity: row.learningActivity,
+    studentDigitalAction: row.studentDigitalAction,
+    productEvidence: row.productEvidence,
+    assessmentSuggestion: row.assessmentSuggestion,
+    rationale: row.rationale,
+    decision: row.decision,
+    revision: row.revision,
+    decidedAt: row.decidedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function toRunContract(
+  value: DatabaseEducationPlanPedagogicalReview,
+): EducationPlanPedagogicalReviewRun {
+  return {
+    id: value.run.id,
+    planRevision: value.run.planRevision,
+    status: value.run.resultStatus,
+    frameworkVersion: value.run.frameworkVersion as '1.0',
+    gradeBand: value.run.gradeBand,
+    proficiencyLevel: value.run.proficiencyLevel,
+    mappingRules: value.run.mappingRules,
+    createdAt: value.run.createdAt.toISOString(),
+    suggestions: value.suggestions.map(toReviewContract),
+  };
+}
+
+function toPlanDetail(row: DatabaseEducationPlan): EducationPlanDetail {
+  return {
+    id: row.id,
+    title: row.title,
+    academicYear: row.academicYear,
+    subjectName: row.subjectName,
+    gradeLevel: row.gradeLevel,
+    status: row.status,
+    revision: row.revision,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+    finalizedAt: row.finalizedAt?.toISOString() ?? null,
+    contentText: row.contentText,
+    conditions: row.conditions,
+  };
+}
+
+@Injectable()
+export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogicalReviewRepository {
+  constructor(private readonly databaseService: DatabaseService) {}
+
+  async readGenerationContext(
+    scope: EducationPlanPedagogicalReviewScope,
+  ): Promise<ReadEducationPlanPedagogicalReviewGenerationContextResult> {
+    const plan = await readEducationPlanById(this.databaseService.database, {
+      id: scope.educationPlanId,
+      schoolUnitId: scope.schoolUnitId,
+      ownerMembershipId: scope.ownerMembershipId,
+    });
+
+    if (plan === null) {
+      return { kind: 'PLAN_NOT_FOUND' };
+    }
+
+    if (plan.status === 'FINALIZED') {
+      return { kind: 'PLAN_FINALIZED' };
+    }
+
+    if (
+      plan.contentText === null ||
+      plan.contentText.trim().length === 0 ||
+      plan.conditions === null
+    ) {
+      return { kind: 'INPUT_INCOMPLETE' };
+    }
+
+    return {
+      kind: 'OK',
+      value: {
+        subjectName: plan.subjectName,
+        gradeLevel: plan.gradeLevel,
+        contentText: plan.contentText,
+        conditions: plan.conditions,
+      },
+    };
+  }
+
+  async persistGeneratedRun(
+    input: PersistEducationPlanPedagogicalReviewInput,
+  ): Promise<EducationPlanPedagogicalReviewRepositoryRunResult> {
+    const result = await persistEducationPlanPedagogicalReviewRun(this.databaseService.database, {
+      scope: input.scope,
+      expectedPlan: input.expectedPlan,
+      resultStatus: input.result.status,
+      frameworkVersion: input.result.frameworkVersion,
+      gradeBand: input.result.gradeBand,
+      proficiencyLevel: input.result.proficiencyLevel,
+      mappingRules: input.result.mappingRules,
+      suggestions: input.result.suggestions.map((suggestion) => ({
+        candidate: suggestion.candidate as unknown as Record<string, unknown>,
+        integrationSuggestion: suggestion.integrationSuggestion,
+        learningActivity: suggestion.learningActivity,
+        studentDigitalAction: suggestion.studentDigitalAction,
+        productEvidence: suggestion.productEvidence,
+        assessmentSuggestion: suggestion.assessmentSuggestion,
+        rationale: suggestion.rationale,
+      })),
+      createdAt: input.createdAt,
+    });
+
+    if (result.kind !== 'OK') {
+      return result;
+    }
+
+    return { kind: 'OK', value: toRunContract(result.value) };
+  }
+
+  async readLatest(
+    scope: EducationPlanPedagogicalReviewScope,
+  ): Promise<EducationPlanPedagogicalReviewRepositoryRunResult> {
+    const result = await readLatestEducationPlanPedagogicalReview(
+      this.databaseService.database,
+      scope,
+    );
+
+    if (result.kind !== 'OK') {
+      return result;
+    }
+
+    return { kind: 'OK', value: toRunContract(result.value) };
+  }
+
+  async updateReview(
+    scope: EducationPlanPedagogicalReviewScope,
+    reviewId: string,
+    request: UpdateEducationPlanPedagogicalSuggestionReviewRequest,
+    now: Date,
+  ): Promise<EducationPlanPedagogicalReviewRepositoryRunResult> {
+    const result =
+      request.action === 'EDIT'
+        ? await editEducationPlanPedagogicalSuggestionReview(this.databaseService.database, {
+            ...scope,
+            reviewId,
+            integrationSuggestion: request.integrationSuggestion,
+            learningActivity: request.learningActivity,
+            studentDigitalAction: request.studentDigitalAction,
+            productEvidence: request.productEvidence,
+            assessmentSuggestion: request.assessmentSuggestion,
+            rationale: request.rationale,
+            updatedAt: now,
+          })
+        : await decideEducationPlanPedagogicalSuggestionReview(this.databaseService.database, {
+            ...scope,
+            reviewId,
+            decision: request.action === 'ACCEPT' ? 'ACCEPTED' : 'REJECTED',
+            decidedAt: now,
+          });
+
+    if (result.kind !== 'OK') {
+      return result;
+    }
+
+    return { kind: 'OK', value: toRunContract(result.value) };
+  }
+
+  async finalize(
+    scope: EducationPlanPedagogicalReviewScope,
+    now: Date,
+  ): Promise<EducationPlanPedagogicalReviewRepositoryFinalizeResult> {
+    const result = await finalizeEducationPlanWithPedagogicalReview(this.databaseService.database, {
+      ...scope,
+      finalizedAt: now,
+    });
+
+    if (result.kind !== 'OK') {
+      return result;
+    }
+
+    return { kind: 'OK', value: toPlanDetail(result.value) };
+  }
+}

@@ -12,12 +12,21 @@ export const schoolUnitPedagogicalSuggestionGeneratorResolverToken = Symbol(
   'SchoolUnitPedagogicalSuggestionGeneratorResolver',
 );
 
+import { DatabaseModule } from '../infrastructure/database/database.module';
+import { EducationPlanPedagogicalReviewService } from './application/education-plan-pedagogical-review.service';
+import { DrizzlePedagogicalReviewRepository } from './infrastructure/drizzle-pedagogical-review.repository';
+import { EducationPlanPedagogicalReviewController } from './presentation/education-plan-pedagogical-review.controller';
 @Module({
-  imports: [AuthenticationModule, DigitalCompetencySuggestionsModule],
+  imports: [DatabaseModule, AuthenticationModule, DigitalCompetencySuggestionsModule],
 
-  controllers: [EducationPlanPedagogicalSuggestionController],
+  controllers: [
+    EducationPlanPedagogicalReviewController,
+    EducationPlanPedagogicalSuggestionController,
+  ],
 
   providers: [
+    DrizzlePedagogicalReviewRepository,
+    EducationPlanPedagogicalReviewService,
     {
       provide: schoolUnitPedagogicalSuggestionGeneratorResolverToken,
 
