@@ -16,6 +16,7 @@ import {
 
 import type { EducationPlanDocumentRenderer } from '../application/education-plan-document-renderer-port';
 import type {
+  Pl3EducationPlanApprovedDigitalIntegration,
   Pl3EducationPlanDistributionItem,
   Pl3EducationPlanDocument,
   Pl3EducationPlanElectiveTopicItem,
@@ -330,6 +331,158 @@ function createSignatureTable(document: Pl3EducationPlanDocument): Table {
   });
 }
 
+function createSupplementaryCell(text: string, width: number, bold = false): TableCell {
+  const border = {
+    style: BorderStyle.SINGLE,
+    size: 4,
+  };
+
+  return new TableCell({
+    width: {
+      size: width,
+      type: WidthType.PERCENTAGE,
+    },
+    verticalAlign: VerticalAlign.TOP,
+    margins: {
+      top: 80,
+      bottom: 80,
+      left: 100,
+      right: 100,
+    },
+    borders: {
+      top: border,
+      bottom: border,
+      left: border,
+      right: border,
+    },
+    children: [
+      new Paragraph({
+        alignment: AlignmentType.LEFT,
+        spacing: {
+          after: 0,
+        },
+        children: [
+          new TextRun({
+            text,
+            bold,
+            size: 20,
+          }),
+        ],
+      }),
+    ],
+  });
+}
+
+function createSupplementaryRow(label: string, value: string): TableRow {
+  return new TableRow({
+    children: [createSupplementaryCell(label, 24, true), createSupplementaryCell(value, 76)],
+  });
+}
+
+function createApprovedDigitalIntegrationTable(integration: Pl3EducationPlanApprovedDigitalIntegration): Table {
+  const indicatorText =
+    integration.indicatorCodes.length > 0
+      ? integration.indicatorCodes.join(', ')
+      : 'Không có mã chỉ báo.';
+
+  return new Table({
+    width: {
+      size: 100,
+      type: WidthType.PERCENTAGE,
+    },
+    layout: TableLayoutType.FIXED,
+    rows: [
+      createSupplementaryRow(
+        'Dòng Phụ lục III',
+        `STT ${integration.distributionIndex + 1} — ${integration.lessonName}`,
+      ),
+      createSupplementaryRow(
+        'Thành phần năng lực số',
+        `${integration.componentCode} — ${integration.componentName}`,
+      ),
+      createSupplementaryRow('Mã chỉ báo', indicatorText),
+      createSupplementaryRow('Nội dung tích hợp đã duyệt', integration.integrationSuggestion),
+      createSupplementaryRow('Hoạt động học tập', integration.learningActivity),
+      createSupplementaryRow('Hành động số của học sinh', integration.studentDigitalAction),
+      createSupplementaryRow('Sản phẩm / minh chứng', integration.productEvidence),
+      createSupplementaryRow('Gợi ý đánh giá', integration.assessmentSuggestion),
+      createSupplementaryRow('Cơ sở đề xuất', integration.rationale),
+    ],
+  });
+}
+
+function createApprovedDigitalIntegrationSupplement(
+  document: Pl3EducationPlanDocument,
+): Array<Paragraph | Table> {
+  if (document.approvedDigitalIntegrations.length === 0) {
+    return [];
+  }
+
+  const children: Array<Paragraph | Table> = [
+    new Paragraph({
+      pageBreakBefore: true,
+      alignment: AlignmentType.CENTER,
+      spacing: {
+        after: 120,
+      },
+      children: [
+        new TextRun({
+          text: 'PHỤ TRANG',
+          bold: true,
+          size: 28,
+        }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: {
+        after: 240,
+      },
+      children: [
+        new TextRun({
+          text: 'NỘI DUNG TÍCH HỢP NĂNG LỰC SỐ ĐÃ ĐƯỢC GIÁO VIÊN DUYỆT',
+          bold: true,
+          size: 24,
+        }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.LEFT,
+      spacing: {
+        after: 160,
+      },
+      children: [
+        new TextRun({
+          text: 'Phần này là thông tin bổ sung ngoài bảng Phụ lục III chính thức; không làm thay đổi cấu trúc 6 cột của Phụ lục III.',
+          italics: true,
+          size: 20,
+        }),
+      ],
+    }),
+  ];
+
+  for (const [index, integration] of document.approvedDigitalIntegrations.entries()) {
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.LEFT,
+        spacing: {
+          before: index === 0 ? 0 : 180,
+          after: 80,
+        },
+        children: [
+          new TextRun({
+            text: `Nội dung tích hợp ${index + 1}`,
+            bold: true,
+            size: 22,
+          }),
+        ],
+      }),
+      createApprovedDigitalIntegrationTable(integration),
+    );
+  }
+
+  return children;
+}
 export class DocxPl3EducationPlanDocumentRenderer implements EducationPlanDocumentRenderer<Pl3EducationPlanDocument> {
   async render(document: Pl3EducationPlanDocument): Promise<Uint8Array> {
     const minimumOtherDutyRows = 5;
@@ -464,6 +617,8 @@ export class DocxPl3EducationPlanDocumentRenderer implements EducationPlanDocume
             ...otherDutyParagraphs,
 
             createSignatureTable(document),
+
+            ...createApprovedDigitalIntegrationSupplement(document),
           ],
         },
       ],

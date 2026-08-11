@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthenticationModule } from './authentication/authentication.module';
 import { CurrentContextModule } from './current-context/current-context.module';
+import { EducationPlanExportsModule } from './education-plan-exports/education-plan-exports.module';
 import { EducationPlansModule } from './education-plans/education-plans.module';
 import { DigitalCompetencySuggestionsModule } from './digital-competency-suggestions/digital-competency-suggestions.module';
 import { PedagogicalSuggestionsModule } from './pedagogical-suggestions/pedagogical-suggestions.module';
@@ -13,6 +14,7 @@ import { PedagogicalSuggestionsModule } from './pedagogical-suggestions/pedagogi
     AuthenticationModule,
     CurrentContextModule,
     EducationPlansModule,
+    EducationPlanExportsModule,
     DigitalCompetencySuggestionsModule,
     PedagogicalSuggestionsModule,
   ],
