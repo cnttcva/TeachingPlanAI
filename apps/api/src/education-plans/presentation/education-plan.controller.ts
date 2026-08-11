@@ -156,6 +156,22 @@ export class EducationPlanController {
     }
   }
 
+  @Patch(':id/administrative-metadata')
+  async updateAdministrativeMetadata(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ): Promise<EducationPlanDetail> {
+    try {
+      return await this.educationPlanService.updateAdministrativeMetadata(
+        request.authenticatedPrincipal,
+        id,
+        body,
+      );
+    } catch (error: unknown) {
+      return throwHttpApplicationError(error);
+    }
+  }
   @Patch(':id/conditions')
   async updateConditions(
     @Req() request: AuthenticatedRequest,

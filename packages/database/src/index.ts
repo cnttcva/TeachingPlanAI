@@ -18,6 +18,7 @@ export * from './queries/planning/read-education-plan.js';
 export * from './queries/planning/list-education-plans.js';
 export * from './queries/planning/update-education-plan-content.js';
 export * from './queries/planning/update-education-plan-conditions.js';
+export * from './queries/planning/update-education-plan-administrative-metadata.js';
 export * from './queries/planning/read-education-plan-structured-content.js';
 export * from './queries/planning/update-education-plan-structured-content.js';
 export * from './queries/planning/update-education-plan-document-import.js';

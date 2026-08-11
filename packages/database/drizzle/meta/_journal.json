@@ -92,6 +92,13 @@
       "when": 1786432356552,
       "tag": "0012_add_pedagogical_review_target",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1786457226889,
+      "tag": "0013_add_education_plan_administrative_metadata",
+      "breakpoints": true
     }
   ]
 }

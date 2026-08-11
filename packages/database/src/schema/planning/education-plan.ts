@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  check,
+  date,
+  index,
+  integer,
+  jsonb,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 import { schoolUnitMemberships } from '../identity-access/school-unit-membership.js';
 import { schoolUnits } from '../organization/school-unit.js';
@@ -73,6 +83,17 @@ export const educationPlans = planningSchema.table(
     }).notNull(),
 
     gradeLevel: integer('grade_level').notNull(),
+    subjectGroupName: varchar('subject_group_name', {
+      length: 240,
+    }),
+
+    signingPlace: varchar('signing_place', {
+      length: 160,
+    }),
+
+    signingDate: date('signing_date', {
+      mode: 'string',
+    }),
 
     contentText: text('content_text'),
 
@@ -135,6 +156,15 @@ export const educationPlans = planningSchema.table(
       sql`${table.gradeLevel} >= 1 and ${table.gradeLevel} <= 12`,
     ),
 
+    check(
+      'education_plans_subject_group_name_not_blank',
+      sql`${table.subjectGroupName} is null or length(trim(${table.subjectGroupName})) > 0`,
+    ),
+
+    check(
+      'education_plans_signing_place_not_blank',
+      sql`${table.signingPlace} is null or length(trim(${table.signingPlace})) > 0`,
+    ),
     check('education_plans_status_valid', sql`${table.status} in ('DRAFT', 'FINALIZED')`),
 
     check('education_plans_revision_positive', sql`${table.revision} >= 1`),

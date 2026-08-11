@@ -1,0 +1,2419 @@
+{
+  "id": "afe70f3c-cf55-4c7b-b03c-a893cd9eb130",
+  "prevId": "72a0424f-5fb3-4f68-888e-cd5632193140",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "digital_competency.components": {
+      "name": "components",
+      "schema": "digital_competency",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "framework_version_id": {
+          "name": "framework_version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "domain_id": {
+          "name": "domain_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(240)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mapping_metadata": {
+          "name": "mapping_metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "digital_competency_components_version_code_uq": {
+          "name": "digital_competency_components_version_code_uq",
+          "columns": [
+            {
+              "expression": "framework_version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "digital_competency_components_domain_idx": {
+          "name": "digital_competency_components_domain_idx",
+          "columns": [
+            {
+              "expression": "domain_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "components_framework_version_id_framework_versions_id_fk": {
+          "name": "components_framework_version_id_framework_versions_id_fk",
+          "tableFrom": "components",
+          "tableTo": "framework_versions",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "framework_version_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "components_domain_id_domains_id_fk": {
+          "name": "components_domain_id_domains_id_fk",
+          "tableFrom": "components",
+          "tableTo": "domains",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "domain_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "digital_competency_components_code_not_blank": {
+          "name": "digital_competency_components_code_not_blank",
+          "value": "length(trim(\"digital_competency\".\"components\".\"code\")) > 0"
+        },
+        "digital_competency_components_name_not_blank": {
+          "name": "digital_competency_components_name_not_blank",
+          "value": "length(trim(\"digital_competency\".\"components\".\"name\")) > 0"
+        },
+        "digital_competency_components_sort_order_positive": {
+          "name": "digital_competency_components_sort_order_positive",
+          "value": "\"digital_competency\".\"components\".\"sort_order\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "digital_competency.domains": {
+      "name": "domains",
+      "schema": "digital_competency",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "framework_version_id": {
+          "name": "framework_version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(240)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "digital_competency_domains_version_code_uq": {
+          "name": "digital_competency_domains_version_code_uq",
+          "columns": [
+            {
+              "expression": "framework_version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "digital_competency_domains_version_idx": {
+          "name": "digital_competency_domains_version_idx",
+          "columns": [
+            {
+              "expression": "framework_version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "domains_framework_version_id_framework_versions_id_fk": {
+          "name": "domains_framework_version_id_framework_versions_id_fk",
+          "tableFrom": "domains",
+          "tableTo": "framework_versions",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "framework_version_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "digital_competency_domains_code_not_blank": {
+          "name": "digital_competency_domains_code_not_blank",
+          "value": "length(trim(\"digital_competency\".\"domains\".\"code\")) > 0"
+        },
+        "digital_competency_domains_name_not_blank": {
+          "name": "digital_competency_domains_name_not_blank",
+          "value": "length(trim(\"digital_competency\".\"domains\".\"name\")) > 0"
+        },
+        "digital_competency_domains_sort_order_positive": {
+          "name": "digital_competency_domains_sort_order_positive",
+          "value": "\"digital_competency\".\"domains\".\"sort_order\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "digital_competency.framework_versions": {
+      "name": "framework_versions",
+      "schema": "digital_competency",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "framework_id": {
+          "name": "framework_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DRAFT'"
+        },
+        "expected_component_count": {
+          "name": "expected_component_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 24
+        },
+        "expected_indicator_count": {
+          "name": "expected_indicator_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 109
+        },
+        "source_file_name": {
+          "name": "source_file_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_sha256": {
+          "name": "source_sha256",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mapping_rules": {
+          "name": "mapping_rules",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "activated_at": {
+          "name": "activated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "digital_competency_framework_versions_framework_version_uq": {
+          "name": "digital_competency_framework_versions_framework_version_uq",
+          "columns": [
+            {
+              "expression": "framework_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "version",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "digital_competency_framework_versions_status_idx": {
+          "name": "digital_competency_framework_versions_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "framework_versions_framework_id_frameworks_id_fk": {
+          "name": "framework_versions_framework_id_frameworks_id_fk",
+          "tableFrom": "framework_versions",
+          "tableTo": "frameworks",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "framework_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "digital_competency_framework_versions_version_not_blank": {
+          "name": "digital_competency_framework_versions_version_not_blank",
+          "value": "length(trim(\"digital_competency\".\"framework_versions\".\"version\")) > 0"
+        },
+        "digital_competency_framework_versions_status_valid": {
+          "name": "digital_competency_framework_versions_status_valid",
+          "value": "\"digital_competency\".\"framework_versions\".\"status\" in ('DRAFT', 'ACTIVE', 'RETIRED')"
+        },
+        "digital_competency_framework_versions_component_count_positive": {
+          "name": "digital_competency_framework_versions_component_count_positive",
+          "value": "\"digital_competency\".\"framework_versions\".\"expected_component_count\" > 0"
+        },
+        "digital_competency_framework_versions_indicator_count_positive": {
+          "name": "digital_competency_framework_versions_indicator_count_positive",
+          "value": "\"digital_competency\".\"framework_versions\".\"expected_indicator_count\" > 0"
+        },
+        "digital_competency_framework_versions_revision_positive": {
+          "name": "digital_competency_framework_versions_revision_positive",
+          "value": "\"digital_competency\".\"framework_versions\".\"revision\" >= 1"
+        },
+        "digital_competency_framework_versions_activation_consistent": {
+          "name": "digital_competency_framework_versions_activation_consistent",
+          "value": "(\n          (\"digital_competency\".\"framework_versions\".\"status\" = 'DRAFT' and \"digital_competency\".\"framework_versions\".\"activated_at\" is null)\n          or\n          (\"digital_competency\".\"framework_versions\".\"status\" in ('ACTIVE', 'RETIRED') and \"digital_competency\".\"framework_versions\".\"activated_at\" is not null)\n        )"
+        },
+        "digital_competency_framework_versions_sha256_format": {
+          "name": "digital_competency_framework_versions_sha256_format",
+          "value": "(\n          \"digital_competency\".\"framework_versions\".\"source_sha256\" is null\n          or\n          \"digital_competency\".\"framework_versions\".\"source_sha256\" ~ '^[0-9a-f]{64}$'\n        )"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "digital_competency.frameworks": {
+      "name": "frameworks",
+      "schema": "digital_competency",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(240)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "digital_competency_frameworks_code_uq": {
+          "name": "digital_competency_frameworks_code_uq",
+          "columns": [
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "digital_competency_frameworks_code_not_blank": {
+          "name": "digital_competency_frameworks_code_not_blank",
+          "value": "length(trim(\"digital_competency\".\"frameworks\".\"code\")) > 0"
+        },
+        "digital_competency_frameworks_name_not_blank": {
+          "name": "digital_competency_frameworks_name_not_blank",
+          "value": "length(trim(\"digital_competency\".\"frameworks\".\"name\")) > 0"
+        },
+        "digital_competency_frameworks_revision_positive": {
+          "name": "digital_competency_frameworks_revision_positive",
+          "value": "\"digital_competency\".\"frameworks\".\"revision\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "digital_competency.indicator_versions": {
+      "name": "indicator_versions",
+      "schema": "digital_competency",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "framework_version_id": {
+          "name": "framework_version_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "indicator_id": {
+          "name": "indicator_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "component_id": {
+          "name": "component_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grade_band": {
+          "name": "grade_band",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "proficiency_level": {
+          "name": "proficiency_level",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "suffix": {
+          "name": "suffix",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trigger_keywords": {
+          "name": "trigger_keywords",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_reference": {
+          "name": "source_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "digital_competency_indicator_versions_version_code_uq": {
+          "name": "digital_competency_indicator_versions_version_code_uq",
+          "columns": [
+            {
+              "expression": "framework_version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "digital_competency_indicator_versions_version_indicator_uq": {
+          "name": "digital_competency_indicator_versions_version_indicator_uq",
+          "columns": [
+            {
+              "expression": "framework_version_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "indicator_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "digital_competency_indicator_versions_component_idx": {
+          "name": "digital_competency_indicator_versions_component_idx",
+          "columns": [
+            {
+              "expression": "component_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "indicator_versions_framework_version_id_framework_versions_id_fk": {
+          "name": "indicator_versions_framework_version_id_framework_versions_id_fk",
+          "tableFrom": "indicator_versions",
+          "tableTo": "framework_versions",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "framework_version_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "indicator_versions_indicator_id_indicators_id_fk": {
+          "name": "indicator_versions_indicator_id_indicators_id_fk",
+          "tableFrom": "indicator_versions",
+          "tableTo": "indicators",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "indicator_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "indicator_versions_component_id_components_id_fk": {
+          "name": "indicator_versions_component_id_components_id_fk",
+          "tableFrom": "indicator_versions",
+          "tableTo": "components",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "component_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "digital_competency_indicator_versions_code_not_blank": {
+          "name": "digital_competency_indicator_versions_code_not_blank",
+          "value": "length(trim(\"digital_competency\".\"indicator_versions\".\"code\")) > 0"
+        },
+        "digital_competency_indicator_versions_grade_band_not_blank": {
+          "name": "digital_competency_indicator_versions_grade_band_not_blank",
+          "value": "length(trim(\"digital_competency\".\"indicator_versions\".\"grade_band\")) > 0"
+        },
+        "digital_competency_indicator_versions_level_not_blank": {
+          "name": "digital_competency_indicator_versions_level_not_blank",
+          "value": "length(trim(\"digital_competency\".\"indicator_versions\".\"proficiency_level\")) > 0"
+        },
+        "digital_competency_indicator_versions_suffix_not_blank": {
+          "name": "digital_competency_indicator_versions_suffix_not_blank",
+          "value": "length(trim(\"digital_competency\".\"indicator_versions\".\"suffix\")) > 0"
+        },
+        "digital_competency_indicator_versions_description_not_blank": {
+          "name": "digital_competency_indicator_versions_description_not_blank",
+          "value": "length(trim(\"digital_competency\".\"indicator_versions\".\"description\")) > 0"
+        },
+        "digital_competency_indicator_versions_source_not_blank": {
+          "name": "digital_competency_indicator_versions_source_not_blank",
+          "value": "length(trim(\"digital_competency\".\"indicator_versions\".\"source_reference\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "digital_competency.indicators": {
+      "name": "indicators",
+      "schema": "digital_competency",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "framework_id": {
+          "name": "framework_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stable_code": {
+          "name": "stable_code",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "digital_competency_indicators_framework_stable_code_uq": {
+          "name": "digital_competency_indicators_framework_stable_code_uq",
+          "columns": [
+            {
+              "expression": "framework_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "stable_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "indicators_framework_id_frameworks_id_fk": {
+          "name": "indicators_framework_id_frameworks_id_fk",
+          "tableFrom": "indicators",
+          "tableTo": "frameworks",
+          "schemaTo": "digital_competency",
+          "columnsFrom": [
+            "framework_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "digital_competency_indicators_stable_code_not_blank": {
+          "name": "digital_competency_indicators_stable_code_not_blank",
+          "value": "length(trim(\"digital_competency\".\"indicators\".\"stable_code\")) > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "identity_access.membership_role_assignments": {
+      "name": "membership_role_assignments",
+      "schema": "identity_access",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "school_unit_membership_id": {
+          "name": "school_unit_membership_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role_id": {
+          "name": "role_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "assigned_at": {
+          "name": "assigned_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "membership_role_assignments_active_unique": {
+          "name": "membership_role_assignments_active_unique",
+          "columns": [
+            {
+              "expression": "school_unit_membership_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "role_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"identity_access\".\"membership_role_assignments\".\"status\" = 'ACTIVE'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "membership_role_assignments_membership_idx": {
+          "name": "membership_role_assignments_membership_idx",
+          "columns": [
+            {
+              "expression": "school_unit_membership_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "membership_role_assignments_role_idx": {
+          "name": "membership_role_assignments_role_idx",
+          "columns": [
+            {
+              "expression": "role_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "membership_role_assignments_school_unit_membership_id_school_unit_memberships_id_fk": {
+          "name": "membership_role_assignments_school_unit_membership_id_school_unit_memberships_id_fk",
+          "tableFrom": "membership_role_assignments",
+          "tableTo": "school_unit_memberships",
+          "schemaTo": "identity_access",
+          "columnsFrom": [
+            "school_unit_membership_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "membership_role_assignments_role_id_roles_id_fk": {
+          "name": "membership_role_assignments_role_id_roles_id_fk",
+          "tableFrom": "membership_role_assignments",
+          "tableTo": "roles",
+          "schemaTo": "identity_access",
+          "columnsFrom": [
+            "role_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "membership_role_assignments_status_valid": {
+          "name": "membership_role_assignments_status_valid",
+          "value": "\"identity_access\".\"membership_role_assignments\".\"status\" in ('ACTIVE', 'REVOKED')"
+        },
+        "membership_role_assignments_revision_positive": {
+          "name": "membership_role_assignments_revision_positive",
+          "value": "\"identity_access\".\"membership_role_assignments\".\"revision\" >= 1"
+        },
+        "membership_role_assignments_date_order_valid": {
+          "name": "membership_role_assignments_date_order_valid",
+          "value": "\"identity_access\".\"membership_role_assignments\".\"revoked_at\" is null or \"identity_access\".\"membership_role_assignments\".\"revoked_at\" >= \"identity_access\".\"membership_role_assignments\".\"assigned_at\""
+        },
+        "membership_role_assignments_revoke_state_consistent": {
+          "name": "membership_role_assignments_revoke_state_consistent",
+          "value": "(\n          (\"identity_access\".\"membership_role_assignments\".\"status\" = 'REVOKED' and \"identity_access\".\"membership_role_assignments\".\"revoked_at\" is not null)\n          or\n          (\"identity_access\".\"membership_role_assignments\".\"status\" = 'ACTIVE' and \"identity_access\".\"membership_role_assignments\".\"revoked_at\" is null)\n        )"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "identity_access.roles": {
+      "name": "roles",
+      "schema": "identity_access",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "roles_code_unique": {
+          "name": "roles_code_unique",
+          "columns": [
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "roles_code_not_blank": {
+          "name": "roles_code_not_blank",
+          "value": "length(trim(\"identity_access\".\"roles\".\"code\")) > 0"
+        },
+        "roles_code_format_valid": {
+          "name": "roles_code_format_valid",
+          "value": "\"identity_access\".\"roles\".\"code\" ~ '^[A-Z][A-Z0-9_]*$'"
+        },
+        "roles_name_not_blank": {
+          "name": "roles_name_not_blank",
+          "value": "length(trim(\"identity_access\".\"roles\".\"name\")) > 0"
+        },
+        "roles_status_valid": {
+          "name": "roles_status_valid",
+          "value": "\"identity_access\".\"roles\".\"status\" in ('ACTIVE', 'ARCHIVED')"
+        },
+        "roles_revision_positive": {
+          "name": "roles_revision_positive",
+          "value": "\"identity_access\".\"roles\".\"revision\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "identity_access.school_unit_memberships": {
+      "name": "school_unit_memberships",
+      "schema": "identity_access",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "school_unit_id": {
+          "name": "school_unit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "joined_at": {
+          "name": "joined_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "ended_at": {
+          "name": "ended_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "school_unit_memberships_school_user_unique": {
+          "name": "school_unit_memberships_school_user_unique",
+          "columns": [
+            {
+              "expression": "school_unit_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "school_unit_memberships_user_idx": {
+          "name": "school_unit_memberships_user_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "school_unit_memberships_school_unit_id_school_units_id_fk": {
+          "name": "school_unit_memberships_school_unit_id_school_units_id_fk",
+          "tableFrom": "school_unit_memberships",
+          "tableTo": "school_units",
+          "schemaTo": "organization",
+          "columnsFrom": [
+            "school_unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "school_unit_memberships_user_id_users_id_fk": {
+          "name": "school_unit_memberships_user_id_users_id_fk",
+          "tableFrom": "school_unit_memberships",
+          "tableTo": "users",
+          "schemaTo": "identity_access",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "school_unit_memberships_status_valid": {
+          "name": "school_unit_memberships_status_valid",
+          "value": "\"identity_access\".\"school_unit_memberships\".\"status\" in ('ACTIVE', 'SUSPENDED', 'ENDED')"
+        },
+        "school_unit_memberships_revision_positive": {
+          "name": "school_unit_memberships_revision_positive",
+          "value": "\"identity_access\".\"school_unit_memberships\".\"revision\" >= 1"
+        },
+        "school_unit_memberships_date_order_valid": {
+          "name": "school_unit_memberships_date_order_valid",
+          "value": "\"identity_access\".\"school_unit_memberships\".\"ended_at\" is null or \"identity_access\".\"school_unit_memberships\".\"ended_at\" >= \"identity_access\".\"school_unit_memberships\".\"joined_at\""
+        },
+        "school_unit_memberships_end_state_consistent": {
+          "name": "school_unit_memberships_end_state_consistent",
+          "value": "(\n          (\"identity_access\".\"school_unit_memberships\".\"status\" = 'ENDED' and \"identity_access\".\"school_unit_memberships\".\"ended_at\" is not null)\n          or\n          (\"identity_access\".\"school_unit_memberships\".\"status\" <> 'ENDED' and \"identity_access\".\"school_unit_memberships\".\"ended_at\" is null)\n        )"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "identity_access.user_credentials": {
+      "name": "user_credentials",
+      "schema": "identity_access",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "varchar(512)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_algorithm": {
+          "name": "password_algorithm",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'SCRYPT'"
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "password_changed_at": {
+          "name": "password_changed_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "user_credentials_user_unique": {
+          "name": "user_credentials_user_unique",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "user_credentials_user_id_users_id_fk": {
+          "name": "user_credentials_user_id_users_id_fk",
+          "tableFrom": "user_credentials",
+          "tableTo": "users",
+          "schemaTo": "identity_access",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "user_credentials_password_hash_not_blank": {
+          "name": "user_credentials_password_hash_not_blank",
+          "value": "length(trim(\"identity_access\".\"user_credentials\".\"password_hash\")) > 0"
+        },
+        "user_credentials_password_algorithm_valid": {
+          "name": "user_credentials_password_algorithm_valid",
+          "value": "\"identity_access\".\"user_credentials\".\"password_algorithm\" = 'SCRYPT'"
+        },
+        "user_credentials_status_valid": {
+          "name": "user_credentials_status_valid",
+          "value": "\"identity_access\".\"user_credentials\".\"status\" in ('ACTIVE', 'RESET_REQUIRED', 'DISABLED')"
+        },
+        "user_credentials_revision_positive": {
+          "name": "user_credentials_revision_positive",
+          "value": "\"identity_access\".\"user_credentials\".\"revision\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "identity_access.user_sessions": {
+      "name": "user_sessions",
+      "schema": "identity_access",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "school_unit_membership_id": {
+          "name": "school_unit_membership_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "user_sessions_token_hash_unique": {
+          "name": "user_sessions_token_hash_unique",
+          "columns": [
+            {
+              "expression": "token_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "user_sessions_membership_idx": {
+          "name": "user_sessions_membership_idx",
+          "columns": [
+            {
+              "expression": "school_unit_membership_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "user_sessions_expires_at_idx": {
+          "name": "user_sessions_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "user_sessions_active_membership_expires_idx": {
+          "name": "user_sessions_active_membership_expires_idx",
+          "columns": [
+            {
+              "expression": "school_unit_membership_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"identity_access\".\"user_sessions\".\"status\" = 'ACTIVE'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "user_sessions_school_unit_membership_id_school_unit_memberships_id_fk": {
+          "name": "user_sessions_school_unit_membership_id_school_unit_memberships_id_fk",
+          "tableFrom": "user_sessions",
+          "tableTo": "school_unit_memberships",
+          "schemaTo": "identity_access",
+          "columnsFrom": [
+            "school_unit_membership_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "user_sessions_token_hash_format_valid": {
+          "name": "user_sessions_token_hash_format_valid",
+          "value": "\"identity_access\".\"user_sessions\".\"token_hash\" ~ '^[0-9a-f]{64}$'"
+        },
+        "user_sessions_status_valid": {
+          "name": "user_sessions_status_valid",
+          "value": "\"identity_access\".\"user_sessions\".\"status\" in ('ACTIVE', 'REVOKED')"
+        },
+        "user_sessions_revision_positive": {
+          "name": "user_sessions_revision_positive",
+          "value": "\"identity_access\".\"user_sessions\".\"revision\" >= 1"
+        },
+        "user_sessions_expiry_order_valid": {
+          "name": "user_sessions_expiry_order_valid",
+          "value": "\"identity_access\".\"user_sessions\".\"expires_at\" > \"identity_access\".\"user_sessions\".\"created_at\""
+        },
+        "user_sessions_last_seen_order_valid": {
+          "name": "user_sessions_last_seen_order_valid",
+          "value": "\"identity_access\".\"user_sessions\".\"last_seen_at\" >= \"identity_access\".\"user_sessions\".\"created_at\""
+        },
+        "user_sessions_revoked_order_valid": {
+          "name": "user_sessions_revoked_order_valid",
+          "value": "\"identity_access\".\"user_sessions\".\"revoked_at\" is null or \"identity_access\".\"user_sessions\".\"revoked_at\" >= \"identity_access\".\"user_sessions\".\"created_at\""
+        },
+        "user_sessions_revoke_state_consistent": {
+          "name": "user_sessions_revoke_state_consistent",
+          "value": "(\n          (\"identity_access\".\"user_sessions\".\"status\" = 'REVOKED' and \"identity_access\".\"user_sessions\".\"revoked_at\" is not null)\n          or\n          (\"identity_access\".\"user_sessions\".\"status\" = 'ACTIVE' and \"identity_access\".\"user_sessions\".\"revoked_at\" is null)\n        )"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "identity_access.users": {
+      "name": "users",
+      "schema": "identity_access",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(320)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "users_email_not_blank": {
+          "name": "users_email_not_blank",
+          "value": "length(trim(\"identity_access\".\"users\".\"email\")) > 0"
+        },
+        "users_display_name_not_blank": {
+          "name": "users_display_name_not_blank",
+          "value": "length(trim(\"identity_access\".\"users\".\"display_name\")) > 0"
+        },
+        "users_status_valid": {
+          "name": "users_status_valid",
+          "value": "\"identity_access\".\"users\".\"status\" in ('ACTIVE', 'SUSPENDED', 'ARCHIVED')"
+        },
+        "users_revision_positive": {
+          "name": "users_revision_positive",
+          "value": "\"identity_access\".\"users\".\"revision\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "organization.school_units": {
+      "name": "school_units",
+      "schema": "organization",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "school_units_code_unique": {
+          "name": "school_units_code_unique",
+          "columns": [
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "school_units_code_not_blank": {
+          "name": "school_units_code_not_blank",
+          "value": "length(trim(\"organization\".\"school_units\".\"code\")) > 0"
+        },
+        "school_units_name_not_blank": {
+          "name": "school_units_name_not_blank",
+          "value": "length(trim(\"organization\".\"school_units\".\"name\")) > 0"
+        },
+        "school_units_status_valid": {
+          "name": "school_units_status_valid",
+          "value": "\"organization\".\"school_units\".\"status\" in ('ACTIVE', 'SUSPENDED', 'ARCHIVED')"
+        },
+        "school_units_revision_positive": {
+          "name": "school_units_revision_positive",
+          "value": "\"organization\".\"school_units\".\"revision\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "planning.education_plans": {
+      "name": "education_plans",
+      "schema": "planning",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "school_unit_id": {
+          "name": "school_unit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_membership_id": {
+          "name": "owner_membership_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(240)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year": {
+          "name": "academic_year",
+          "type": "varchar(9)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_name": {
+          "name": "subject_name",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grade_level": {
+          "name": "grade_level",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_group_name": {
+          "name": "subject_group_name",
+          "type": "varchar(240)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signing_place": {
+          "name": "signing_place",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "signing_date": {
+          "name": "signing_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "content_text": {
+          "name": "content_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conditions": {
+          "name": "conditions",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "structured_content": {
+          "name": "structured_content",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DRAFT'"
+        },
+        "finalized_at": {
+          "name": "finalized_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "education_plans_school_unit_idx": {
+          "name": "education_plans_school_unit_idx",
+          "columns": [
+            {
+              "expression": "school_unit_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "education_plans_owner_membership_idx": {
+          "name": "education_plans_owner_membership_idx",
+          "columns": [
+            {
+              "expression": "owner_membership_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "education_plans_owner_academic_year_idx": {
+          "name": "education_plans_owner_academic_year_idx",
+          "columns": [
+            {
+              "expression": "owner_membership_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "education_plans_school_unit_id_school_units_id_fk": {
+          "name": "education_plans_school_unit_id_school_units_id_fk",
+          "tableFrom": "education_plans",
+          "tableTo": "school_units",
+          "schemaTo": "organization",
+          "columnsFrom": [
+            "school_unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "education_plans_owner_membership_id_school_unit_memberships_id_fk": {
+          "name": "education_plans_owner_membership_id_school_unit_memberships_id_fk",
+          "tableFrom": "education_plans",
+          "tableTo": "school_unit_memberships",
+          "schemaTo": "identity_access",
+          "columnsFrom": [
+            "owner_membership_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "education_plans_title_not_blank": {
+          "name": "education_plans_title_not_blank",
+          "value": "length(trim(\"planning\".\"education_plans\".\"title\")) > 0"
+        },
+        "education_plans_subject_name_not_blank": {
+          "name": "education_plans_subject_name_not_blank",
+          "value": "length(trim(\"planning\".\"education_plans\".\"subject_name\")) > 0"
+        },
+        "education_plans_academic_year_format_valid": {
+          "name": "education_plans_academic_year_format_valid",
+          "value": "\"planning\".\"education_plans\".\"academic_year\" ~ '^[0-9]{4}-[0-9]{4}$'"
+        },
+        "education_plans_grade_level_valid": {
+          "name": "education_plans_grade_level_valid",
+          "value": "\"planning\".\"education_plans\".\"grade_level\" >= 1 and \"planning\".\"education_plans\".\"grade_level\" <= 12"
+        },
+        "education_plans_subject_group_name_not_blank": {
+          "name": "education_plans_subject_group_name_not_blank",
+          "value": "\"planning\".\"education_plans\".\"subject_group_name\" is null or length(trim(\"planning\".\"education_plans\".\"subject_group_name\")) > 0"
+        },
+        "education_plans_signing_place_not_blank": {
+          "name": "education_plans_signing_place_not_blank",
+          "value": "\"planning\".\"education_plans\".\"signing_place\" is null or length(trim(\"planning\".\"education_plans\".\"signing_place\")) > 0"
+        },
+        "education_plans_status_valid": {
+          "name": "education_plans_status_valid",
+          "value": "\"planning\".\"education_plans\".\"status\" in ('DRAFT', 'FINALIZED')"
+        },
+        "education_plans_revision_positive": {
+          "name": "education_plans_revision_positive",
+          "value": "\"planning\".\"education_plans\".\"revision\" >= 1"
+        },
+        "education_plans_finalization_state_consistent": {
+          "name": "education_plans_finalization_state_consistent",
+          "value": "(\n          (\"planning\".\"education_plans\".\"status\" = 'FINALIZED' and \"planning\".\"education_plans\".\"finalized_at\" is not null)\n          or\n          (\"planning\".\"education_plans\".\"status\" = 'DRAFT' and \"planning\".\"education_plans\".\"finalized_at\" is null)\n        )"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "review.education_plan_pedagogical_review_runs": {
+      "name": "education_plan_pedagogical_review_runs",
+      "schema": "review",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "education_plan_id": {
+          "name": "education_plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "school_unit_id": {
+          "name": "school_unit_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_membership_id": {
+          "name": "owner_membership_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_revision": {
+          "name": "plan_revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "result_status": {
+          "name": "result_status",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "framework_version": {
+          "name": "framework_version",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grade_band": {
+          "name": "grade_band",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "proficiency_level": {
+          "name": "proficiency_level",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mapping_rules": {
+          "name": "mapping_rules",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "pedagogical_review_runs_plan_created_idx": {
+          "name": "pedagogical_review_runs_plan_created_idx",
+          "columns": [
+            {
+              "expression": "education_plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pedagogical_review_runs_owner_idx": {
+          "name": "pedagogical_review_runs_owner_idx",
+          "columns": [
+            {
+              "expression": "school_unit_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "owner_membership_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "education_plan_pedagogical_review_runs_education_plan_id_education_plans_id_fk": {
+          "name": "education_plan_pedagogical_review_runs_education_plan_id_education_plans_id_fk",
+          "tableFrom": "education_plan_pedagogical_review_runs",
+          "tableTo": "education_plans",
+          "schemaTo": "planning",
+          "columnsFrom": [
+            "education_plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "education_plan_pedagogical_review_runs_school_unit_id_school_units_id_fk": {
+          "name": "education_plan_pedagogical_review_runs_school_unit_id_school_units_id_fk",
+          "tableFrom": "education_plan_pedagogical_review_runs",
+          "tableTo": "school_units",
+          "schemaTo": "organization",
+          "columnsFrom": [
+            "school_unit_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "education_plan_pedagogical_review_runs_owner_membership_id_school_unit_memberships_id_fk": {
+          "name": "education_plan_pedagogical_review_runs_owner_membership_id_school_unit_memberships_id_fk",
+          "tableFrom": "education_plan_pedagogical_review_runs",
+          "tableTo": "school_unit_memberships",
+          "schemaTo": "identity_access",
+          "columnsFrom": [
+            "owner_membership_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pedagogical_review_runs_plan_revision_positive": {
+          "name": "pedagogical_review_runs_plan_revision_positive",
+          "value": "\"review\".\"education_plan_pedagogical_review_runs\".\"plan_revision\" >= 1"
+        },
+        "pedagogical_review_runs_result_status_valid": {
+          "name": "pedagogical_review_runs_result_status_valid",
+          "value": "\"review\".\"education_plan_pedagogical_review_runs\".\"result_status\" in ('SUGGESTIONS_GENERATED', 'INSUFFICIENT_BASIS')"
+        },
+        "pedagogical_review_runs_grade_band_valid": {
+          "name": "pedagogical_review_runs_grade_band_valid",
+          "value": "\"review\".\"education_plan_pedagogical_review_runs\".\"grade_band\" in ('6-7', '8-9')"
+        },
+        "pedagogical_review_runs_proficiency_level_valid": {
+          "name": "pedagogical_review_runs_proficiency_level_valid",
+          "value": "\"review\".\"education_plan_pedagogical_review_runs\".\"proficiency_level\" in ('TC1', 'TC2')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "review.education_plan_pedagogical_suggestion_reviews": {
+      "name": "education_plan_pedagogical_suggestion_reviews",
+      "schema": "review",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "review_run_id": {
+          "name": "review_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "education_plan_id": {
+          "name": "education_plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "candidate": {
+          "name": "candidate",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target": {
+          "name": "target",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "integration_suggestion": {
+          "name": "integration_suggestion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "learning_activity": {
+          "name": "learning_activity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_digital_action": {
+          "name": "student_digital_action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_evidence": {
+          "name": "product_evidence",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "assessment_suggestion": {
+          "name": "assessment_suggestion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rationale": {
+          "name": "rationale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decision": {
+          "name": "decision",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PENDING'"
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "pedagogical_suggestion_reviews_run_idx": {
+          "name": "pedagogical_suggestion_reviews_run_idx",
+          "columns": [
+            {
+              "expression": "review_run_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "pedagogical_suggestion_reviews_plan_idx": {
+          "name": "pedagogical_suggestion_reviews_plan_idx",
+          "columns": [
+            {
+              "expression": "education_plan_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "education_plan_pedagogical_suggestion_reviews_review_run_id_education_plan_pedagogical_review_runs_id_fk": {
+          "name": "education_plan_pedagogical_suggestion_reviews_review_run_id_education_plan_pedagogical_review_runs_id_fk",
+          "tableFrom": "education_plan_pedagogical_suggestion_reviews",
+          "tableTo": "education_plan_pedagogical_review_runs",
+          "schemaTo": "review",
+          "columnsFrom": [
+            "review_run_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "education_plan_pedagogical_suggestion_reviews_education_plan_id_education_plans_id_fk": {
+          "name": "education_plan_pedagogical_suggestion_reviews_education_plan_id_education_plans_id_fk",
+          "tableFrom": "education_plan_pedagogical_suggestion_reviews",
+          "tableTo": "education_plans",
+          "schemaTo": "planning",
+          "columnsFrom": [
+            "education_plan_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "pedagogical_suggestion_reviews_revision_positive": {
+          "name": "pedagogical_suggestion_reviews_revision_positive",
+          "value": "\"review\".\"education_plan_pedagogical_suggestion_reviews\".\"revision\" >= 1"
+        },
+        "pedagogical_suggestion_reviews_decision_valid": {
+          "name": "pedagogical_suggestion_reviews_decision_valid",
+          "value": "\"review\".\"education_plan_pedagogical_suggestion_reviews\".\"decision\" in ('PENDING', 'ACCEPTED', 'REJECTED')"
+        },
+        "pedagogical_suggestion_reviews_decision_state_consistent": {
+          "name": "pedagogical_suggestion_reviews_decision_state_consistent",
+          "value": "(\n        (\"review\".\"education_plan_pedagogical_suggestion_reviews\".\"decision\" = 'PENDING' and \"review\".\"education_plan_pedagogical_suggestion_reviews\".\"decided_at\" is null)\n        or\n        (\"review\".\"education_plan_pedagogical_suggestion_reviews\".\"decision\" in ('ACCEPTED', 'REJECTED') and \"review\".\"education_plan_pedagogical_suggestion_reviews\".\"decided_at\" is not null)\n      )"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "ai_orchestration": "ai_orchestration",
+    "appendix": "appendix",
+    "audit_operations": "audit_operations",
+    "digital_competency": "digital_competency",
+    "dts": "dts",
+    "file_template": "file_template",
+    "identity_access": "identity_access",
+    "organization": "organization",
+    "planning": "planning",
+    "learning_design": "learning_design",
+    "review": "review",
+    "workflow": "workflow",
+    "notification_job": "notification_job"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -60,6 +60,9 @@ export interface EducationPlan {
 export interface EducationPlanDetail extends EducationPlan {
   readonly contentText: string | null;
   readonly conditions: EducationPlanConditions | null;
+  readonly subjectGroupName?: string | null;
+  readonly signingPlace?: string | null;
+  readonly signingDate?: string | null;
 }
 
 export interface UpdateEducationPlanContentRequest {
@@ -67,3 +70,8 @@ export interface UpdateEducationPlanContentRequest {
 }
 
 export type UpdateEducationPlanConditionsRequest = EducationPlanConditions;
+export interface UpdateEducationPlanAdministrativeMetadataRequest {
+  readonly subjectGroupName: string | null;
+  readonly signingPlace: string | null;
+  readonly signingDate: string | null;
+}

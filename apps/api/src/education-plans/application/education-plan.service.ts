@@ -143,6 +143,89 @@ function parseUpdateContentRequest(value: unknown): UpdateEducationPlanContentRe
   };
 }
 
+function hasExactAdministrativeMetadataKeys(record: UnknownRecord): boolean {
+  const expectedKeys = ['signingDate', 'signingPlace', 'subjectGroupName'];
+  const actualKeys = Object.keys(record).sort();
+
+  return (
+    actualKeys.length === expectedKeys.length &&
+    actualKeys.every((key, index) => key === expectedKeys[index])
+  );
+}
+
+function readNullableAdministrativeText(
+  record: UnknownRecord,
+  key: 'subjectGroupName' | 'signingPlace',
+  maximumLength: number,
+): string | null {
+  const value = record[key];
+
+  if (value === null) {
+    return null;
+  }
+
+  if (typeof value !== 'string') {
+    throw new EducationPlanValidationError();
+  }
+
+  const normalized = value.trim();
+
+  if (normalized.length === 0) {
+    return null;
+  }
+
+  if (normalized.length > maximumLength) {
+    throw new EducationPlanValidationError();
+  }
+
+  return normalized;
+}
+
+function readAdministrativeSigningDate(record: UnknownRecord): string | null {
+  const value = record['signingDate'];
+
+  if (value === null) {
+    return null;
+  }
+
+  if (typeof value !== 'string') {
+    throw new EducationPlanValidationError();
+  }
+
+  const normalized = value.trim();
+
+  if (normalized.length === 0) {
+    return null;
+  }
+
+  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(normalized)) {
+    throw new EducationPlanValidationError();
+  }
+
+  const parsed = new Date(`${normalized}T00:00:00.000Z`);
+
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== normalized) {
+    throw new EducationPlanValidationError();
+  }
+
+  return normalized;
+}
+
+function parseAdministrativeMetadataRequest(value: unknown): {
+  readonly subjectGroupName: string | null;
+  readonly signingPlace: string | null;
+  readonly signingDate: string | null;
+} {
+  if (!isRecord(value) || !hasExactAdministrativeMetadataKeys(value)) {
+    throw new EducationPlanValidationError();
+  }
+
+  return {
+    subjectGroupName: readNullableAdministrativeText(value, 'subjectGroupName', 240),
+    signingPlace: readNullableAdministrativeText(value, 'signingPlace', 160),
+    signingDate: readAdministrativeSigningDate(value),
+  };
+}
 function isInternetAccess(value: unknown): value is EducationPlanConditions['internetAccess'] {
   return value === 'NONE' || value === 'LIMITED' || value === 'STABLE';
 }
@@ -473,6 +556,32 @@ export class EducationPlanService {
     return plan;
   }
 
+  async updateAdministrativeMetadata(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    request: unknown,
+  ): Promise<EducationPlanDetail> {
+    const metadata = parseAdministrativeMetadataRequest(request);
+
+    if (this.educationPlanRepository.updateAdministrativeMetadata === undefined) {
+      throw new Error('Education Plan administrative metadata repository is unavailable.');
+    }
+
+    const plan = await this.educationPlanRepository.updateAdministrativeMetadata({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+      subjectGroupName: metadata.subjectGroupName,
+      signingPlace: metadata.signingPlace,
+      signingDate: metadata.signingDate,
+      updatedAt: this.now(),
+    });
+
+    if (plan === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    return plan;
+  }
   async updateConditions(
     principal: AuthenticatedPrincipal,
     id: string,

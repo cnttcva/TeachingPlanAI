@@ -35,6 +35,12 @@ export interface UpdateEducationPlanConditionsRecord extends ReadEducationPlanRe
   readonly updatedAt: Date;
 }
 
+export interface UpdateEducationPlanAdministrativeMetadataRecord extends ReadEducationPlanRecord {
+  readonly subjectGroupName: string | null;
+  readonly signingPlace: string | null;
+  readonly signingDate: string | null;
+  readonly updatedAt: Date;
+}
 export interface UpdateEducationPlanStructuredContentRecord extends ReadEducationPlanRecord {
   readonly structuredContent: EducationPlanStructuredContent;
   readonly updatedAt: Date;
@@ -57,6 +63,9 @@ export interface EducationPlanRepository {
 
   updateConditions(input: UpdateEducationPlanConditionsRecord): Promise<EducationPlanDetail | null>;
 
+  updateAdministrativeMetadata?(
+    input: UpdateEducationPlanAdministrativeMetadataRecord,
+  ): Promise<EducationPlanDetail | null>;
   readStructuredContent(
     input: ReadEducationPlanRecord,
   ): Promise<EducationPlanStructuredContentSnapshot | null>;

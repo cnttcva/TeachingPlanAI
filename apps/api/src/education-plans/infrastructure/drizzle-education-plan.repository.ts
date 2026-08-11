@@ -8,6 +8,7 @@ import {
   listEducationPlansByOwner,
   readEducationPlanById,
   readEducationPlanStructuredContent,
+  updateEducationPlanAdministrativeMetadata,
   updateEducationPlanConditions,
   updateEducationPlanContent,
   updateEducationPlanDocumentImport,
@@ -23,6 +24,7 @@ import type {
   EducationPlanOwnerScope,
   EducationPlanRepository,
   ReadEducationPlanRecord,
+  UpdateEducationPlanAdministrativeMetadataRecord,
   UpdateEducationPlanConditionsRecord,
   UpdateEducationPlanContentRecord,
   UpdateEducationPlanDocumentImportRecord,
@@ -51,6 +53,9 @@ function toDetailContract(row: DatabaseEducationPlan): EducationPlanDetail {
     ...toContract(row),
     contentText: row.contentText,
     conditions: row.conditions,
+    subjectGroupName: row.subjectGroupName,
+    signingPlace: row.signingPlace,
+    signingDate: row.signingDate,
   };
 }
 
@@ -105,6 +110,16 @@ export class DrizzleEducationPlanRepository implements EducationPlanRepository {
     return row === null ? null : toDetailContract(row);
   }
 
+  async updateAdministrativeMetadata(
+    input: UpdateEducationPlanAdministrativeMetadataRecord,
+  ): Promise<EducationPlanDetail | null> {
+    const row = await updateEducationPlanAdministrativeMetadata(
+      this.databaseService.database,
+      input,
+    );
+
+    return row === null ? null : toDetailContract(row);
+  }
   async readStructuredContent(
     input: ReadEducationPlanRecord,
   ): Promise<EducationPlanStructuredContentSnapshot | null> {
