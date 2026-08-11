@@ -13,6 +13,12 @@ export const pedagogicalReviewRunStatuses = [
 
 export const pedagogicalSuggestionReviewDecisions = ['PENDING', 'ACCEPTED', 'REJECTED'] as const;
 
+export interface EducationPlanPedagogicalReviewTargetRecord {
+  readonly kind: 'PL3_DISTRIBUTION';
+  readonly distributionIndex: number;
+  readonly lessonNameSnapshot: string;
+}
+
 export const educationPlanPedagogicalReviewRuns = reviewSchema.table(
   'education_plan_pedagogical_review_runs',
   {
@@ -76,6 +82,7 @@ export const educationPlanPedagogicalSuggestionReviews = reviewSchema.table(
       .notNull()
       .references(() => educationPlans.id, { onDelete: 'cascade' }),
     candidate: jsonb('candidate').$type<Record<string, unknown>>().notNull(),
+    target: jsonb('target').$type<EducationPlanPedagogicalReviewTargetRecord>(),
     integrationSuggestion: text('integration_suggestion').notNull(),
     learningActivity: text('learning_activity').notNull(),
     studentDigitalAction: text('student_digital_action').notNull(),

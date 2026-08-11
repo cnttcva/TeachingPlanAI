@@ -6,6 +6,7 @@ import {
   educationPlanPedagogicalReviewRuns,
   educationPlanPedagogicalSuggestionReviews,
   type EducationPlanPedagogicalReviewRun,
+  type EducationPlanPedagogicalReviewTargetRecord,
   type EducationPlanPedagogicalSuggestionReview,
 } from '../../schema/review/pedagogical-review.js';
 import type { readEducationPlanById } from '../planning/read-education-plan.js';
@@ -61,6 +62,7 @@ export interface EditEducationPlanPedagogicalSuggestionReviewInput extends Educa
 export interface DecideEducationPlanPedagogicalSuggestionReviewInput extends EducationPlanPedagogicalReviewScope {
   readonly reviewId: string;
   readonly decision: 'ACCEPTED' | 'REJECTED';
+  readonly target?: EducationPlanPedagogicalReviewTargetRecord | null;
   readonly decidedAt: Date;
 }
 
@@ -188,6 +190,7 @@ export async function persistEducationPlanPedagogicalReviewRun(
             reviewRunId: run.id,
             educationPlanId: input.scope.educationPlanId,
             candidate: suggestion.candidate,
+            target: null,
             integrationSuggestion: suggestion.integrationSuggestion,
             learningActivity: suggestion.learningActivity,
             studentDigitalAction: suggestion.studentDigitalAction,
@@ -340,6 +343,7 @@ export async function editEducationPlanPedagogicalSuggestionReview(
         productEvidence: input.productEvidence,
         assessmentSuggestion: input.assessmentSuggestion,
         rationale: input.rationale,
+        target: null,
         decision: 'PENDING',
         decidedAt: null,
         revision: sql`${educationPlanPedagogicalSuggestionReviews.revision} + 1`,
@@ -428,6 +432,7 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
     await transaction
       .update(educationPlanPedagogicalSuggestionReviews)
       .set({
+        target: input.decision === 'ACCEPTED' ? (input.target ?? null) : null,
         decision: input.decision,
         decidedAt: input.decidedAt,
         revision: sql`${educationPlanPedagogicalSuggestionReviews.revision} + 1`,

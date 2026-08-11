@@ -8,6 +8,14 @@ export const educationPlanPedagogicalReviewDecisions = ['PENDING', 'ACCEPTED', '
 export type EducationPlanPedagogicalReviewDecision =
   (typeof educationPlanPedagogicalReviewDecisions)[number];
 
+export interface EducationPlanPedagogicalReviewDistributionTarget {
+  readonly kind: 'PL3_DISTRIBUTION';
+  readonly distributionIndex: number;
+  readonly lessonNameSnapshot: string;
+}
+
+export type EducationPlanPedagogicalReviewTarget = EducationPlanPedagogicalReviewDistributionTarget;
+
 export interface EducationPlanPedagogicalSuggestionReview extends EducationPlanPedagogicalSuggestion {
   readonly id: string;
   readonly decision: EducationPlanPedagogicalReviewDecision;
