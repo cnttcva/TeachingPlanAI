@@ -450,6 +450,23 @@ export function EducationPlanPedagogicalSuggestions({
           >
             {busyAction === 'finalize' ? 'Đang chốt...' : 'Chốt Kế hoạch giáo dục'}
           </button>
+
+          {isFinalized ? (
+            <a
+              href={`/api/education-plans/${encodeURIComponent(plan.id)}/exports/pl3.docx`}
+              className="rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-600"
+            >
+              Xuất Word
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              className="rounded-xl bg-slate-300 px-4 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed"
+            >
+              Xuất Word
+            </button>
+          )}
         </div>
       </div>
 
