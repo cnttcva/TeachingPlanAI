@@ -10,6 +10,7 @@ import {
   readEducationPlanStructuredContent,
   updateEducationPlanConditions,
   updateEducationPlanContent,
+  updateEducationPlanDocumentImport,
   updateEducationPlanStructuredContent,
   type DatabaseEducationPlanStructuredContentSnapshot,
   type DatabaseUpdatedEducationPlanStructuredContentSnapshot,
@@ -24,6 +25,7 @@ import type {
   ReadEducationPlanRecord,
   UpdateEducationPlanConditionsRecord,
   UpdateEducationPlanContentRecord,
+  UpdateEducationPlanDocumentImportRecord,
   UpdateEducationPlanStructuredContentRecord,
 } from '../application/education-plan.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
@@ -117,5 +119,13 @@ export class DrizzleEducationPlanRepository implements EducationPlanRepository {
     const row = await updateEducationPlanStructuredContent(this.databaseService.database, input);
 
     return row === null ? null : toStructuredContentSnapshot(row);
+  }
+
+  async updateImportedDocument(
+    input: UpdateEducationPlanDocumentImportRecord,
+  ): Promise<EducationPlanDetail | null> {
+    const row = await updateEducationPlanDocumentImport(this.databaseService.database, input);
+
+    return row === null ? null : toDetailContract(row);
   }
 }

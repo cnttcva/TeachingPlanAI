@@ -40,6 +40,12 @@ export interface UpdateEducationPlanStructuredContentRecord extends ReadEducatio
   readonly updatedAt: Date;
 }
 
+export interface UpdateEducationPlanDocumentImportRecord extends ReadEducationPlanRecord {
+  readonly contentText: string;
+  readonly structuredContent: EducationPlanStructuredContent | null;
+  readonly updatedAt: Date;
+}
+
 export interface EducationPlanRepository {
   create(input: CreateEducationPlanRecord): Promise<EducationPlan>;
 
@@ -58,4 +64,8 @@ export interface EducationPlanRepository {
   updateStructuredContent(
     input: UpdateEducationPlanStructuredContentRecord,
   ): Promise<EducationPlanStructuredContentSnapshot | null>;
+
+  updateImportedDocument(
+    input: UpdateEducationPlanDocumentImportRecord,
+  ): Promise<EducationPlanDetail | null>;
 }

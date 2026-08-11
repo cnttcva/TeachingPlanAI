@@ -20,6 +20,7 @@ export * from './queries/planning/update-education-plan-content.js';
 export * from './queries/planning/update-education-plan-conditions.js';
 export * from './queries/planning/read-education-plan-structured-content.js';
 export * from './queries/planning/update-education-plan-structured-content.js';
+export * from './queries/planning/update-education-plan-document-import.js';
 
 export * from './importers/digital-competency/import-thcs-framework.js';
 

@@ -240,7 +240,19 @@ function hasExactKeys(record: UnknownRecord, expectedKeys: readonly string[]): b
 }
 
 function readStructuredString(record: UnknownRecord, key: string, maxLength: number): string {
-  return readRequiredString(record, key, maxLength);
+  const value = record[key];
+
+  if (typeof value !== 'string') {
+    throw new EducationPlanValidationError();
+  }
+
+  const normalized = value.trim();
+
+  if (normalized.length > maxLength) {
+    throw new EducationPlanValidationError();
+  }
+
+  return normalized;
 }
 
 function readStructuredPeriods(record: UnknownRecord): number {
@@ -287,7 +299,7 @@ function parseDistributionItem(value: unknown): EducationPlanPl3DistributionItem
   }
 
   return {
-    lessonName: readStructuredString(value, 'lessonName', educationPlanStructuredNameMaximumLength),
+    lessonName: readRequiredString(value, 'lessonName', educationPlanStructuredNameMaximumLength),
     periods: readStructuredPeriods(value),
     timing: readStructuredString(value, 'timing', educationPlanStructuredTimingMaximumLength),
     teachingEquipment: readStructuredString(
@@ -318,7 +330,7 @@ function parseElectiveTopicItem(value: unknown): EducationPlanPl3ElectiveTopicIt
   }
 
   return {
-    topicName: readStructuredString(value, 'topicName', educationPlanStructuredNameMaximumLength),
+    topicName: readRequiredString(value, 'topicName', educationPlanStructuredNameMaximumLength),
     periods: readStructuredPeriods(value),
     timing: readStructuredString(value, 'timing', educationPlanStructuredTimingMaximumLength),
     teachingEquipment: readStructuredString(
@@ -535,18 +547,37 @@ export class EducationPlanService {
       throw new EducationPlanDocumentImportError();
     }
 
-    let contentText: string;
+    let extraction: Awaited<ReturnType<EducationPlanDocumentTextExtractor['extract']>>;
 
     try {
-      contentText = await this.documentTextExtractor.extract(document);
+      extraction = await this.documentTextExtractor.extract(document);
     } catch {
       throw new EducationPlanDocumentImportError();
     }
 
     try {
-      return await this.updateContent(principal, id, {
-        contentText,
+      const content = parseUpdateContentRequest({
+        contentText: extraction.contentText,
       });
+
+      const structuredContent =
+        extraction.structuredContent === null
+          ? null
+          : parseStructuredContentRequest(extraction.structuredContent);
+
+      const plan = await this.educationPlanRepository.updateImportedDocument({
+        ...getOwnerScope(principal),
+        id,
+        contentText: content.contentText,
+        structuredContent,
+        updatedAt: this.now(),
+      });
+
+      if (plan === null) {
+        throw new EducationPlanNotFoundError();
+      }
+
+      return plan;
     } catch (error: unknown) {
       if (error instanceof EducationPlanValidationError) {
         throw new EducationPlanDocumentImportError();

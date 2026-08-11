@@ -1,3 +1,5 @@
+import type { EducationPlanStructuredContent } from '@teaching-plan-ai/contracts';
+
 export interface EducationPlanDocumentSource {
   readonly fileName: string;
   readonly mimeType: string;
@@ -5,6 +7,11 @@ export interface EducationPlanDocumentSource {
   readonly bytes: Uint8Array;
 }
 
+export interface EducationPlanDocumentExtraction {
+  readonly contentText: string;
+  readonly structuredContent: EducationPlanStructuredContent | null;
+}
+
 export interface EducationPlanDocumentTextExtractor {
-  extract(document: EducationPlanDocumentSource): Promise<string>;
+  extract(document: EducationPlanDocumentSource): Promise<EducationPlanDocumentExtraction>;
 }
