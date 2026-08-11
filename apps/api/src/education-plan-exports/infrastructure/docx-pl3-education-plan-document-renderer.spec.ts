@@ -22,6 +22,7 @@ describe('DocxPl3EducationPlanDocumentRenderer', () => {
       ],
       electiveTopics: [],
       otherDuties: ['Bồi dưỡng học sinh giỏi'],
+      approvedDigitalIntegrations: [],
       signingPlace: 'Ea Kar',
       signingDateText: 'ngày ... tháng ... năm 2026',
     });

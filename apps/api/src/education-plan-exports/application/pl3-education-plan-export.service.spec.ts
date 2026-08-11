@@ -1,0 +1,257 @@
+import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
+import {
+  Pl3EducationPlanExportInvalidStateError,
+  Pl3EducationPlanExportNotFinalizedError,
+  Pl3EducationPlanExportNotFoundError,
+  Pl3EducationPlanExportService,
+} from './pl3-education-plan-export.service';
+import type {
+  Pl3EducationPlanExportRepository,
+  Pl3EducationPlanExportSource,
+} from './pl3-education-plan-export.repository-port';
+
+const planId = '11111111-1111-4111-8111-111111111111';
+
+const principal: AuthenticatedPrincipal = {
+  sessionId: '22222222-2222-4222-8222-222222222222',
+  userId: '33333333-3333-4333-8333-333333333333',
+  schoolUnitMembershipId: '44444444-4444-4444-8444-444444444444',
+  schoolUnitId: '55555555-5555-4555-8555-555555555555',
+};
+
+const source: Pl3EducationPlanExportSource = {
+  schoolName: 'Trường THCS Chu Văn An',
+  teacherName: 'Giáo viên Development',
+  plan: {
+    academicYear: '2026-2027',
+    subjectName: 'Tin học',
+    gradeLevel: 6,
+    status: 'FINALIZED',
+    revision: 5,
+    structuredContent: {
+      schemaVersion: 'PL3/v1',
+      distribution: [
+        {
+          lessonName: 'Bài 1. Tìm kiếm thông tin số',
+          periods: 2,
+          timing: 'Tuần 1',
+          teachingEquipment: 'Máy tính kết nối Internet',
+          teachingLocation: 'Phòng máy',
+        },
+        {
+          lessonName: 'Bài 2. Đánh giá nguồn thông tin',
+          periods: 2,
+          timing: 'Tuần 2',
+          teachingEquipment: 'Máy tính kết nối Internet',
+          teachingLocation: 'Phòng máy',
+        },
+      ],
+      electiveTopics: [],
+      otherDuties: ['Bồi dưỡng học sinh giỏi'],
+    },
+  },
+  review: {
+    planRevision: 4,
+    status: 'SUGGESTIONS_GENERATED',
+    suggestions: [
+      {
+        candidate: {
+          componentCode: '1.1',
+          componentName: 'Duyệt, tìm kiếm và lọc dữ liệu, thông tin và nội dung số',
+          indicators: [{ code: '1.1.TC1a' }, { code: '1.1.TC1b' }],
+        },
+        target: {
+          kind: 'PL3_DISTRIBUTION',
+          distributionIndex: 0,
+          lessonNameSnapshot: 'Bài 1. Tìm kiếm thông tin số',
+        },
+        integrationSuggestion: 'Tích hợp hoạt động tìm kiếm thông tin số.',
+        learningActivity: 'Học sinh thực hành tìm kiếm theo từ khóa.',
+        studentDigitalAction: 'Học sinh trực tiếp nhập từ khóa và lọc kết quả.',
+        productEvidence: 'Danh sách từ khóa và ba nguồn đã lọc.',
+        assessmentSuggestion: 'Đánh giá quy trình tìm kiếm và sản phẩm.',
+        rationale: 'Hoạt động phù hợp với mục tiêu bài học.',
+        decision: 'ACCEPTED',
+      },
+      {
+        candidate: {
+          componentCode: '2.1',
+          componentName: 'Tương tác thông qua công nghệ số',
+          indicators: [{ code: '2.1.TC1a' }],
+        },
+        target: null,
+        integrationSuggestion: 'Không sử dụng.',
+        learningActivity: 'Không sử dụng.',
+        studentDigitalAction: 'Không sử dụng.',
+        productEvidence: 'Không sử dụng.',
+        assessmentSuggestion: 'Không sử dụng.',
+        rationale: 'Không sử dụng.',
+        decision: 'REJECTED',
+      },
+    ],
+  },
+};
+
+function createHarness(value: Pl3EducationPlanExportSource | null = source) {
+  const readSource = jest.fn().mockResolvedValue(value);
+
+  const repository: Pl3EducationPlanExportRepository = {
+    readSource,
+  };
+
+  return {
+    service: new Pl3EducationPlanExportService(repository),
+    readSource,
+  };
+}
+
+describe('Pl3EducationPlanExportService', () => {
+  it('maps a finalized PL III plan and only teacher-accepted integrations', async () => {
+    const harness = createHarness();
+
+    const document = await harness.service.buildDocument(principal, planId);
+
+    expect(harness.readSource).toHaveBeenCalledWith({
+      educationPlanId: planId,
+      schoolUnitId: principal.schoolUnitId,
+      ownerMembershipId: principal.schoolUnitMembershipId,
+      userId: principal.userId,
+    });
+
+    expect(document).toEqual({
+      schoolName: 'Trường THCS Chu Văn An',
+      subjectGroupName: '',
+      teacherName: 'Giáo viên Development',
+      subjectName: 'Tin học',
+      className: '6',
+      academicYear: '2026 - 2027',
+      distribution: source.plan.structuredContent?.distribution,
+      electiveTopics: [],
+      otherDuties: ['Bồi dưỡng học sinh giỏi'],
+      approvedDigitalIntegrations: [
+        {
+          distributionIndex: 0,
+          lessonName: 'Bài 1. Tìm kiếm thông tin số',
+          componentCode: '1.1',
+          componentName: 'Duyệt, tìm kiếm và lọc dữ liệu, thông tin và nội dung số',
+          indicatorCodes: ['1.1.TC1a', '1.1.TC1b'],
+          integrationSuggestion: 'Tích hợp hoạt động tìm kiếm thông tin số.',
+          learningActivity: 'Học sinh thực hành tìm kiếm theo từ khóa.',
+          studentDigitalAction: 'Học sinh trực tiếp nhập từ khóa và lọc kết quả.',
+          productEvidence: 'Danh sách từ khóa và ba nguồn đã lọc.',
+          assessmentSuggestion: 'Đánh giá quy trình tìm kiếm và sản phẩm.',
+          rationale: 'Hoạt động phù hợp với mục tiêu bài học.',
+        },
+      ],
+      signingPlace: '',
+      signingDateText: '',
+    });
+  });
+
+  it('does not invent digital integrations for an insufficient-basis review', async () => {
+    const harness = createHarness({
+      ...source,
+      review: {
+        planRevision: 4,
+        status: 'INSUFFICIENT_BASIS',
+        suggestions: [],
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).resolves.toEqual(
+      expect.objectContaining({
+        approvedDigitalIntegrations: [],
+      }),
+    );
+  });
+
+  it('requires FINALIZED plan state', async () => {
+    const harness = createHarness({
+      ...source,
+      plan: {
+        ...source.plan,
+        status: 'DRAFT',
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).rejects.toBeInstanceOf(
+      Pl3EducationPlanExportNotFinalizedError,
+    );
+  });
+
+  it('requires the review revision immediately preceding finalization', async () => {
+    const harness = createHarness({
+      ...source,
+      review: {
+        ...source.review!,
+        planRevision: 3,
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).rejects.toBeInstanceOf(
+      Pl3EducationPlanExportInvalidStateError,
+    );
+  });
+
+  it('fails closed when an ACCEPTED target no longer matches PL III', async () => {
+    const harness = createHarness({
+      ...source,
+      review: {
+        ...source.review!,
+        suggestions: [
+          {
+            ...source.review!.suggestions[0]!,
+            target: {
+              kind: 'PL3_DISTRIBUTION',
+              distributionIndex: 1,
+              lessonNameSnapshot: 'Bài 1. Tìm kiếm thông tin số',
+            },
+          },
+        ],
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).rejects.toBeInstanceOf(
+      Pl3EducationPlanExportInvalidStateError,
+    );
+  });
+
+  it('fails closed when persisted candidate export metadata is malformed', async () => {
+    const harness = createHarness({
+      ...source,
+      review: {
+        ...source.review!,
+        suggestions: [
+          {
+            ...source.review!.suggestions[0]!,
+            candidate: {
+              componentCode: '1.1',
+              componentName: 'Thành phần không có chỉ báo',
+              indicators: [],
+            },
+          },
+        ],
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).rejects.toBeInstanceOf(
+      Pl3EducationPlanExportInvalidStateError,
+    );
+  });
+
+  it('maps missing source and invalid UUID to not-found without leaking tenant scope', async () => {
+    const missingHarness = createHarness(null);
+
+    await expect(missingHarness.service.buildDocument(principal, planId)).rejects.toBeInstanceOf(
+      Pl3EducationPlanExportNotFoundError,
+    );
+
+    const invalidHarness = createHarness();
+
+    await expect(
+      invalidHarness.service.buildDocument(principal, 'not-a-uuid'),
+    ).rejects.toBeInstanceOf(Pl3EducationPlanExportNotFoundError);
+
+    expect(invalidHarness.readSource).not.toHaveBeenCalled();
+  });
+});
