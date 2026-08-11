@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 
 import type { Database } from '../../client.js';
 import { educationPlans, type EducationPlan } from '../../schema/planning/education-plan.js';
@@ -23,7 +23,6 @@ export async function updateEducationPlanAdministrativeMetadata(
       subjectGroupName: input.subjectGroupName,
       signingPlace: input.signingPlace,
       signingDate: input.signingDate,
-      revision: sql`${educationPlans.revision} + 1`,
       updatedAt: input.updatedAt,
     })
     .where(
