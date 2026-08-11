@@ -78,6 +78,13 @@
       "when": 1786368122133,
       "tag": "0010_create_pedagogical_review_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1786419832784,
+      "tag": "0011_add_education_plan_structured_content",
+      "breakpoints": true
     }
   ]
 }

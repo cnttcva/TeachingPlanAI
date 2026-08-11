@@ -19,6 +19,7 @@ export async function updateEducationPlanContent(
     .update(educationPlans)
     .set({
       contentText: input.contentText,
+      structuredContent: null,
       revision: sql`${educationPlans.revision} + 1`,
       updatedAt: input.updatedAt,
     })

@@ -20,6 +20,29 @@ export interface EducationPlanConditionsRecord {
   readonly additionalNotes: string;
 }
 
+export interface EducationPlanPl3DistributionItemRecord {
+  readonly lessonName: string;
+  readonly periods: number;
+  readonly timing: string;
+  readonly teachingEquipment: string;
+  readonly teachingLocation: string;
+}
+
+export interface EducationPlanPl3ElectiveTopicItemRecord {
+  readonly topicName: string;
+  readonly periods: number;
+  readonly timing: string;
+  readonly teachingEquipment: string;
+  readonly teachingLocation: string;
+}
+
+export interface EducationPlanStructuredContentRecord {
+  readonly schemaVersion: 'PL3/v1';
+  readonly distribution: readonly EducationPlanPl3DistributionItemRecord[];
+  readonly electiveTopics: readonly EducationPlanPl3ElectiveTopicItemRecord[];
+  readonly otherDuties: readonly string[];
+}
+
 export const educationPlans = planningSchema.table(
   'education_plans',
   {
@@ -54,6 +77,8 @@ export const educationPlans = planningSchema.table(
     contentText: text('content_text'),
 
     conditions: jsonb('conditions').$type<EducationPlanConditionsRecord>(),
+
+    structuredContent: jsonb('structured_content').$type<EducationPlanStructuredContentRecord>(),
 
     status: varchar('status', {
       length: 32,

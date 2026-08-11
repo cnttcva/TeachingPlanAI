@@ -11,3 +11,4 @@ export * from './education-plan.js';
 export * from './education-plan-digital-competency.js';
 export * from './education-plan-pedagogical-suggestion.js';
 export * from './education-plan-pedagogical-review.js';
+export * from './education-plan-structured-content.js';
