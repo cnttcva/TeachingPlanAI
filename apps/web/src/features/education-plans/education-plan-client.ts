@@ -640,6 +640,31 @@ function isEducationPlanPedagogicalReviewDecision(
   return value === 'PENDING' || value === 'ACCEPTED' || value === 'REJECTED';
 }
 
+function isEducationPlanPedagogicalReviewTarget(value: unknown): boolean {
+  if (value === null) {
+    return true;
+  }
+
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const keys = Object.keys(value).sort();
+  const expectedKeys = ['distributionIndex', 'kind', 'lessonNameSnapshot'].sort();
+
+  return (
+    keys.length === expectedKeys.length &&
+    keys.every((key, index) => key === expectedKeys[index]) &&
+    value['kind'] === 'PL3_DISTRIBUTION' &&
+    typeof value['distributionIndex'] === 'number' &&
+    Number.isSafeInteger(value['distributionIndex']) &&
+    value['distributionIndex'] >= 0 &&
+    typeof value['lessonNameSnapshot'] === 'string' &&
+    value['lessonNameSnapshot'].trim().length > 0 &&
+    value['lessonNameSnapshot'].length <= 500
+  );
+}
+
 function isEducationPlanPedagogicalSuggestionReview(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
@@ -648,6 +673,7 @@ function isEducationPlanPedagogicalSuggestionReview(value: unknown): boolean {
   return (
     typeof value['id'] === 'string' &&
     isDigitalCompetencyComponentCandidate(value['candidate']) &&
+    isEducationPlanPedagogicalReviewTarget(value['target']) &&
     typeof value['integrationSuggestion'] === 'string' &&
     typeof value['learningActivity'] === 'string' &&
     typeof value['studentDigitalAction'] === 'string' &&

@@ -86,7 +86,11 @@ export async function POST(_request: Request, context: RouteContext): Promise<Re
     upstreamResponse.status === 400 ||
     upstreamResponse.status === 401 ||
     upstreamResponse.status === 403 ||
-    upstreamResponse.status === 404
+    upstreamResponse.status === 404 ||
+    upstreamResponse.status === 409 ||
+    upstreamResponse.status === 500 ||
+    upstreamResponse.status === 502 ||
+    upstreamResponse.status === 503
   ) {
     if (isErrorPayload(payload)) {
       return jsonResponse(upstreamResponse.status, payload);

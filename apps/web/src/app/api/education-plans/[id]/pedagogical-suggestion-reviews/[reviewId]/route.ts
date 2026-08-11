@@ -92,7 +92,8 @@ export async function PATCH(request: Request, context: RouteContext): Promise<Re
     upstreamResponse.status === 400 ||
     upstreamResponse.status === 401 ||
     upstreamResponse.status === 403 ||
-    upstreamResponse.status === 404
+    upstreamResponse.status === 404 ||
+    upstreamResponse.status === 409
   ) {
     if (isErrorPayload(payload)) {
       return jsonResponse(upstreamResponse.status, payload);

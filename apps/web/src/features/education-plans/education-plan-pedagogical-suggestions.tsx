@@ -3,7 +3,9 @@
 import type {
   EducationPlanDetail,
   EducationPlanPedagogicalReviewRun,
+  EducationPlanPedagogicalReviewTarget,
   EducationPlanPedagogicalSuggestionReview,
+  EducationPlanStructuredContent,
 } from '@teaching-plan-ai/contracts';
 import { useEffect, useState } from 'react';
 
@@ -12,6 +14,7 @@ import {
   finalizeEducationPlan,
   generateEducationPlanPedagogicalSuggestions,
   getEducationPlanPedagogicalReview,
+  getEducationPlanStructuredContent,
   updateEducationPlanPedagogicalReview,
 } from './education-plan-client';
 
@@ -35,6 +38,34 @@ type ReviewState =
   | { readonly status: 'idle' }
   | { readonly status: 'ready'; readonly run: EducationPlanPedagogicalReviewRun }
   | { readonly status: 'error'; readonly message: string };
+
+type StructuredContentState =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly content: EducationPlanStructuredContent | null }
+  | { readonly status: 'error'; readonly message: string };
+
+function createTargetSelections(run: EducationPlanPedagogicalReviewRun): Record<string, string> {
+  const selections: Record<string, string> = {};
+
+  for (const review of run.suggestions) {
+    selections[review.id] = review.target === null ? '' : String(review.target.distributionIndex);
+  }
+
+  return selections;
+}
+
+function reviewTargetMatchesStructuredContent(
+  review: EducationPlanPedagogicalSuggestionReview,
+  content: EducationPlanStructuredContent,
+): boolean {
+  if (review.decision !== 'ACCEPTED' || review.target === null) {
+    return review.decision !== 'ACCEPTED';
+  }
+
+  const item = content.distribution[review.target.distributionIndex];
+
+  return item !== undefined && item.lessonName === review.target.lessonNameSnapshot;
+}
 
 function toDraft(review: EducationPlanPedagogicalSuggestionReview): ReviewDraft {
   return {
@@ -104,6 +135,10 @@ export function EducationPlanPedagogicalSuggestions({
   onPlanFinalized,
 }: EducationPlanPedagogicalSuggestionsProps) {
   const [state, setState] = useState<ReviewState>({ status: 'loading' });
+  const [structuredContentState, setStructuredContentState] = useState<StructuredContentState>({
+    status: 'loading',
+  });
+  const [targetSelections, setTargetSelections] = useState<Record<string, string>>({});
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ReviewDraft | null>(null);
@@ -112,13 +147,12 @@ export function EducationPlanPedagogicalSuggestions({
     let cancelled = false;
 
     async function load() {
-      setState({ status: 'loading' });
-
       try {
         const run = await getEducationPlanPedagogicalReview(plan.id);
 
         if (!cancelled) {
           setState({ status: 'ready', run });
+          setTargetSelections(createTargetSelections(run));
         }
       } catch (error: unknown) {
         if (cancelled) {
@@ -130,6 +164,7 @@ export function EducationPlanPedagogicalSuggestions({
           error.code === 'EDUCATION_PLAN_PEDAGOGICAL_REVIEW_NOT_FOUND'
         ) {
           setState({ status: 'idle' });
+          setTargetSelections({});
           return;
         }
 
@@ -147,6 +182,65 @@ export function EducationPlanPedagogicalSuggestions({
       cancelled = true;
     };
   }, [plan.id, plan.revision]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void getEducationPlanStructuredContent(plan.id)
+      .then((snapshot) => {
+        if (!cancelled) {
+          setStructuredContentState({
+            status: 'ready',
+            content: snapshot.structuredContent,
+          });
+        }
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setStructuredContentState({
+            status: 'error',
+            message:
+              error instanceof Error
+                ? error.message
+                : 'Không thể tải cấu trúc Phụ lục III để chọn bài học.',
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [plan.id, plan.revision]);
+
+  function getSelectedTarget(reviewId: string): EducationPlanPedagogicalReviewTarget | null {
+    if (structuredContentState.status !== 'ready' || structuredContentState.content === null) {
+      return null;
+    }
+
+    const rawIndex = targetSelections[reviewId] ?? '';
+
+    if (!/^\d+$/.test(rawIndex)) {
+      return null;
+    }
+
+    const distributionIndex = Number(rawIndex);
+
+    if (!Number.isSafeInteger(distributionIndex) || distributionIndex < 0) {
+      return null;
+    }
+
+    const item = structuredContentState.content.distribution[distributionIndex];
+
+    if (item === undefined || item.lessonName.trim().length === 0) {
+      return null;
+    }
+
+    return {
+      kind: 'PL3_DISTRIBUTION',
+      distributionIndex,
+      lessonNameSnapshot: item.lessonName,
+    };
+  }
 
   const prerequisites: string[] = [];
 
@@ -171,6 +265,21 @@ export function EducationPlanPedagogicalSuggestions({
       (run.suggestions.length > 0 &&
         run.suggestions.every((review) => review.decision !== 'PENDING')));
 
+  const acceptedTargetsValid =
+    run !== null &&
+    (run.status === 'INSUFFICIENT_BASIS' ||
+      run.suggestions.every((review) => {
+        if (review.decision !== 'ACCEPTED') {
+          return true;
+        }
+
+        return (
+          structuredContentState.status === 'ready' &&
+          structuredContentState.content !== null &&
+          reviewTargetMatchesStructuredContent(review, structuredContentState.content)
+        );
+      }));
+
   const canGenerate = prerequisites.length === 0 && !isFinalized && busyAction === null;
 
   const canFinalize =
@@ -179,11 +288,13 @@ export function EducationPlanPedagogicalSuggestions({
     run !== null &&
     !isStale &&
     allReviewed &&
+    acceptedTargetsValid &&
     busyAction === null;
 
   async function refreshReview() {
     const latest = await getEducationPlanPedagogicalReview(plan.id);
     setState({ status: 'ready', run: latest });
+    setTargetSelections(createTargetSelections(latest));
     return latest;
   }
 
@@ -220,9 +331,27 @@ export function EducationPlanPedagogicalSuggestions({
     setBusyAction(`${action}-${review.id}`);
 
     try {
-      const latest = await updateEducationPlanPedagogicalReview(plan.id, review.id, { action });
+      let latest: EducationPlanPedagogicalReviewRun;
+
+      if (action === 'ACCEPT') {
+        const target = getSelectedTarget(review.id);
+
+        if (target === null) {
+          return;
+        }
+
+        latest = await updateEducationPlanPedagogicalReview(plan.id, review.id, {
+          action: 'ACCEPT',
+          target,
+        });
+      } else {
+        latest = await updateEducationPlanPedagogicalReview(plan.id, review.id, {
+          action: 'REJECT',
+        });
+      }
 
       setState({ status: 'ready', run: latest });
+      setTargetSelections(createTargetSelections(latest));
       setEditingReviewId(null);
       setDraft(null);
     } catch (error: unknown) {
@@ -249,6 +378,7 @@ export function EducationPlanPedagogicalSuggestions({
       });
 
       setState({ status: 'ready', run: latest });
+      setTargetSelections(createTargetSelections(latest));
       setEditingReviewId(null);
       setDraft(null);
     } catch (error: unknown) {
@@ -357,6 +487,28 @@ export function EducationPlanPedagogicalSuggestions({
         </div>
       ) : null}
 
+      {run?.status === 'SUGGESTIONS_GENERATED' && structuredContentState.status === 'loading' ? (
+        <div className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-800">
+          Đang tải danh sách bài học từ Phụ lục III...
+        </div>
+      ) : null}
+
+      {run?.status === 'SUGGESTIONS_GENERATED' && structuredContentState.status === 'error' ? (
+        <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          {structuredContentState.message}
+        </div>
+      ) : null}
+
+      {run?.status === 'SUGGESTIONS_GENERATED' &&
+      structuredContentState.status === 'ready' &&
+      (structuredContentState.content === null ||
+        structuredContentState.content.distribution.length === 0) ? (
+        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          Chưa có bài học đã lưu trong Phụ lục III. Hãy hoàn thiện và lưu phần Phân phối chương
+          trình trước khi chấp nhận đề xuất.
+        </div>
+      ) : null}
+
       {state.status === 'idle' ? (
         <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
           Chưa có phiên đề xuất sư phạm được lưu. Hãy tạo đề xuất bằng AI để bắt đầu rà soát.
@@ -381,6 +533,7 @@ export function EducationPlanPedagogicalSuggestions({
             const editing = editingReviewId === review.id;
             const activeDraft = editing && draft !== null ? draft : toDraft(review);
             const reviewBusy = busyAction !== null && busyAction.endsWith(review.id);
+            const selectedTarget = getSelectedTarget(review.id);
 
             return (
               <article key={review.id} className="rounded-3xl border border-slate-200 p-5">
@@ -442,7 +595,13 @@ export function EducationPlanPedagogicalSuggestions({
 
                     <button
                       type="button"
-                      disabled={isFinalized || isStale || busyAction !== null || editing}
+                      disabled={
+                        isFinalized ||
+                        isStale ||
+                        busyAction !== null ||
+                        editing ||
+                        selectedTarget === null
+                      }
                       onClick={() => {
                         void handleDecision(review, 'ACCEPT');
                       }}
@@ -462,6 +621,51 @@ export function EducationPlanPedagogicalSuggestions({
                       Từ chối
                     </button>
                   </div>
+                </div>
+
+                <div className="mt-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+                  <label className="block">
+                    <span className="text-sm font-semibold text-slate-900">
+                      Áp dụng cho bài học
+                    </span>
+                    <select
+                      value={targetSelections[review.id] ?? ''}
+                      disabled={
+                        isFinalized ||
+                        isStale ||
+                        busyAction !== null ||
+                        editing ||
+                        structuredContentState.status !== 'ready' ||
+                        structuredContentState.content === null
+                      }
+                      onChange={(event) => {
+                        setTargetSelections((current) => ({
+                          ...current,
+                          [review.id]: event.target.value,
+                        }));
+                      }}
+                      className="mt-2 w-full rounded-xl border border-indigo-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                    >
+                      <option value="">-- Chọn bài học trong Phụ lục III --</option>
+                      {structuredContentState.status === 'ready' &&
+                      structuredContentState.content !== null
+                        ? structuredContentState.content.distribution.map((item, index) => (
+                            <option key={`review-target-${index}`} value={String(index)}>
+                              {index + 1}. {item.lessonName}
+                            </option>
+                          ))
+                        : null}
+                    </select>
+                  </label>
+                  <p className="mt-2 text-xs leading-5 text-slate-600">
+                    Giáo viên tự xác nhận bài học đích. AI không tự chọn dòng Phụ lục III.
+                  </p>
+                  {review.decision === 'ACCEPTED' && review.target !== null ? (
+                    <p className="mt-2 text-xs font-semibold text-emerald-700">
+                      Đã lưu: STT {review.target.distributionIndex + 1} —{' '}
+                      {review.target.lessonNameSnapshot}
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="mt-5 grid gap-3 lg:grid-cols-2">
@@ -535,7 +739,9 @@ export function EducationPlanPedagogicalSuggestions({
       {run !== null && !isFinalized ? (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
           {allReviewed
-            ? 'Tất cả đề xuất đã được giáo viên quyết định. Có thể chốt Kế hoạch giáo dục.'
+            ? acceptedTargetsValid
+              ? 'Tất cả đề xuất đã được giáo viên quyết định và các đề xuất được chấp nhận đã có bài học đích hợp lệ. Có thể chốt Kế hoạch giáo dục.'
+              : 'Có đề xuất đã chấp nhận nhưng chưa có bài học đích hợp lệ. Hãy chọn lại bài học và chấp nhận trước khi chốt.'
             : 'Cần chấp nhận hoặc từ chối tất cả đề xuất trước khi chốt Kế hoạch giáo dục.'}
         </div>
       ) : null}
