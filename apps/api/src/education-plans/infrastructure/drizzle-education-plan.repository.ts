@@ -1,13 +1,18 @@
 import type {
   EducationPlan as EducationPlanContract,
   EducationPlanDetail,
+  EducationPlanStructuredContentSnapshot,
 } from '@teaching-plan-ai/contracts';
 import {
   createEducationPlan,
   listEducationPlansByOwner,
   readEducationPlanById,
+  readEducationPlanStructuredContent,
   updateEducationPlanConditions,
   updateEducationPlanContent,
+  updateEducationPlanStructuredContent,
+  type DatabaseEducationPlanStructuredContentSnapshot,
+  type DatabaseUpdatedEducationPlanStructuredContentSnapshot,
   type EducationPlan as DatabaseEducationPlan,
 } from '@teaching-plan-ai/database';
 import { Injectable } from '@nestjs/common';
@@ -19,6 +24,7 @@ import type {
   ReadEducationPlanRecord,
   UpdateEducationPlanConditionsRecord,
   UpdateEducationPlanContentRecord,
+  UpdateEducationPlanStructuredContentRecord,
 } from '../application/education-plan.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { DatabaseService } from '../../infrastructure/database/database.service';
@@ -43,6 +49,19 @@ function toDetailContract(row: DatabaseEducationPlan): EducationPlanDetail {
     ...toContract(row),
     contentText: row.contentText,
     conditions: row.conditions,
+  };
+}
+
+function toStructuredContentSnapshot(
+  row:
+    | DatabaseEducationPlanStructuredContentSnapshot
+    | DatabaseUpdatedEducationPlanStructuredContentSnapshot,
+): EducationPlanStructuredContentSnapshot {
+  return {
+    educationPlanId: row.educationPlanId,
+    planRevision: row.planRevision,
+    planStatus: row.planStatus,
+    structuredContent: row.structuredContent,
   };
 }
 
@@ -82,5 +101,21 @@ export class DrizzleEducationPlanRepository implements EducationPlanRepository {
     const row = await updateEducationPlanConditions(this.databaseService.database, input);
 
     return row === null ? null : toDetailContract(row);
+  }
+
+  async readStructuredContent(
+    input: ReadEducationPlanRecord,
+  ): Promise<EducationPlanStructuredContentSnapshot | null> {
+    const row = await readEducationPlanStructuredContent(this.databaseService.database, input);
+
+    return row === null ? null : toStructuredContentSnapshot(row);
+  }
+
+  async updateStructuredContent(
+    input: UpdateEducationPlanStructuredContentRecord,
+  ): Promise<EducationPlanStructuredContentSnapshot | null> {
+    const row = await updateEducationPlanStructuredContent(this.databaseService.database, input);
+
+    return row === null ? null : toStructuredContentSnapshot(row);
   }
 }

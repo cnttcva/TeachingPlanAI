@@ -2,6 +2,8 @@ import type {
   EducationPlan,
   EducationPlanConditions,
   EducationPlanDetail,
+  EducationPlanStructuredContent,
+  EducationPlanStructuredContentSnapshot,
 } from '@teaching-plan-ai/contracts';
 
 export interface CreateEducationPlanRecord {
@@ -33,6 +35,11 @@ export interface UpdateEducationPlanConditionsRecord extends ReadEducationPlanRe
   readonly updatedAt: Date;
 }
 
+export interface UpdateEducationPlanStructuredContentRecord extends ReadEducationPlanRecord {
+  readonly structuredContent: EducationPlanStructuredContent;
+  readonly updatedAt: Date;
+}
+
 export interface EducationPlanRepository {
   create(input: CreateEducationPlanRecord): Promise<EducationPlan>;
 
@@ -43,4 +50,12 @@ export interface EducationPlanRepository {
   updateContent(input: UpdateEducationPlanContentRecord): Promise<EducationPlanDetail | null>;
 
   updateConditions(input: UpdateEducationPlanConditionsRecord): Promise<EducationPlanDetail | null>;
+
+  readStructuredContent(
+    input: ReadEducationPlanRecord,
+  ): Promise<EducationPlanStructuredContentSnapshot | null>;
+
+  updateStructuredContent(
+    input: UpdateEducationPlanStructuredContentRecord,
+  ): Promise<EducationPlanStructuredContentSnapshot | null>;
 }

@@ -3,8 +3,12 @@ import type {
   EducationPlan,
   EducationPlanConditions,
   EducationPlanDetail,
+  EducationPlanPl3DistributionItem,
+  EducationPlanPl3ElectiveTopicItem,
+  EducationPlanStructuredContentSnapshot,
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
+  UpdateEducationPlanStructuredContentRequest,
 } from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
@@ -22,6 +26,16 @@ type UnknownRecord = Record<string, unknown>;
 const educationPlanContentMaximumLength = 500_000;
 const educationPlanAdditionalNotesMaximumLength = 4_000;
 const educationPlanMaximumClassSize = 200;
+
+const educationPlanMaximumDistributionItems = 500;
+const educationPlanMaximumElectiveTopicItems = 100;
+const educationPlanMaximumOtherDuties = 100;
+const educationPlanStructuredNameMaximumLength = 500;
+const educationPlanStructuredTimingMaximumLength = 200;
+const educationPlanStructuredEquipmentMaximumLength = 1_000;
+const educationPlanStructuredLocationMaximumLength = 500;
+const educationPlanStructuredOtherDutyMaximumLength = 1_000;
+const educationPlanStructuredMaximumPeriods = 999;
 
 export const educationPlanDocxMaximumFileSize = 10 * 1024 * 1024;
 
@@ -215,6 +229,165 @@ function parseConditionsRequest(value: unknown): UpdateEducationPlanConditionsRe
   };
 }
 
+function hasExactKeys(record: UnknownRecord, expectedKeys: readonly string[]): boolean {
+  const actualKeys = Object.keys(record).sort();
+  const normalizedExpectedKeys = [...expectedKeys].sort();
+
+  return (
+    actualKeys.length === normalizedExpectedKeys.length &&
+    actualKeys.every((key, index) => key === normalizedExpectedKeys[index])
+  );
+}
+
+function readStructuredString(record: UnknownRecord, key: string, maxLength: number): string {
+  return readRequiredString(record, key, maxLength);
+}
+
+function readStructuredPeriods(record: UnknownRecord): number {
+  const periods = record['periods'];
+
+  if (
+    typeof periods !== 'number' ||
+    !Number.isInteger(periods) ||
+    periods < 1 ||
+    periods > educationPlanStructuredMaximumPeriods
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  return periods;
+}
+
+function readStructuredArray(
+  record: UnknownRecord,
+  key: string,
+  maximumLength: number,
+): readonly unknown[] {
+  const value = record[key];
+
+  if (!Array.isArray(value) || value.length > maximumLength) {
+    throw new EducationPlanValidationError();
+  }
+
+  return value;
+}
+
+function parseDistributionItem(value: unknown): EducationPlanPl3DistributionItem {
+  if (
+    !isRecord(value) ||
+    !hasExactKeys(value, [
+      'lessonName',
+      'periods',
+      'timing',
+      'teachingEquipment',
+      'teachingLocation',
+    ])
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  return {
+    lessonName: readStructuredString(value, 'lessonName', educationPlanStructuredNameMaximumLength),
+    periods: readStructuredPeriods(value),
+    timing: readStructuredString(value, 'timing', educationPlanStructuredTimingMaximumLength),
+    teachingEquipment: readStructuredString(
+      value,
+      'teachingEquipment',
+      educationPlanStructuredEquipmentMaximumLength,
+    ),
+    teachingLocation: readStructuredString(
+      value,
+      'teachingLocation',
+      educationPlanStructuredLocationMaximumLength,
+    ),
+  };
+}
+
+function parseElectiveTopicItem(value: unknown): EducationPlanPl3ElectiveTopicItem {
+  if (
+    !isRecord(value) ||
+    !hasExactKeys(value, [
+      'topicName',
+      'periods',
+      'timing',
+      'teachingEquipment',
+      'teachingLocation',
+    ])
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  return {
+    topicName: readStructuredString(value, 'topicName', educationPlanStructuredNameMaximumLength),
+    periods: readStructuredPeriods(value),
+    timing: readStructuredString(value, 'timing', educationPlanStructuredTimingMaximumLength),
+    teachingEquipment: readStructuredString(
+      value,
+      'teachingEquipment',
+      educationPlanStructuredEquipmentMaximumLength,
+    ),
+    teachingLocation: readStructuredString(
+      value,
+      'teachingLocation',
+      educationPlanStructuredLocationMaximumLength,
+    ),
+  };
+}
+
+function parseOtherDuty(value: unknown): string {
+  if (typeof value !== 'string') {
+    throw new EducationPlanValidationError();
+  }
+
+  const normalized = value.trim();
+
+  if (
+    normalized.length === 0 ||
+    normalized.length > educationPlanStructuredOtherDutyMaximumLength
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  return normalized;
+}
+
+function parseStructuredContentRequest(
+  value: unknown,
+): UpdateEducationPlanStructuredContentRequest {
+  if (
+    !isRecord(value) ||
+    !hasExactKeys(value, ['schemaVersion', 'distribution', 'electiveTopics', 'otherDuties']) ||
+    value['schemaVersion'] !== 'PL3/v1'
+  ) {
+    throw new EducationPlanValidationError();
+  }
+
+  const distribution = readStructuredArray(
+    value,
+    'distribution',
+    educationPlanMaximumDistributionItems,
+  ).map(parseDistributionItem);
+
+  const electiveTopics = readStructuredArray(
+    value,
+    'electiveTopics',
+    educationPlanMaximumElectiveTopicItems,
+  ).map(parseElectiveTopicItem);
+
+  const otherDuties = readStructuredArray(
+    value,
+    'otherDuties',
+    educationPlanMaximumOtherDuties,
+  ).map(parseOtherDuty);
+
+  return {
+    schemaVersion: 'PL3/v1',
+    distribution,
+    electiveTopics,
+    otherDuties,
+  };
+}
+
 function validatePlanId(id: string): string {
   if (!uuidPattern.test(id)) {
     throw new EducationPlanNotFoundError();
@@ -307,6 +480,43 @@ export class EducationPlanService {
     }
 
     return plan;
+  }
+
+  async getStructuredContent(
+    principal: AuthenticatedPrincipal,
+    id: string,
+  ): Promise<EducationPlanStructuredContentSnapshot> {
+    const snapshot = await this.educationPlanRepository.readStructuredContent({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+    });
+
+    if (snapshot === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    return snapshot;
+  }
+
+  async updateStructuredContent(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    request: unknown,
+  ): Promise<EducationPlanStructuredContentSnapshot> {
+    const structuredContent = parseStructuredContentRequest(request);
+
+    const snapshot = await this.educationPlanRepository.updateStructuredContent({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+      structuredContent,
+      updatedAt: this.now(),
+    });
+
+    if (snapshot === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    return snapshot;
   }
 
   async importDocx(

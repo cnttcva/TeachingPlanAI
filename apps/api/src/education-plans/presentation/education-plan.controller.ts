@@ -2,8 +2,10 @@ import type {
   CreateEducationPlanRequest,
   EducationPlan,
   EducationPlanDetail,
+  EducationPlanStructuredContentSnapshot,
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
+  UpdateEducationPlanStructuredContentRequest,
 } from '@teaching-plan-ai/contracts';
 import {
   BadRequestException,
@@ -79,6 +81,38 @@ export class EducationPlanController {
   @Get()
   async list(@Req() request: AuthenticatedRequest): Promise<readonly EducationPlan[]> {
     return await this.educationPlanService.list(request.authenticatedPrincipal);
+  }
+
+  @Get(':id/structured-content')
+  async getStructuredContent(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+  ): Promise<EducationPlanStructuredContentSnapshot> {
+    try {
+      return await this.educationPlanService.getStructuredContent(
+        request.authenticatedPrincipal,
+        id,
+      );
+    } catch (error: unknown) {
+      return throwHttpApplicationError(error);
+    }
+  }
+
+  @Patch(':id/structured-content')
+  async updateStructuredContent(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() body: UpdateEducationPlanStructuredContentRequest,
+  ): Promise<EducationPlanStructuredContentSnapshot> {
+    try {
+      return await this.educationPlanService.updateStructuredContent(
+        request.authenticatedPrincipal,
+        id,
+        body,
+      );
+    } catch (error: unknown) {
+      return throwHttpApplicationError(error);
+    }
   }
 
   @Get(':id')
