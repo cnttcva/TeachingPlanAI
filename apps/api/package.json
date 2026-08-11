@@ -28,6 +28,7 @@
     "@teaching-plan-ai/contracts": "workspace:*",
     "@teaching-plan-ai/database": "workspace:*",
     "@teaching-plan-ai/security": "workspace:*",
+    "docx": "9.7.1",
     "mammoth": "^1.12.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
