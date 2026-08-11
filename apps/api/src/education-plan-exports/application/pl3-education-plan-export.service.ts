@@ -218,6 +218,37 @@ function formatAcademicYear(value: string): string {
   return `${match[1]} - ${match[2]}`;
 }
 
+function formatSigningDateText(signingDate: string | null | undefined): string {
+  if (signingDate === null || signingDate === undefined) {
+    return '';
+  }
+
+  const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(signingDate);
+
+  const yearText = match?.[1];
+  const monthText = match?.[2];
+  const dayText = match?.[3];
+
+  if (yearText === undefined || monthText === undefined || dayText === undefined) {
+    throw new Pl3EducationPlanExportInvalidStateError();
+  }
+
+  const year = Number(yearText);
+  const month = Number(monthText);
+  const day = Number(dayText);
+
+  const normalized = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    normalized.getUTCFullYear() !== year ||
+    normalized.getUTCMonth() + 1 !== month ||
+    normalized.getUTCDate() !== day
+  ) {
+    throw new Pl3EducationPlanExportInvalidStateError();
+  }
+
+  return `ngày ${day} tháng ${month} năm ${year}`;
+}
 export class Pl3EducationPlanExportService {
   constructor(private readonly repository: Pl3EducationPlanExportRepository) {}
 
@@ -252,11 +283,7 @@ export class Pl3EducationPlanExportService {
 
     return {
       schoolName: source.schoolName,
-      /*
-       * Subject-group metadata does not exist in the current persisted
-       * context. Fail-safe export keeps it blank rather than inferring it.
-       */
-      subjectGroupName: '',
+      subjectGroupName: source.plan.subjectGroupName ?? '',
       teacherName: source.teacherName,
       subjectName: source.plan.subjectName,
       className: String(source.plan.gradeLevel),
@@ -277,12 +304,8 @@ export class Pl3EducationPlanExportService {
       })),
       otherDuties: [...structuredContent.otherDuties],
       approvedDigitalIntegrations: mapApprovedDigitalIntegrations(source),
-      /*
-       * Signing-place/date metadata is not persisted yet. Do not fabricate
-       * administrative metadata from server time or SchoolUnit name.
-       */
-      signingPlace: '',
-      signingDateText: '',
+      signingPlace: source.plan.signingPlace ?? '',
+      signingDateText: formatSigningDateText(source.plan.signingDate),
     };
   }
 }

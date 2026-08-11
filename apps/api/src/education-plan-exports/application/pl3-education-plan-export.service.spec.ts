@@ -148,6 +148,25 @@ describe('Pl3EducationPlanExportService', () => {
     });
   });
 
+  it('maps persisted administrative metadata into the PL III document', async () => {
+    const harness = createHarness({
+      ...source,
+      plan: {
+        ...source.plan,
+        subjectGroupName: 'Tổ Toán - Tin',
+        signingPlace: 'Ea Kar',
+        signingDate: '2026-08-12',
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).resolves.toEqual(
+      expect.objectContaining({
+        subjectGroupName: 'Tổ Toán - Tin',
+        signingPlace: 'Ea Kar',
+        signingDateText: 'ngày 12 tháng 8 năm 2026',
+      }),
+    );
+  });
   it('does not invent digital integrations for an insufficient-basis review', async () => {
     const harness = createHarness({
       ...source,

@@ -412,6 +412,44 @@ export async function updateEducationPlanConditions(
   return payload;
 }
 
+export async function updateEducationPlanAdministrativeMetadata(
+  id: string,
+  input: {
+    readonly subjectGroupName: string | null;
+    readonly signingPlace: string | null;
+    readonly signingDate: string | null;
+  },
+): Promise<EducationPlanDetail> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/administrative-metadata`,
+    {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanDetail(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Thông tin hành chính sau khi lưu có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
 export const educationPlanDocxMaximumFileSizeBytes = 10 * 1024 * 1024;
 
 export async function importEducationPlanDocx(

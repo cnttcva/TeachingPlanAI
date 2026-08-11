@@ -38,6 +38,9 @@ export interface Pl3EducationPlanExportSource {
     readonly academicYear: string;
     readonly subjectName: string;
     readonly gradeLevel: number;
+    readonly subjectGroupName?: string | null;
+    readonly signingPlace?: string | null;
+    readonly signingDate?: string | null;
     readonly status: 'DRAFT' | 'FINALIZED';
     readonly revision: number;
     readonly structuredContent: EducationPlanStructuredContent | null;

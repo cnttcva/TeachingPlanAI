@@ -14,6 +14,7 @@ import {
   importEducationPlanDocx,
   updateEducationPlanContent,
 } from './education-plan-client';
+import { EducationPlanAdministrativeMetadataForm } from './education-plan-administrative-metadata-form';
 import { EducationPlanConditionsForm } from './education-plan-conditions-form';
 import { EducationPlanDigitalCompetencySuggestions } from './education-plan-digital-competency-suggestions';
 import { EducationPlanPedagogicalSuggestions } from './education-plan-pedagogical-suggestions';
@@ -317,6 +318,15 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
         }}
       />
 
+      <EducationPlanAdministrativeMetadataForm
+        plan={plan}
+        onUpdated={(updatedPlan) => {
+          setLoadState({
+            status: 'ready',
+            plan: updatedPlan,
+          });
+        }}
+      />
       <EducationPlanConditionsForm
         plan={plan}
         onUpdated={(updatedPlan) => {
