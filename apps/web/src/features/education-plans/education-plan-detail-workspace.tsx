@@ -17,6 +17,7 @@ import {
 import { EducationPlanConditionsForm } from './education-plan-conditions-form';
 import { EducationPlanDigitalCompetencySuggestions } from './education-plan-digital-competency-suggestions';
 import { EducationPlanPedagogicalSuggestions } from './education-plan-pedagogical-suggestions';
+import { EducationPlanStructuredContentEditor } from './education-plan-structured-content-editor';
 
 interface EducationPlanDetailWorkspaceProps {
   readonly planId: string;
@@ -102,6 +103,8 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
 
   const [contentText, setContentText] = useState('');
 
+  const [structuredContentRefreshKey, setStructuredContentRefreshKey] = useState(0);
+
   useEffect(() => {
     let active = true;
 
@@ -168,6 +171,8 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
 
       setContentText(updated.contentText ?? '');
 
+      setStructuredContentRefreshKey((current) => current + 1);
+
       setSaveState({
         status: 'idle',
       });
@@ -209,6 +214,8 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
       });
 
       setContentText(updated.contentText ?? '');
+
+      setStructuredContentRefreshKey((current) => current + 1);
 
       setSaveState({
         status: 'saved',
@@ -288,6 +295,27 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
           </div>
         </div>
       </section>
+
+      <EducationPlanStructuredContentEditor
+        plan={plan}
+        refreshKey={structuredContentRefreshKey}
+        onUpdated={(snapshot) => {
+          setLoadState((current) => {
+            if (current.status !== 'ready') {
+              return current;
+            }
+
+            return {
+              status: 'ready',
+              plan: {
+                ...current.plan,
+                status: snapshot.planStatus,
+                revision: snapshot.planRevision,
+              },
+            };
+          });
+        }}
+      />
 
       <EducationPlanConditionsForm
         plan={plan}

@@ -5,8 +5,11 @@ import type {
   EducationPlanDigitalCompetencySuggestionResult,
   EducationPlanDetail,
   EducationPlanStatus,
+  EducationPlanStructuredContent,
+  EducationPlanStructuredContentSnapshot,
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
+  UpdateEducationPlanStructuredContentRequest,
   EducationPlanPedagogicalSuggestionResult,
   EducationPlanPedagogicalReviewRun,
   UpdateEducationPlanPedagogicalSuggestionReviewRequest,
@@ -78,6 +81,80 @@ function isEducationPlanDetail(value: unknown): value is EducationPlanDetail {
     isRecord(value) &&
     (typeof value['contentText'] === 'string' || value['contentText'] === null) &&
     (value['conditions'] === null || isEducationPlanConditions(value['conditions']))
+  );
+}
+
+function isStructuredContentString(value: unknown): value is string {
+  return typeof value === 'string';
+}
+
+function isStructuredPeriods(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 999;
+}
+
+function isPl3DistributionItem(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isStructuredContentString(value['lessonName']) &&
+    isStructuredPeriods(value['periods']) &&
+    isStructuredContentString(value['timing']) &&
+    isStructuredContentString(value['teachingEquipment']) &&
+    isStructuredContentString(value['teachingLocation'])
+  );
+}
+
+function isPl3ElectiveTopicItem(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isStructuredContentString(value['topicName']) &&
+    isStructuredPeriods(value['periods']) &&
+    isStructuredContentString(value['timing']) &&
+    isStructuredContentString(value['teachingEquipment']) &&
+    isStructuredContentString(value['teachingLocation'])
+  );
+}
+
+function isEducationPlanStructuredContent(value: unknown): value is EducationPlanStructuredContent {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const distribution = value['distribution'];
+  const electiveTopics = value['electiveTopics'];
+  const otherDuties = value['otherDuties'];
+
+  return (
+    value['schemaVersion'] === 'PL3/v1' &&
+    Array.isArray(distribution) &&
+    distribution.every(isPl3DistributionItem) &&
+    Array.isArray(electiveTopics) &&
+    electiveTopics.every(isPl3ElectiveTopicItem) &&
+    Array.isArray(otherDuties) &&
+    otherDuties.every(isStructuredContentString)
+  );
+}
+
+function isEducationPlanStructuredContentSnapshot(
+  value: unknown,
+): value is EducationPlanStructuredContentSnapshot {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['educationPlanId'] === 'string' &&
+    typeof value['planRevision'] === 'number' &&
+    Number.isInteger(value['planRevision']) &&
+    value['planRevision'] >= 1 &&
+    isEducationPlanStatus(value['planStatus']) &&
+    (value['structuredContent'] === null ||
+      isEducationPlanStructuredContent(value['structuredContent']))
   );
 }
 
@@ -198,6 +275,73 @@ export async function getEducationPlan(id: string): Promise<EducationPlanDetail>
       502,
       'EDUCATION_PLAN_INVALID_RESPONSE',
       'Nội dung Kế hoạch giáo dục nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function getEducationPlanStructuredContent(
+  id: string,
+): Promise<EducationPlanStructuredContentSnapshot> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/structured-content`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanStructuredContentSnapshot(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_STRUCTURED_CONTENT_INVALID_RESPONSE',
+      'Dữ liệu cấu trúc Phụ lục III nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function updateEducationPlanStructuredContent(
+  id: string,
+  input: UpdateEducationPlanStructuredContentRequest,
+): Promise<EducationPlanStructuredContentSnapshot> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/structured-content`,
+    {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanStructuredContentSnapshot(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_STRUCTURED_CONTENT_INVALID_RESPONSE',
+      'Dữ liệu cấu trúc Phụ lục III sau khi lưu không hợp lệ.',
     );
   }
 
