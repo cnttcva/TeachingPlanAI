@@ -42,7 +42,12 @@ export type EducationPlanPedagogicalReviewRepositoryRunResult =
     }
   | {
       readonly kind:
-        'PLAN_NOT_FOUND' | 'PLAN_FINALIZED' | 'PLAN_CHANGED' | 'REVIEW_NOT_FOUND' | 'REVIEW_STALE';
+        | 'PLAN_NOT_FOUND'
+        | 'PLAN_FINALIZED'
+        | 'PLAN_CHANGED'
+        | 'REVIEW_NOT_FOUND'
+        | 'REVIEW_STALE'
+        | 'REVIEW_TARGET_INVALID';
     };
 
 export type EducationPlanPedagogicalReviewRepositoryFinalizeResult =
@@ -58,6 +63,7 @@ export type EducationPlanPedagogicalReviewRepositoryFinalizeResult =
         | 'REVIEW_REQUIRED'
         | 'REVIEW_STALE'
         | 'PENDING_REVIEWS'
+        | 'REVIEW_TARGET_INVALID'
         | 'PLAN_CHANGED';
     };
 

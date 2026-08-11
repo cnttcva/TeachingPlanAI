@@ -34,6 +34,7 @@ function toReviewContract(
   return {
     id: row.id,
     candidate: row.candidate as unknown as EducationPlanDigitalCompetencyComponentCandidate,
+    target: row.target,
     integrationSuggestion: row.integrationSuggestion,
     learningActivity: row.learningActivity,
     studentDigitalAction: row.studentDigitalAction,
@@ -189,6 +190,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
             ...scope,
             reviewId,
             decision: request.action === 'ACCEPT' ? 'ACCEPTED' : 'REJECTED',
+            target: request.action === 'ACCEPT' ? request.target : null,
             decidedAt: now,
           });
 

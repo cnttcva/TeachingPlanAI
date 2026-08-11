@@ -62,7 +62,7 @@ export interface EditEducationPlanPedagogicalSuggestionReviewInput extends Educa
 export interface DecideEducationPlanPedagogicalSuggestionReviewInput extends EducationPlanPedagogicalReviewScope {
   readonly reviewId: string;
   readonly decision: 'ACCEPTED' | 'REJECTED';
-  readonly target?: EducationPlanPedagogicalReviewTargetRecord | null;
+  readonly target: EducationPlanPedagogicalReviewTargetRecord | null;
   readonly decidedAt: Date;
 }
 
@@ -86,7 +86,12 @@ export type ReadLatestEducationPlanPedagogicalReviewResult =
 export type UpdateEducationPlanPedagogicalSuggestionReviewResult =
   | { readonly kind: 'OK'; readonly value: DatabaseEducationPlanPedagogicalReview }
   | {
-      readonly kind: 'PLAN_NOT_FOUND' | 'PLAN_FINALIZED' | 'REVIEW_NOT_FOUND' | 'REVIEW_STALE';
+      readonly kind:
+        | 'PLAN_NOT_FOUND'
+        | 'PLAN_FINALIZED'
+        | 'REVIEW_NOT_FOUND'
+        | 'REVIEW_STALE'
+        | 'REVIEW_TARGET_INVALID';
     };
 
 export type FinalizeEducationPlanWithPedagogicalReviewResult =
@@ -99,6 +104,7 @@ export type FinalizeEducationPlanWithPedagogicalReviewResult =
         | 'REVIEW_REQUIRED'
         | 'REVIEW_STALE'
         | 'PENDING_REVIEWS'
+        | 'REVIEW_TARGET_INVALID'
         | 'PLAN_CHANGED';
     };
 
@@ -128,6 +134,27 @@ function expectedPlanMatches(
     plan.gradeLevel === expected.gradeLevel &&
     plan.contentText === expected.contentText &&
     conditionsEqual(plan.conditions, expected.conditions)
+  );
+}
+
+function targetMatchesStructuredContent(
+  plan: typeof educationPlans.$inferSelect,
+  target: EducationPlanPedagogicalReviewTargetRecord,
+): boolean {
+  if (
+    target.kind !== 'PL3_DISTRIBUTION' ||
+    !Number.isInteger(target.distributionIndex) ||
+    target.distributionIndex < 0 ||
+    target.lessonNameSnapshot.trim().length === 0 ||
+    target.lessonNameSnapshot.length > 500
+  ) {
+    return false;
+  }
+
+  const distributionItem = plan.structuredContent?.distribution[target.distributionIndex];
+
+  return (
+    distributionItem !== undefined && distributionItem.lessonName === target.lessonNameSnapshot
   );
 }
 
@@ -429,10 +456,17 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
       return { kind: 'REVIEW_NOT_FOUND' };
     }
 
+    if (
+      input.decision === 'ACCEPTED' &&
+      (input.target === null || !targetMatchesStructuredContent(plan, input.target))
+    ) {
+      return { kind: 'REVIEW_TARGET_INVALID' };
+    }
+
     await transaction
       .update(educationPlanPedagogicalSuggestionReviews)
       .set({
-        target: input.decision === 'ACCEPTED' ? (input.target ?? null) : null,
+        target: input.decision === 'ACCEPTED' ? input.target : null,
         decision: input.decision,
         decidedAt: input.decidedAt,
         revision: sql`${educationPlanPedagogicalSuggestionReviews.revision} + 1`,
@@ -512,12 +546,25 @@ export async function finalizeEducationPlanWithPedagogicalReview(
 
     if (run.resultStatus === 'SUGGESTIONS_GENERATED') {
       const reviews = await transaction
-        .select({ decision: educationPlanPedagogicalSuggestionReviews.decision })
+        .select({
+          decision: educationPlanPedagogicalSuggestionReviews.decision,
+          target: educationPlanPedagogicalSuggestionReviews.target,
+        })
         .from(educationPlanPedagogicalSuggestionReviews)
         .where(eq(educationPlanPedagogicalSuggestionReviews.reviewRunId, run.id));
 
       if (reviews.length === 0 || reviews.some((review) => review.decision === 'PENDING')) {
         return { kind: 'PENDING_REVIEWS' };
+      }
+
+      if (
+        reviews.some(
+          (review) =>
+            review.decision === 'ACCEPTED' &&
+            (review.target === null || !targetMatchesStructuredContent(plan, review.target)),
+        )
+      ) {
+        return { kind: 'REVIEW_TARGET_INVALID' };
       }
     }
 

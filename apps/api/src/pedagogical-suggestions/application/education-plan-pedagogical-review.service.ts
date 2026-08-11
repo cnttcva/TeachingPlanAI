@@ -1,6 +1,7 @@
 import type {
   EducationPlanDetail,
   EducationPlanPedagogicalReviewRun,
+  EducationPlanPedagogicalReviewTarget,
   EducationPlanPedagogicalSuggestionResult,
   UpdateEducationPlanPedagogicalSuggestionReviewRequest,
 } from '@teaching-plan-ai/contracts';
@@ -53,6 +54,13 @@ export class EducationPlanPedagogicalReviewStaleError extends Error {
   }
 }
 
+export class EducationPlanPedagogicalReviewTargetInvalidError extends Error {
+  constructor() {
+    super('Pedagogical review target does not match the current structured PL III content.');
+    this.name = 'EducationPlanPedagogicalReviewTargetInvalidError';
+  }
+}
+
 export class EducationPlanFinalizationReviewRequiredError extends Error {
   constructor() {
     super('A current pedagogical review run is required before finalization.');
@@ -87,17 +95,63 @@ function readPedagogicalText(record: UnknownRecord, key: string): string {
   return value;
 }
 
+function parseReviewTarget(value: unknown): EducationPlanPedagogicalReviewTarget {
+  if (!isRecord(value)) {
+    throw new EducationPlanPedagogicalReviewValidationError();
+  }
+
+  const expectedKeys = ['distributionIndex', 'kind', 'lessonNameSnapshot'].sort();
+  const actualKeys = Object.keys(value).sort();
+
+  if (
+    actualKeys.length !== expectedKeys.length ||
+    actualKeys.some((key, index) => key !== expectedKeys[index]) ||
+    value['kind'] !== 'PL3_DISTRIBUTION' ||
+    typeof value['distributionIndex'] !== 'number' ||
+    !Number.isSafeInteger(value['distributionIndex']) ||
+    value['distributionIndex'] < 0 ||
+    typeof value['lessonNameSnapshot'] !== 'string' ||
+    value['lessonNameSnapshot'].trim().length === 0 ||
+    value['lessonNameSnapshot'].length > 500
+  ) {
+    throw new EducationPlanPedagogicalReviewValidationError();
+  }
+
+  return {
+    kind: 'PL3_DISTRIBUTION',
+    distributionIndex: value['distributionIndex'],
+    lessonNameSnapshot: value['lessonNameSnapshot'],
+  };
+}
+
 function parseReviewRequest(value: unknown): UpdateEducationPlanPedagogicalSuggestionReviewRequest {
   if (!isRecord(value) || typeof value['action'] !== 'string') {
     throw new EducationPlanPedagogicalReviewValidationError();
   }
 
-  if (value['action'] === 'ACCEPT' || value['action'] === 'REJECT') {
+  if (value['action'] === 'REJECT') {
     if (Object.keys(value).length !== 1) {
       throw new EducationPlanPedagogicalReviewValidationError();
     }
 
-    return { action: value['action'] };
+    return { action: 'REJECT' };
+  }
+
+  if (value['action'] === 'ACCEPT') {
+    const expectedKeys = ['action', 'target'].sort();
+    const actualKeys = Object.keys(value).sort();
+
+    if (
+      actualKeys.length !== expectedKeys.length ||
+      actualKeys.some((key, index) => key !== expectedKeys[index])
+    ) {
+      throw new EducationPlanPedagogicalReviewValidationError();
+    }
+
+    return {
+      action: 'ACCEPT',
+      target: parseReviewTarget(value['target']),
+    };
   }
 
   if (value['action'] !== 'EDIT') {
@@ -254,6 +308,8 @@ export class EducationPlanPedagogicalReviewService {
         throw new EducationPlanPedagogicalReviewStaleError();
       case 'PENDING_REVIEWS':
         throw new EducationPlanFinalizationPendingReviewsError();
+      case 'REVIEW_TARGET_INVALID':
+        throw new EducationPlanPedagogicalReviewTargetInvalidError();
     }
   }
 
@@ -274,6 +330,8 @@ export class EducationPlanPedagogicalReviewService {
         throw new EducationPlanPedagogicalReviewStaleError();
       case 'REVIEW_NOT_FOUND':
         throw new EducationPlanPedagogicalReviewNotFoundError();
+      case 'REVIEW_TARGET_INVALID':
+        throw new EducationPlanPedagogicalReviewTargetInvalidError();
     }
   }
 }

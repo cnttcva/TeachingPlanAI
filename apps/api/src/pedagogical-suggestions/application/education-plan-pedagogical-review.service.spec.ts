@@ -8,6 +8,7 @@ import {
   EducationPlanFinalizationPendingReviewsError,
   EducationPlanPedagogicalReviewPlanFinalizedError,
   EducationPlanPedagogicalReviewService,
+  EducationPlanPedagogicalReviewTargetInvalidError,
   EducationPlanPedagogicalReviewValidationError,
 } from './education-plan-pedagogical-review.service';
 import type {
@@ -150,6 +151,87 @@ describe('EducationPlanPedagogicalReviewService', () => {
         rationale: 'not allowed',
       }),
     ).rejects.toBeInstanceOf(EducationPlanPedagogicalReviewValidationError);
+  });
+
+  it('requires a teacher-confirmed PL III target for ACCEPT', async () => {
+    const service = createService(createRepository());
+
+    await expect(
+      service.updateReview(principal, planId, reviewId, {
+        action: 'ACCEPT',
+      }),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalReviewValidationError);
+
+    await expect(
+      service.updateReview(principal, planId, reviewId, {
+        action: 'ACCEPT',
+        target: {
+          kind: 'PL3_DISTRIBUTION',
+          distributionIndex: -1,
+          lessonNameSnapshot: 'Bài 1',
+        },
+      }),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalReviewValidationError);
+  });
+
+  it('passes the exact teacher-confirmed target to the repository', async () => {
+    const updateReview = jest.fn().mockResolvedValue({
+      kind: 'OK',
+      value: run,
+    });
+
+    const repository = createRepository();
+    repository.updateReview = updateReview;
+
+    const service = createService(repository);
+
+    await service.updateReview(principal, planId, reviewId, {
+      action: 'ACCEPT',
+      target: {
+        kind: 'PL3_DISTRIBUTION',
+        distributionIndex: 2,
+        lessonNameSnapshot: 'Bài 3. An toàn số',
+      },
+    });
+
+    expect(updateReview).toHaveBeenCalledWith(
+      {
+        educationPlanId: planId,
+        schoolUnitId: principal.schoolUnitId,
+        ownerMembershipId: principal.schoolUnitMembershipId,
+      },
+      reviewId,
+      {
+        action: 'ACCEPT',
+        target: {
+          kind: 'PL3_DISTRIBUTION',
+          distributionIndex: 2,
+          lessonNameSnapshot: 'Bài 3. An toàn số',
+        },
+      },
+      expect.any(Date),
+    );
+  });
+
+  it('maps repository target mismatch to the dedicated application error', async () => {
+    const repository = createRepository();
+
+    repository.updateReview = async () => ({
+      kind: 'REVIEW_TARGET_INVALID',
+    });
+
+    const service = createService(repository);
+
+    await expect(
+      service.updateReview(principal, planId, reviewId, {
+        action: 'ACCEPT',
+        target: {
+          kind: 'PL3_DISTRIBUTION',
+          distributionIndex: 0,
+          lessonNameSnapshot: 'Bài không còn tồn tại',
+        },
+      }),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalReviewTargetInvalidError);
   });
 
   it('blocks generation preflight for finalized plans', async () => {

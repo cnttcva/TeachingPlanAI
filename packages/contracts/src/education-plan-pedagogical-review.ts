@@ -18,6 +18,7 @@ export type EducationPlanPedagogicalReviewTarget = EducationPlanPedagogicalRevie
 
 export interface EducationPlanPedagogicalSuggestionReview extends EducationPlanPedagogicalSuggestion {
   readonly id: string;
+  readonly target: EducationPlanPedagogicalReviewTarget | null;
   readonly decision: EducationPlanPedagogicalReviewDecision;
   readonly revision: number;
   readonly decidedAt: string | null;
@@ -49,6 +50,7 @@ export interface EditEducationPlanPedagogicalSuggestionReviewRequest {
 
 export interface AcceptEducationPlanPedagogicalSuggestionReviewRequest {
   readonly action: 'ACCEPT';
+  readonly target: EducationPlanPedagogicalReviewTarget;
 }
 
 export interface RejectEducationPlanPedagogicalSuggestionReviewRequest {

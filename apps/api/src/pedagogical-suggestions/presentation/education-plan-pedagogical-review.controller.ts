@@ -33,6 +33,7 @@ import {
   EducationPlanPedagogicalReviewPlanFinalizedError,
   EducationPlanPedagogicalReviewService,
   EducationPlanPedagogicalReviewStaleError,
+  EducationPlanPedagogicalReviewTargetInvalidError,
   EducationPlanPedagogicalReviewValidationError,
 } from '../application/education-plan-pedagogical-review.service';
 
@@ -69,6 +70,13 @@ function throwReviewHttpError(error: unknown): never {
     throw new ConflictException({
       code: 'EDUCATION_PLAN_PEDAGOGICAL_REVIEW_STALE',
       message: 'Kế hoạch đã thay đổi. Cần tạo lại đề xuất sư phạm trước khi tiếp tục.',
+    });
+  }
+
+  if (error instanceof EducationPlanPedagogicalReviewTargetInvalidError) {
+    throw new ConflictException({
+      code: 'EDUCATION_PLAN_PEDAGOGICAL_REVIEW_TARGET_INVALID',
+      message: 'Bài học được chọn cho đề xuất không còn khớp với cấu trúc Phụ lục III hiện tại.',
     });
   }
 
