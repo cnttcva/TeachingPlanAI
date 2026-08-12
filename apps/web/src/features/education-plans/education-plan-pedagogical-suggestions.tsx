@@ -152,7 +152,16 @@ export function EducationPlanPedagogicalSuggestions({
 
         if (!cancelled) {
           setState({ status: 'ready', run });
-          setTargetSelections(createTargetSelections(run));
+          setTargetSelections((current) => {
+            const next: Record<string, string> = {};
+
+            for (const review of run.suggestions) {
+              next[review.id] =
+                review.target === null ? (current[review.id] ?? '') : String(review.target.distributionIndex);
+            }
+
+            return next;
+          });
         }
       } catch (error: unknown) {
         if (cancelled) {
