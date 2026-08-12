@@ -13,3 +13,4 @@ export * from './education-plan-pedagogical-suggestion.js';
 export * from './education-plan-pedagogical-review.js';
 export * from './education-plan-structured-content.js';
 export * from './subject-group-plan.js';
+export * from './subject-group-plan-aggregation.js';
