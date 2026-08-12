@@ -44,11 +44,11 @@ function jsonResponse(status: number, payload: unknown): Response {
   });
 }
 
-function createDocxResponse(id: string, bytes: ArrayBuffer): Response {
+function createDocxResponse(contentDisposition: string, bytes: ArrayBuffer): Response {
   const headers = new Headers(authenticationNoStoreHeaders);
 
   headers.set('Content-Type', docxContentType);
-  headers.set('Content-Disposition', `attachment; filename="education-plan-${id}-pl3.docx"`);
+  headers.set('Content-Disposition', contentDisposition);
   headers.set('X-Content-Type-Options', 'nosniff');
 
   return new Response(bytes, {
@@ -134,6 +134,19 @@ export async function GET(_request: Request, context: RouteContext): Promise<Res
     });
   }
 
+  const contentDisposition = upstreamResponse.headers.get('content-disposition');
+
+  if (
+    contentDisposition === null ||
+    !contentDisposition.toLowerCase().startsWith('attachment;') ||
+    !contentDisposition.toLowerCase().includes('filename=')
+  ) {
+    return jsonResponse(502, {
+      code: 'EDUCATION_PLAN_EXPORT_INVALID_CONTENT_DISPOSITION',
+      message: 'Dịch vụ xuất Kế hoạch giáo dục không trả về tên tệp hợp lệ.',
+    });
+  }
+
   const bytes = await upstreamResponse.arrayBuffer();
   const signature = new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 2));
 
@@ -149,5 +162,5 @@ export async function GET(_request: Request, context: RouteContext): Promise<Res
     });
   }
 
-  return createDocxResponse(id, bytes);
+  return createDocxResponse(contentDisposition, bytes);
 }

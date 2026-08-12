@@ -71,7 +71,7 @@ describe('Pl3EducationPlanExportController', () => {
 
     expect(result.getHeaders()).toEqual({
       type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      disposition: `attachment; filename="education-plan-${planId}-pl3.docx"`,
+      disposition: 'attachment; filename="PLIII_Tinhoc_6_NLS.docx"',
       length: 4,
     });
   });

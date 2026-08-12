@@ -26,6 +26,22 @@ import { DocxPl3EducationPlanDocumentRenderer } from '../infrastructure/docx-pl3
 
 const docxContentType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
+function createPl3ExportFileName(subjectName: string, className: string): string {
+  const subjectToken = subjectName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .replace(/[^A-Za-z0-9]/g, '');
+
+  const classToken = className.replace(/[^A-Za-z0-9]/g, '');
+
+  const safeSubjectToken = subjectToken.length > 0 ? subjectToken : 'Monhoc';
+  const safeClassToken = classToken.length > 0 ? classToken : 'Lop';
+
+  return `PLIII_${safeSubjectToken}_${safeClassToken}_NLS.docx`;
+}
+
 function throwExportHttpError(error: unknown): never {
   if (error instanceof Pl3EducationPlanExportNotFoundError) {
     throw new NotFoundException({
@@ -73,7 +89,7 @@ export class Pl3EducationPlanExportController {
 
       return new StreamableFile(Buffer.from(bytes), {
         type: docxContentType,
-        disposition: `attachment; filename="education-plan-${id}-pl3.docx"`,
+        disposition: `attachment; filename="${createPl3ExportFileName(document.subjectName, document.className)}"`,
         length: bytes.byteLength,
       });
     } catch (error: unknown) {
