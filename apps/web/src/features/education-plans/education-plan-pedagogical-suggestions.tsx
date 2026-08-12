@@ -378,7 +378,6 @@ export function EducationPlanPedagogicalSuggestions({
       });
 
       setState({ status: 'ready', run: latest });
-      setTargetSelections(createTargetSelections(latest));
       setEditingReviewId(null);
       setDraft(null);
     } catch (error: unknown) {
