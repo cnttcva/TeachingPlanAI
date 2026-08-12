@@ -1,5 +1,13 @@
-import type { SubjectGroupPlan, SubjectGroupPlanSource } from '@teaching-plan-ai/contracts';
-import { addSubjectGroupPlanSource, createSubjectGroupPlanDraft } from '@teaching-plan-ai/database';
+import type {
+  SubjectGroupPlan,
+  SubjectGroupPlanDetail,
+  SubjectGroupPlanSource,
+} from '@teaching-plan-ai/contracts';
+import {
+  addSubjectGroupPlanSource,
+  createSubjectGroupPlanDraft,
+  readSubjectGroupPlanDetail,
+} from '@teaching-plan-ai/database';
 import { Injectable } from '@nestjs/common';
 
 import type {
@@ -7,6 +15,7 @@ import type {
   AddSubjectGroupPlanSourceRepositoryResult,
   CreateSubjectGroupPlanRecord,
   CreateSubjectGroupPlanRepositoryResult,
+  ReadSubjectGroupPlanDetailRecord,
   SubjectGroupPlanRepository,
 } from '../application/subject-group-plan.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
@@ -77,6 +86,21 @@ export class DrizzleSubjectGroupPlanRepository implements SubjectGroupPlanReposi
     return {
       status: 'ADDED',
       source: toSourceContract(result.source),
+    };
+  }
+
+  async readDetail(
+    input: ReadSubjectGroupPlanDetailRecord,
+  ): Promise<SubjectGroupPlanDetail | null> {
+    const result = await readSubjectGroupPlanDetail(this.databaseService.database, input);
+
+    if (result === null) {
+      return null;
+    }
+
+    return {
+      ...toPlanContract(result.plan),
+      sources: result.sources.map(toSourceContract),
     };
   }
 }

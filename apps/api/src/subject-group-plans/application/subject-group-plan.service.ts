@@ -1,4 +1,8 @@
-import type { SubjectGroupPlan, SubjectGroupPlanSource } from '@teaching-plan-ai/contracts';
+import type {
+  SubjectGroupPlan,
+  SubjectGroupPlanDetail,
+  SubjectGroupPlanSource,
+} from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import type { CurrentContextIdentity } from '../../current-context/application/current-context.repository-port';
@@ -154,5 +158,26 @@ export class SubjectGroupPlanService {
       case 'ALREADY_ADDED':
         throw new SubjectGroupPlanConflictError('SOURCE_ALREADY_ADDED');
     }
+  }
+
+  async readDetail(
+    principal: AuthenticatedPrincipal,
+    subjectGroupPlanId: string,
+  ): Promise<SubjectGroupPlanDetail> {
+    const validatedSubjectGroupPlanId = validateUuid(subjectGroupPlanId);
+
+    await this.requireSubjectGroupLeader(principal);
+
+    const detail = await this.repository.readDetail({
+      schoolUnitId: principal.schoolUnitId,
+      actorMembershipId: principal.schoolUnitMembershipId,
+      subjectGroupPlanId: validatedSubjectGroupPlanId,
+    });
+
+    if (detail === null) {
+      throw new SubjectGroupPlanForbiddenError();
+    }
+
+    return detail;
   }
 }

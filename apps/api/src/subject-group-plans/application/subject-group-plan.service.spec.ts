@@ -64,9 +64,17 @@ function createHarness(
     >()
     .mockResolvedValue(addResult);
 
+  const readDetail = jest
+    .fn<
+      ReturnType<SubjectGroupPlanRepository['readDetail']>,
+      Parameters<SubjectGroupPlanRepository['readDetail']>
+    >()
+    .mockResolvedValue(null);
+
   const repository: SubjectGroupPlanRepository = {
     createDraft,
     addSource,
+    readDetail,
   };
 
   const requireAnyActiveRoleForIdentity = jest.fn().mockResolvedValue({});

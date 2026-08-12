@@ -2,6 +2,7 @@ import type {
   AddSubjectGroupPlanSourceRequest,
   CreateSubjectGroupPlanRequest,
   SubjectGroupPlan,
+  SubjectGroupPlanDetail,
   SubjectGroupPlanSource,
 } from '@teaching-plan-ai/contracts';
 import {
@@ -10,6 +11,7 @@ import {
   ConflictException,
   Controller,
   ForbiddenException,
+  Get,
   Param,
   Post,
   Req,
@@ -63,6 +65,36 @@ function mapConflict(error: SubjectGroupPlanConflictError): ConflictException {
 @UseGuards(SessionAuthenticationGuard)
 export class SubjectGroupPlanController {
   constructor(private readonly subjectGroupPlanService: SubjectGroupPlanService) {}
+
+  @Get(':subjectGroupPlanId/detail')
+  async readDetail(
+    @Req() request: AuthenticatedRequest,
+    @Param('subjectGroupPlanId')
+    subjectGroupPlanId: string,
+  ): Promise<SubjectGroupPlanDetail> {
+    try {
+      return await this.subjectGroupPlanService.readDetail(
+        request.authenticatedPrincipal,
+        subjectGroupPlanId,
+      );
+    } catch (error: unknown) {
+      if (error instanceof SubjectGroupPlanValidationError) {
+        throw new BadRequestException({
+          code: 'SUBJECT_GROUP_PLAN_REQUEST_INVALID',
+          message: 'Thông tin Phụ lục II chưa hợp lệ.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanForbiddenError) {
+        throw new ForbiddenException({
+          code: 'SUBJECT_GROUP_PLAN_FORBIDDEN',
+          message: 'Không có quyền truy cập Phụ lục II của tổ chuyên môn này.',
+        });
+      }
+
+      throw error;
+    }
+  }
 
   @Post()
   async createDraft(
