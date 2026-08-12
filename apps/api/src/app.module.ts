@@ -8,6 +8,7 @@ import { EducationPlanExportsModule } from './education-plan-exports/education-p
 import { EducationPlansModule } from './education-plans/education-plans.module';
 import { DigitalCompetencySuggestionsModule } from './digital-competency-suggestions/digital-competency-suggestions.module';
 import { PedagogicalSuggestionsModule } from './pedagogical-suggestions/pedagogical-suggestions.module';
+import { SubjectGroupPlansModule } from './subject-group-plans/subject-group-plans.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { PedagogicalSuggestionsModule } from './pedagogical-suggestions/pedagogi
     EducationPlanExportsModule,
     DigitalCompetencySuggestionsModule,
     PedagogicalSuggestionsModule,
+    SubjectGroupPlansModule,
   ],
   controllers: [AppController],
   providers: [AppService],

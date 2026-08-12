@@ -18,5 +18,6 @@ import { CurrentContextController } from './presentation/current-context.control
         new CurrentContextService(repository),
     },
   ],
+  exports: [CurrentContextService],
 })
 export class CurrentContextModule {}

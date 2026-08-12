@@ -24,6 +24,7 @@ export * from './queries/planning/update-education-plan-structured-content.js';
 export * from './queries/planning/update-education-plan-document-import.js';
 export * from './queries/planning/update-education-plan-summary.js';
 export * from './queries/planning/delete-education-plan.js';
+export * from './queries/planning/list-subject-group-pl3-source-candidates.js';
 
 export * from './importers/digital-competency/import-thcs-framework.js';
 

@@ -56,3 +56,14 @@ export interface CreateSubjectGroupPlanRequest {
 export interface AddSubjectGroupPlanSourceRequest {
   readonly educationPlanId: string;
 }
+
+export interface SubjectGroupPl3SourceCandidate {
+  readonly educationPlanId: string;
+  readonly title: string;
+  readonly academicYear: string;
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly teacherName: string;
+  readonly sourceRevision: number;
+  readonly sourceFinalizedAt: string;
+}

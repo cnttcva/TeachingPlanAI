@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "subject_group_memberships_active_membership_unique" ON "organization"."subject_group_memberships" USING btree ("school_unit_membership_id") WHERE "organization"."subject_group_memberships"."status" = 'ACTIVE';

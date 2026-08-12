@@ -127,6 +127,10 @@ export const subjectGroupMemberships = organizationSchema.table(
       .on(table.subjectGroupId, table.schoolUnitMembershipId)
       .where(sql`${table.status} = 'ACTIVE'`),
 
+    uniqueIndex('subject_group_memberships_active_membership_unique')
+      .on(table.schoolUnitMembershipId)
+      .where(sql`${table.status} = 'ACTIVE'`),
+
     index('subject_group_memberships_membership_idx').on(table.schoolUnitMembershipId),
 
     index('subject_group_memberships_group_status_idx').on(table.subjectGroupId, table.status),
