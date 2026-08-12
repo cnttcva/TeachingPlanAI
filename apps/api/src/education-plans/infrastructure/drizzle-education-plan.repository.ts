@@ -5,6 +5,7 @@ import type {
 } from '@teaching-plan-ai/contracts';
 import {
   createEducationPlan,
+  deleteDraftEducationPlan,
   listEducationPlansByOwner,
   readEducationPlanById,
   readEducationPlanStructuredContent,
@@ -13,6 +14,7 @@ import {
   updateEducationPlanContent,
   updateEducationPlanDocumentImport,
   updateEducationPlanStructuredContent,
+  updateEducationPlanSummary,
   type DatabaseEducationPlanStructuredContentSnapshot,
   type DatabaseUpdatedEducationPlanStructuredContentSnapshot,
   type EducationPlan as DatabaseEducationPlan,
@@ -21,6 +23,7 @@ import { Injectable } from '@nestjs/common';
 
 import type {
   CreateEducationPlanRecord,
+  DeleteEducationPlanRecord,
   EducationPlanOwnerScope,
   EducationPlanRepository,
   ReadEducationPlanRecord,
@@ -29,6 +32,7 @@ import type {
   UpdateEducationPlanContentRecord,
   UpdateEducationPlanDocumentImportRecord,
   UpdateEducationPlanStructuredContentRecord,
+  UpdateEducationPlanSummaryRecord,
 } from '../application/education-plan.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { DatabaseService } from '../../infrastructure/database/database.service';
@@ -142,5 +146,17 @@ export class DrizzleEducationPlanRepository implements EducationPlanRepository {
     const row = await updateEducationPlanDocumentImport(this.databaseService.database, input);
 
     return row === null ? null : toDetailContract(row);
+  }
+
+  async updateSummary(
+    input: UpdateEducationPlanSummaryRecord,
+  ): Promise<EducationPlanContract | null> {
+    const row = await updateEducationPlanSummary(this.databaseService.database, input);
+
+    return row === null ? null : toContract(row);
+  }
+
+  async deleteDraft(input: DeleteEducationPlanRecord): Promise<boolean> {
+    return await deleteDraftEducationPlan(this.databaseService.database, input);
   }
 }

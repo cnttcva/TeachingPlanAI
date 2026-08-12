@@ -22,6 +22,8 @@ export * from './queries/planning/update-education-plan-administrative-metadata.
 export * from './queries/planning/read-education-plan-structured-content.js';
 export * from './queries/planning/update-education-plan-structured-content.js';
 export * from './queries/planning/update-education-plan-document-import.js';
+export * from './queries/planning/update-education-plan-summary.js';
+export * from './queries/planning/delete-education-plan.js';
 
 export * from './importers/digital-competency/import-thcs-framework.js';
 

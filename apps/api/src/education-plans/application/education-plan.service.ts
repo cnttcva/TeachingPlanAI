@@ -522,6 +522,41 @@ export class EducationPlanService {
     return await this.educationPlanRepository.listByOwner(getOwnerScope(principal));
   }
 
+  async updateSummary(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    request: unknown,
+  ): Promise<EducationPlan> {
+    const input = parseCreateRequest(request);
+
+    const plan = await this.educationPlanRepository.updateSummary({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+      title: input.title,
+      academicYear: input.academicYear,
+      subjectName: input.subjectName,
+      gradeLevel: input.gradeLevel,
+      updatedAt: this.now(),
+    });
+
+    if (plan === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    return plan;
+  }
+
+  async deleteDraft(principal: AuthenticatedPrincipal, id: string): Promise<void> {
+    const deleted = await this.educationPlanRepository.deleteDraft({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+    });
+
+    if (!deleted) {
+      throw new EducationPlanNotFoundError();
+    }
+  }
+
   async getById(principal: AuthenticatedPrincipal, id: string): Promise<EducationPlanDetail> {
     const plan = await this.educationPlanRepository.readById({
       ...getOwnerScope(principal),

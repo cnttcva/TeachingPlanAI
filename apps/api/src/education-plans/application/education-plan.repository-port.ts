@@ -52,6 +52,16 @@ export interface UpdateEducationPlanDocumentImportRecord extends ReadEducationPl
   readonly updatedAt: Date;
 }
 
+export interface UpdateEducationPlanSummaryRecord extends ReadEducationPlanRecord {
+  readonly title: string;
+  readonly academicYear: string;
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly updatedAt: Date;
+}
+
+export type DeleteEducationPlanRecord = ReadEducationPlanRecord;
+
 export interface EducationPlanRepository {
   create(input: CreateEducationPlanRecord): Promise<EducationPlan>;
 
@@ -77,4 +87,8 @@ export interface EducationPlanRepository {
   updateImportedDocument(
     input: UpdateEducationPlanDocumentImportRecord,
   ): Promise<EducationPlanDetail | null>;
+
+  updateSummary(input: UpdateEducationPlanSummaryRecord): Promise<EducationPlan | null>;
+
+  deleteDraft(input: DeleteEducationPlanRecord): Promise<boolean>;
 }

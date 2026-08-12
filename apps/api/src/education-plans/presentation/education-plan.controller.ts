@@ -6,11 +6,13 @@ import type {
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
   UpdateEducationPlanStructuredContentRequest,
+  UpdateEducationPlanSummaryRequest,
 } from '@teaching-plan-ai/contracts';
 import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   HttpStatus,
@@ -134,6 +136,33 @@ export class EducationPlanController {
   ): Promise<EducationPlan> {
     try {
       return await this.educationPlanService.create(request.authenticatedPrincipal, body);
+    } catch (error: unknown) {
+      return throwHttpApplicationError(error);
+    }
+  }
+
+  @Patch(':id/summary')
+  async updateSummary(
+    @Req() request: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Body() body: UpdateEducationPlanSummaryRequest,
+  ): Promise<EducationPlan> {
+    try {
+      return await this.educationPlanService.updateSummary(
+        request.authenticatedPrincipal,
+        id,
+        body,
+      );
+    } catch (error: unknown) {
+      return throwHttpApplicationError(error);
+    }
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async deleteDraft(@Req() request: AuthenticatedRequest, @Param('id') id: string): Promise<void> {
+    try {
+      await this.educationPlanService.deleteDraft(request.authenticatedPrincipal, id);
     } catch (error: unknown) {
       return throwHttpApplicationError(error);
     }

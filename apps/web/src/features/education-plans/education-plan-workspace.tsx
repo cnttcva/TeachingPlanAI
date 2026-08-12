@@ -9,8 +9,10 @@ import { useEffect, useState } from 'react';
 
 import {
   createEducationPlan,
+  deleteEducationPlan,
   EducationPlanRequestError,
   listEducationPlans,
+  updateEducationPlanSummary,
 } from './education-plan-client';
 
 type ListState =
@@ -35,6 +37,20 @@ type CreateState =
     }
   | {
       readonly status: 'error';
+      readonly message: string;
+    };
+
+type PlanActionState =
+  | {
+      readonly status: 'idle';
+    }
+  | {
+      readonly status: 'saving' | 'deleting';
+      readonly planId: string;
+    }
+  | {
+      readonly status: 'error';
+      readonly planId: string;
       readonly message: string;
     };
 
@@ -87,6 +103,11 @@ export function EducationPlanWorkspace() {
   });
 
   const [createState, setCreateState] = useState<CreateState>({
+    status: 'idle',
+  });
+
+  const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
+  const [planActionState, setPlanActionState] = useState<PlanActionState>({
     status: 'idle',
   });
 
@@ -157,6 +178,85 @@ export function EducationPlanWorkspace() {
     } catch (error: unknown) {
       setCreateState({
         status: 'error',
+        message: getErrorMessage(error),
+      });
+    }
+  }
+
+  async function handleUpdateSummary(event: FormEvent<HTMLFormElement>, plan: EducationPlan) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const gradeLevel = Number(readFormValue(formData, 'gradeLevel'));
+
+    setPlanActionState({
+      status: 'saving',
+      planId: plan.id,
+    });
+
+    try {
+      const updated = await updateEducationPlanSummary(plan.id, {
+        title: readFormValue(formData, 'title'),
+        academicYear: readFormValue(formData, 'academicYear'),
+        subjectName: readFormValue(formData, 'subjectName'),
+        gradeLevel,
+      });
+
+      setListState((current) => ({
+        status: 'ready',
+        plans:
+          current.status === 'ready'
+            ? current.plans.map((item) => (item.id === updated.id ? updated : item))
+            : [updated],
+      }));
+
+      setEditingPlanId(null);
+      setPlanActionState({
+        status: 'idle',
+      });
+    } catch (error: unknown) {
+      setPlanActionState({
+        status: 'error',
+        planId: plan.id,
+        message: getErrorMessage(error),
+      });
+    }
+  }
+
+  async function handleDelete(plan: EducationPlan) {
+    const confirmed = window.confirm(
+      `Xóa bản nháp "${plan.title}"? Thao tác này không thể hoàn tác.`,
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setPlanActionState({
+      status: 'deleting',
+      planId: plan.id,
+    });
+
+    try {
+      await deleteEducationPlan(plan.id);
+
+      setListState((current) => ({
+        status: 'ready',
+        plans:
+          current.status === 'ready' ? current.plans.filter((item) => item.id !== plan.id) : [],
+      }));
+
+      if (editingPlanId === plan.id) {
+        setEditingPlanId(null);
+      }
+
+      setPlanActionState({
+        status: 'idle',
+      });
+    } catch (error: unknown) {
+      setPlanActionState({
+        status: 'error',
+        planId: plan.id,
         message: getErrorMessage(error),
       });
     }
@@ -323,36 +423,176 @@ export function EducationPlanWorkspace() {
 
           {listState.status === 'ready' && listState.plans.length > 0 && (
             <div className="mt-6 space-y-3">
-              {listState.plans.map((plan) => (
-                <article
-                  key={plan.id}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
-                >
-                  <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-                    <div className="min-w-0">
-                      <h3 className="font-bold text-slate-950">{plan.title}</h3>
+              {listState.plans.map((plan) => {
+                const editing = editingPlanId === plan.id;
+                const saving =
+                  planActionState.status === 'saving' && planActionState.planId === plan.id;
+                const deleting =
+                  planActionState.status === 'deleting' && planActionState.planId === plan.id;
+                const busy = saving || deleting;
+                const actionError =
+                  planActionState.status === 'error' && planActionState.planId === plan.id
+                    ? planActionState.message
+                    : null;
 
-                      <p className="mt-2 text-sm text-slate-600">
-                        {plan.subjectName} · Khối {plan.gradeLevel} · Năm học {plan.academicYear}
-                      </p>
+                return (
+                  <article
+                    key={plan.id}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+                  >
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-slate-950">{plan.title}</h3>
 
-                      <p className="mt-2 text-xs text-slate-400">
-                        Cập nhật: {formatUpdatedAt(plan.updatedAt)}
-                      </p>
+                        <p className="mt-2 text-sm text-slate-600">
+                          {plan.subjectName} · Khối {plan.gradeLevel} · Năm học {plan.academicYear}
+                        </p>
+
+                        <p className="mt-2 text-xs text-slate-400">
+                          Cập nhật: {formatUpdatedAt(plan.updatedAt)}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="w-fit shrink-0 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700">
+                          {plan.status === 'DRAFT' ? 'Bản nháp' : 'Đã chốt'}
+                        </span>
+
+                        <Link
+                          href={'/education-plans/' + plan.id}
+                          className="w-fit shrink-0 rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-800"
+                        >
+                          Mở nội dung
+                        </Link>
+
+                        {plan.status === 'DRAFT' && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setEditingPlanId(editing ? null : plan.id);
+                                setPlanActionState({
+                                  status: 'idle',
+                                });
+                              }}
+                              className="rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {editing ? 'Đóng' : 'Sửa'}
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                void handleDelete(plan);
+                              }}
+                              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {deleting ? 'Đang xóa...' : 'Xóa'}
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
 
-                    <span className="w-fit shrink-0 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-amber-700">
-                      {plan.status === 'DRAFT' ? 'Bản nháp' : 'Đã chốt'}
-                    </span>
-                    <Link
-                      href={'/education-plans/' + plan.id}
-                      className="w-fit shrink-0 rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-blue-800"
-                    >
-                      Mở nội dung
-                    </Link>
-                  </div>
-                </article>
-              ))}
+                    {editing && plan.status === 'DRAFT' && (
+                      <form
+                        className="mt-4 grid gap-3 rounded-2xl border border-blue-100 bg-white p-4 md:grid-cols-2"
+                        onSubmit={(event) => {
+                          void handleUpdateSummary(event, plan);
+                        }}
+                      >
+                        <label className="text-xs font-bold text-slate-700">
+                          Tên kế hoạch
+                          <input
+                            name="title"
+                            required
+                            maxLength={240}
+                            defaultValue={plan.title}
+                            disabled={busy}
+                            className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900 outline-none focus:border-blue-500"
+                          />
+                        </label>
+
+                        <label className="text-xs font-bold text-slate-700">
+                          Năm học
+                          <input
+                            name="academicYear"
+                            required
+                            maxLength={9}
+                            defaultValue={plan.academicYear}
+                            disabled={busy}
+                            className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900 outline-none focus:border-blue-500"
+                          />
+                        </label>
+
+                        <label className="text-xs font-bold text-slate-700">
+                          Môn học
+                          <input
+                            name="subjectName"
+                            required
+                            maxLength={160}
+                            defaultValue={plan.subjectName}
+                            disabled={busy}
+                            className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900 outline-none focus:border-blue-500"
+                          />
+                        </label>
+
+                        <label className="text-xs font-bold text-slate-700">
+                          Khối lớp
+                          <select
+                            name="gradeLevel"
+                            required
+                            defaultValue={String(plan.gradeLevel)}
+                            disabled={busy}
+                            className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-blue-500"
+                          >
+                            {Array.from({ length: 12 }, (_, index) => index + 1).map((grade) => (
+                              <option key={grade} value={grade}>
+                                Khối {grade}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+
+                        <div className="flex flex-wrap gap-2 md:col-span-2">
+                          <button
+                            type="submit"
+                            disabled={busy}
+                            className="rounded-xl bg-blue-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {saving ? 'Đang lưu...' : 'Lưu thay đổi'}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => {
+                              setEditingPlanId(null);
+                              setPlanActionState({
+                                status: 'idle',
+                              });
+                            }}
+                            className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            Hủy
+                          </button>
+                        </div>
+                      </form>
+                    )}
+
+                    {actionError !== null && (
+                      <p
+                        role="alert"
+                        className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+                      >
+                        {actionError}
+                      </p>
+                    )}
+                  </article>
+                );
+              })}
             </div>
           )}
         </article>

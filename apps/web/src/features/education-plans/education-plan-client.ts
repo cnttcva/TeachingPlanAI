@@ -10,6 +10,7 @@ import type {
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
   UpdateEducationPlanStructuredContentRequest,
+  UpdateEducationPlanSummaryRequest,
   EducationPlanPedagogicalSuggestionResult,
   EducationPlanPedagogicalReviewRun,
   UpdateEducationPlanPedagogicalSuggestionReviewRequest,
@@ -252,6 +253,65 @@ export async function createEducationPlan(
   }
 
   return payload;
+}
+
+export async function updateEducationPlanSummary(
+  id: string,
+  input: UpdateEducationPlanSummaryRequest,
+): Promise<EducationPlan> {
+  const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}/summary`, {
+    method: 'PATCH',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlan(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_INVALID_RESPONSE',
+      'Kế hoạch giáo dục sau khi sửa có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function deleteEducationPlan(id: string): Promise<void> {
+  const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: {
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  if (response.status === 204) {
+    return;
+  }
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  throw new EducationPlanRequestError(
+    502,
+    'EDUCATION_PLAN_INVALID_RESPONSE',
+    'Phản hồi xóa Kế hoạch giáo dục không hợp lệ.',
+  );
 }
 
 export async function getEducationPlan(id: string): Promise<EducationPlanDetail> {

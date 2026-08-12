@@ -185,3 +185,54 @@ export async function PATCH(request: Request, context: RouteContext): Promise<Re
     return upstreamUnavailable();
   }
 }
+export async function DELETE(request: Request, context: RouteContext): Promise<Response> {
+  void request;
+
+  const sessionToken = await readSessionToken();
+
+  if (sessionToken === null) {
+    return authenticationRequired();
+  }
+
+  const id = await getPlanId(context);
+  let upstreamResponse: Response;
+
+  try {
+    upstreamResponse = await fetch(getUpstreamApiUrl(`education-plans/${encodeURIComponent(id)}`), {
+      method: 'DELETE',
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${sessionToken}`,
+      },
+      cache: 'no-store',
+    });
+  } catch {
+    return upstreamUnavailable();
+  }
+
+  if (upstreamResponse.status === 204) {
+    return new Response(null, {
+      status: 204,
+      headers: authenticationNoStoreHeaders,
+    });
+  }
+
+  const payload = await readJson(upstreamResponse);
+
+  if (
+    upstreamResponse.status === 401 ||
+    upstreamResponse.status === 403 ||
+    upstreamResponse.status === 404
+  ) {
+    if (isErrorPayload(payload)) {
+      return jsonResponse(upstreamResponse.status, payload);
+    }
+
+    return jsonResponse(upstreamResponse.status, {
+      code: `EDUCATION_PLAN_HTTP_${upstreamResponse.status}`,
+      message: 'Education Plan request could not be completed.',
+    });
+  }
+
+  return upstreamError();
+}

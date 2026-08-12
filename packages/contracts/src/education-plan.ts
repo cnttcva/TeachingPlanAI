@@ -44,6 +44,8 @@ export interface CreateEducationPlanRequest {
   readonly gradeLevel: number;
 }
 
+export type UpdateEducationPlanSummaryRequest = CreateEducationPlanRequest;
+
 export interface EducationPlan {
   readonly id: string;
   readonly title: string;
