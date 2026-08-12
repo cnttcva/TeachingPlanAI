@@ -57,6 +57,23 @@ export interface AddSubjectGroupPlanSourceRequest {
   readonly educationPlanId: string;
 }
 
+export interface ResolveSubjectGroupPlanConflictRequest {
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly selectedEducationPlanId: string;
+}
+
+export interface SubjectGroupPlanConflictResolution {
+  readonly subjectGroupPlanId: string;
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly selectedEducationPlanId: string;
+  readonly selectedSourceRevision: number;
+  readonly selectedSourceFinalizedAt: string;
+  readonly resolvedAt: string;
+  readonly revision: number;
+}
+
 export interface SubjectGroupPl3SourceCandidate {
   readonly educationPlanId: string;
   readonly title: string;

@@ -29,6 +29,7 @@ export * from './queries/planning/create-subject-group-plan.js';
 export * from './queries/planning/add-subject-group-plan-source.js';
 export * from './queries/planning/read-subject-group-plan.js';
 export * from './queries/planning/read-subject-group-plan-aggregation.js';
+export * from './queries/planning/resolve-subject-group-plan-conflict.js';
 
 export * from './importers/digital-competency/import-thcs-framework.js';
 

@@ -113,6 +113,13 @@
       "when": 1786527048641,
       "tag": "0015_enforce_single_active_subject_group_membership",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1786533635343,
+      "tag": "0016_create_subject_group_plan_conflict_resolutions",
+      "breakpoints": true
     }
   ]
 }

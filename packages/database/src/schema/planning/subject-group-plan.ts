@@ -150,9 +150,108 @@ export const subjectGroupPlanSources = planningSchema.table(
   ],
 );
 
+export const subjectGroupPlanResolutions = planningSchema.table(
+  'subject_group_plan_resolutions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+
+    subjectGroupPlanId: uuid('subject_group_plan_id')
+      .notNull()
+      .references(() => subjectGroupPlans.id, {
+        onDelete: 'cascade',
+      }),
+
+    subjectName: varchar('subject_name', {
+      length: 160,
+    }).notNull(),
+
+    gradeLevel: integer('grade_level').notNull(),
+
+    selectedEducationPlanId: uuid('selected_education_plan_id')
+      .notNull()
+      .references(() => educationPlans.id, {
+        onDelete: 'restrict',
+      }),
+
+    selectedSourceRevision: integer('selected_source_revision').notNull(),
+
+    selectedSourceFinalizedAt: timestamp('selected_source_finalized_at', {
+      withTimezone: true,
+      mode: 'date',
+      precision: 3,
+    }).notNull(),
+
+    resolvedByMembershipId: uuid('resolved_by_membership_id')
+      .notNull()
+      .references(() => schoolUnitMemberships.id, {
+        onDelete: 'restrict',
+      }),
+
+    resolvedAt: timestamp('resolved_at', {
+      withTimezone: true,
+      mode: 'date',
+      precision: 3,
+    })
+      .defaultNow()
+      .notNull(),
+
+    revision: integer('revision').default(1).notNull(),
+
+    createdAt: timestamp('created_at', {
+      withTimezone: true,
+      mode: 'date',
+      precision: 3,
+    })
+      .defaultNow()
+      .notNull(),
+
+    updatedAt: timestamp('updated_at', {
+      withTimezone: true,
+      mode: 'date',
+      precision: 3,
+    })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [
+    uniqueIndex('subject_group_plan_resolutions_plan_subject_grade_unique').on(
+      table.subjectGroupPlanId,
+      table.subjectName,
+      table.gradeLevel,
+    ),
+
+    index('subject_group_plan_resolutions_selected_education_idx').on(
+      table.selectedEducationPlanId,
+    ),
+
+    index('subject_group_plan_resolutions_resolved_by_idx').on(table.resolvedByMembershipId),
+
+    check(
+      'subject_group_plan_resolutions_subject_name_not_blank',
+      sql`length(trim(${table.subjectName})) > 0`,
+    ),
+
+    check(
+      'subject_group_plan_resolutions_grade_level_valid',
+      sql`${table.gradeLevel} >= 1 and ${table.gradeLevel} <= 12`,
+    ),
+
+    check(
+      'subject_group_plan_resolutions_selected_source_revision_positive',
+      sql`${table.selectedSourceRevision} >= 1`,
+    ),
+
+    check('subject_group_plan_resolutions_revision_positive', sql`${table.revision} >= 1`),
+  ],
+);
+
 export type SubjectGroupPlanRecord = typeof subjectGroupPlans.$inferSelect;
 export type NewSubjectGroupPlanRecord = typeof subjectGroupPlans.$inferInsert;
 
 export type SubjectGroupPlanSourceRecord = typeof subjectGroupPlanSources.$inferSelect;
 
 export type NewSubjectGroupPlanSourceRecord = typeof subjectGroupPlanSources.$inferInsert;
+
+export type SubjectGroupPlanResolutionRecord = typeof subjectGroupPlanResolutions.$inferSelect;
+
+export type NewSubjectGroupPlanResolutionRecord = typeof subjectGroupPlanResolutions.$inferInsert;
