@@ -1,0 +1,156 @@
+import type {
+  AddSubjectGroupPlanSourceRequest,
+  CreateSubjectGroupPlanRequest,
+  SubjectGroupPlan,
+  SubjectGroupPlanSource,
+} from '@teaching-plan-ai/contracts';
+import {
+  BadRequestException,
+  Body,
+  ConflictException,
+  Controller,
+  ForbiddenException,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import type { Request } from 'express';
+
+import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
+import { SessionAuthenticationGuard } from '../../authentication/presentation/session-authentication.guard';
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
+import {
+  SubjectGroupPlanConflictError,
+  SubjectGroupPlanForbiddenError,
+  SubjectGroupPlanService,
+  SubjectGroupPlanValidationError,
+} from '../application/subject-group-plan.service';
+
+interface AuthenticatedRequest extends Request {
+  readonly authenticatedPrincipal: AuthenticatedPrincipal;
+}
+
+function mapConflict(error: SubjectGroupPlanConflictError): ConflictException {
+  switch (error.reason) {
+    case 'PLAN_ALREADY_EXISTS':
+      return new ConflictException({
+        code: 'SUBJECT_GROUP_PLAN_ALREADY_EXISTS',
+        message: 'Tổ chuyên môn đã có Phụ lục II cho năm học này.',
+      });
+
+    case 'PLAN_NOT_DRAFT':
+      return new ConflictException({
+        code: 'SUBJECT_GROUP_PLAN_NOT_DRAFT',
+        message: 'Chỉ Phụ lục II ở trạng thái DRAFT mới được cập nhật nguồn.',
+      });
+
+    case 'SOURCE_NOT_ELIGIBLE':
+      return new ConflictException({
+        code: 'SUBJECT_GROUP_PLAN_SOURCE_NOT_ELIGIBLE',
+        message: 'Phụ lục III không còn đủ điều kiện làm nguồn cho Phụ lục II này.',
+      });
+
+    case 'SOURCE_ALREADY_ADDED':
+      return new ConflictException({
+        code: 'SUBJECT_GROUP_PLAN_SOURCE_ALREADY_ADDED',
+        message: 'Phụ lục III này đã được thêm vào Phụ lục II.',
+      });
+  }
+}
+
+@Controller('subject-group-plans')
+@UseGuards(SessionAuthenticationGuard)
+export class SubjectGroupPlanController {
+  constructor(private readonly subjectGroupPlanService: SubjectGroupPlanService) {}
+
+  @Post()
+  async createDraft(
+    @Req() request: AuthenticatedRequest,
+    @Body()
+    body: Partial<CreateSubjectGroupPlanRequest> | undefined,
+  ): Promise<SubjectGroupPlan> {
+    if (
+      body === undefined ||
+      typeof body.subjectGroupId !== 'string' ||
+      typeof body.academicYear !== 'string'
+    ) {
+      throw new BadRequestException({
+        code: 'SUBJECT_GROUP_PLAN_REQUEST_INVALID',
+        message: 'Thiếu hoặc sai thông tin tổ chuyên môn, năm học.',
+      });
+    }
+
+    try {
+      return await this.subjectGroupPlanService.createDraft(
+        request.authenticatedPrincipal,
+        body.subjectGroupId,
+        body.academicYear,
+      );
+    } catch (error: unknown) {
+      if (error instanceof SubjectGroupPlanValidationError) {
+        throw new BadRequestException({
+          code: 'SUBJECT_GROUP_PLAN_REQUEST_INVALID',
+          message: 'Thông tin tạo Phụ lục II chưa hợp lệ.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanForbiddenError) {
+        throw new ForbiddenException({
+          code: 'SUBJECT_GROUP_PLAN_FORBIDDEN',
+          message: 'Không có quyền quản lý Phụ lục II của tổ chuyên môn này.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanConflictError) {
+        throw mapConflict(error);
+      }
+
+      throw error;
+    }
+  }
+
+  @Post(':subjectGroupPlanId/sources')
+  async addSource(
+    @Req() request: AuthenticatedRequest,
+    @Param('subjectGroupPlanId')
+    subjectGroupPlanId: string,
+    @Body()
+    body: Partial<AddSubjectGroupPlanSourceRequest> | undefined,
+  ): Promise<SubjectGroupPlanSource> {
+    if (body === undefined || typeof body.educationPlanId !== 'string') {
+      throw new BadRequestException({
+        code: 'SUBJECT_GROUP_PLAN_SOURCE_REQUEST_INVALID',
+        message: 'Thiếu hoặc sai thông tin Phụ lục III nguồn.',
+      });
+    }
+
+    try {
+      return await this.subjectGroupPlanService.addSource(
+        request.authenticatedPrincipal,
+        subjectGroupPlanId,
+        body.educationPlanId,
+      );
+    } catch (error: unknown) {
+      if (error instanceof SubjectGroupPlanValidationError) {
+        throw new BadRequestException({
+          code: 'SUBJECT_GROUP_PLAN_SOURCE_REQUEST_INVALID',
+          message: 'Thông tin nguồn Phụ lục III chưa hợp lệ.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanForbiddenError) {
+        throw new ForbiddenException({
+          code: 'SUBJECT_GROUP_PLAN_FORBIDDEN',
+          message: 'Không có quyền quản lý Phụ lục II của tổ chuyên môn này.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanConflictError) {
+        throw mapConflict(error);
+      }
+
+      throw error;
+    }
+  }
+}
