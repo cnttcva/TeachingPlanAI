@@ -3,6 +3,7 @@ import type {
   SubjectGroupPlanAggregationGroup,
   SubjectGroupPlanAggregationPreview,
   SubjectGroupPlanAggregationSource,
+  SubjectGroupPlanConflictResolution,
 } from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
@@ -103,8 +104,51 @@ function createContentFingerprint(content: EducationPlanStructuredContent): stri
   ]);
 }
 
+interface ValidConflictResolution {
+  readonly resolution: SubjectGroupPlanConflictResolution;
+  readonly canonicalContent: EducationPlanStructuredContent;
+}
+
+function findValidConflictResolution(
+  sources: readonly SubjectGroupPlanAggregationSource[],
+  resolutions: readonly SubjectGroupPlanConflictResolution[],
+): ValidConflictResolution | null {
+  const firstSource = sources[0];
+
+  if (firstSource === undefined) {
+    return null;
+  }
+
+  const resolution = resolutions.find(
+    (candidate) =>
+      candidate.subjectName === firstSource.subjectName &&
+      candidate.gradeLevel === firstSource.gradeLevel,
+  );
+
+  if (resolution === undefined) {
+    return null;
+  }
+
+  const selectedSource = sources.find(
+    (source) =>
+      source.educationPlanId === resolution.selectedEducationPlanId &&
+      source.sourceRevision === resolution.selectedSourceRevision &&
+      source.sourceFinalizedAt === resolution.selectedSourceFinalizedAt,
+  );
+
+  if (selectedSource === undefined) {
+    return null;
+  }
+
+  return {
+    resolution,
+    canonicalContent: selectedSource.structuredContent,
+  };
+}
+
 function createGroup(
   sources: readonly SubjectGroupPlanAggregationSource[],
+  resolutions: readonly SubjectGroupPlanConflictResolution[],
 ): SubjectGroupPlanAggregationGroup {
   const firstSource = sources[0];
 
@@ -128,17 +172,35 @@ function createGroup(
     (source) => createContentFingerprint(source.structuredContent) === firstFingerprint,
   );
 
+  if (identical) {
+    return {
+      subjectName: firstSource.subjectName,
+      gradeLevel: firstSource.gradeLevel,
+      status: 'IDENTICAL',
+      sources,
+      canonicalContent: firstSource.structuredContent,
+    };
+  }
+
+  const resolved = findValidConflictResolution(sources, resolutions);
+
   return {
     subjectName: firstSource.subjectName,
     gradeLevel: firstSource.gradeLevel,
-    status: identical ? 'IDENTICAL' : 'CONFLICT',
+    status: 'CONFLICT',
     sources,
-    canonicalContent: identical ? firstSource.structuredContent : null,
+    canonicalContent: resolved?.canonicalContent ?? null,
+    ...(resolved === null
+      ? {}
+      : {
+          resolution: resolved.resolution,
+        }),
   };
 }
 
 function aggregateSources(
   sources: readonly SubjectGroupPlanAggregationSource[],
+  resolutions: readonly SubjectGroupPlanConflictResolution[],
 ): readonly SubjectGroupPlanAggregationGroup[] {
   const sortedSources = [...sources].sort(compareSources);
 
@@ -156,7 +218,9 @@ function aggregateSources(
     }
   }
 
-  return Array.from(groupedSources.values(), createGroup);
+  return Array.from(groupedSources.values(), (groupSources) =>
+    createGroup(groupSources, resolutions),
+  );
 }
 
 export class SubjectGroupPlanAggregationService {
@@ -205,12 +269,12 @@ export class SubjectGroupPlanAggregationService {
       throw new SubjectGroupPlanAggregationSourceSnapshotMismatchError(result.educationPlanId);
     }
 
-    const groups = aggregateSources(result.sources);
+    const groups = aggregateSources(result.sources, result.resolutions ?? []);
 
     const status =
       groups.length === 0
         ? 'EMPTY'
-        : groups.some((group) => group.status === 'CONFLICT')
+        : groups.some((group) => group.status === 'CONFLICT' && group.resolution === undefined)
           ? 'CONFLICT'
           : 'READY';
 

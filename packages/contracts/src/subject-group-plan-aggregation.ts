@@ -1,5 +1,8 @@
 import type { EducationPlanStructuredContent } from './education-plan-structured-content.js';
-import type { SubjectGroupPlanStatus } from './subject-group-plan.js';
+import type {
+  SubjectGroupPlanConflictResolution,
+  SubjectGroupPlanStatus,
+} from './subject-group-plan.js';
 
 export const subjectGroupPlanAggregationGroupStatuses = [
   'SINGLE',
@@ -31,6 +34,7 @@ export interface SubjectGroupPlanAggregationGroup {
   readonly status: SubjectGroupPlanAggregationGroupStatus;
   readonly sources: readonly SubjectGroupPlanAggregationSource[];
   readonly canonicalContent: EducationPlanStructuredContent | null;
+  readonly resolution?: SubjectGroupPlanConflictResolution;
 }
 
 export interface SubjectGroupPlanAggregationPreview {

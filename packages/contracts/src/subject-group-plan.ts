@@ -48,6 +48,12 @@ export interface SubjectGroupPlanDetail extends SubjectGroupPlan {
   readonly sources: readonly SubjectGroupPlanSource[];
 }
 
+export interface SubjectGroupPlanWorkspaceContext {
+  readonly subjectGroup: SubjectGroup;
+  readonly academicYear: string;
+  readonly plan: SubjectGroupPlan | null;
+}
+
 export interface CreateSubjectGroupPlanRequest {
   readonly subjectGroupId: string;
   readonly academicYear: string;

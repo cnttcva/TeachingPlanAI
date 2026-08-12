@@ -25,6 +25,7 @@ interface NavigationItem {
   readonly description: string;
   readonly icon: NavigationIconName;
   readonly href?: string;
+  readonly requiredRole?: string;
 }
 
 type CurrentContextLoadState =
@@ -134,6 +135,13 @@ const navigationItems: readonly NavigationItem[] = [
     description: 'Quản lý và cập nhật',
     icon: 'planning',
     href: '/education-plans',
+  },
+  {
+    label: 'Phụ lục II tổ chuyên môn',
+    description: 'Tổng hợp từ Phụ lục III',
+    icon: 'planning',
+    href: '/subject-group-plans',
+    requiredRole: 'SUBJECT_GROUP_LEADER',
   },
   {
     label: 'Năng lực số',
@@ -329,6 +337,13 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
 
   const currentContextView = createCurrentContextViewModel(currentContextState);
 
+  const visibleNavigationItems = navigationItems.filter(
+    (item) =>
+      item.requiredRole === undefined ||
+      (currentContextState.status === 'ready' &&
+        currentContextState.value.roles.some((role) => role.code === item.requiredRole)),
+  );
+
   return (
     <div className="min-h-screen bg-[var(--app-background)] text-slate-900">
       {mobileNavigationOpen && (
@@ -401,7 +416,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
         </div>
 
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5" aria-label="Điều hướng chính">
-          {navigationItems.map((item) => {
+          {visibleNavigationItems.map((item) => {
             const isActive =
               item.href !== undefined &&
               (item.href === '/'

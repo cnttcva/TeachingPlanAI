@@ -5,6 +5,7 @@ import { schoolUnitMemberships } from '../../schema/identity-access/school-unit-
 import { subjectGroupMemberships, subjectGroups } from '../../schema/organization/subject-group.js';
 import { educationPlans } from '../../schema/planning/education-plan.js';
 import {
+  subjectGroupPlanResolutions,
   subjectGroupPlans,
   subjectGroupPlanSources,
 } from '../../schema/planning/subject-group-plan.js';
@@ -31,6 +32,16 @@ export type ReadSubjectGroupPlanAggregationResult =
         readonly structuredContent: NonNullable<
           typeof educationPlans.$inferSelect.structuredContent
         >;
+      }[];
+      readonly resolutions: readonly {
+        readonly subjectGroupPlanId: string;
+        readonly subjectName: string;
+        readonly gradeLevel: number;
+        readonly selectedEducationPlanId: string;
+        readonly selectedSourceRevision: number;
+        readonly selectedSourceFinalizedAt: Date;
+        readonly resolvedAt: Date;
+        readonly revision: number;
       }[];
     }
   | {
@@ -150,11 +161,31 @@ export async function readSubjectGroupPlanAggregation(
     });
   }
 
+  const resolutions = await database
+    .select({
+      subjectGroupPlanId: subjectGroupPlanResolutions.subjectGroupPlanId,
+      subjectName: subjectGroupPlanResolutions.subjectName,
+      gradeLevel: subjectGroupPlanResolutions.gradeLevel,
+      selectedEducationPlanId: subjectGroupPlanResolutions.selectedEducationPlanId,
+      selectedSourceRevision: subjectGroupPlanResolutions.selectedSourceRevision,
+      selectedSourceFinalizedAt: subjectGroupPlanResolutions.selectedSourceFinalizedAt,
+      resolvedAt: subjectGroupPlanResolutions.resolvedAt,
+      revision: subjectGroupPlanResolutions.revision,
+    })
+    .from(subjectGroupPlanResolutions)
+    .where(eq(subjectGroupPlanResolutions.subjectGroupPlanId, plan.id))
+    .orderBy(
+      asc(subjectGroupPlanResolutions.subjectName),
+      asc(subjectGroupPlanResolutions.gradeLevel),
+      asc(subjectGroupPlanResolutions.id),
+    );
+
   return {
     status: 'OK',
     subjectGroupPlanId: plan.id,
     academicYear: plan.academicYear,
     planStatus: plan.planStatus,
     sources,
+    resolutions,
   };
 }

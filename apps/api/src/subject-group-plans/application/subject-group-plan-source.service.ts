@@ -1,4 +1,7 @@
-import type { SubjectGroupPl3SourceCandidate } from '@teaching-plan-ai/contracts';
+import type {
+  SubjectGroupPlanWorkspaceContext,
+  SubjectGroupPl3SourceCandidate,
+} from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import type { CurrentContextIdentity } from '../../current-context/application/current-context.repository-port';
@@ -101,5 +104,40 @@ export class SubjectGroupPlanSourceService {
     }
 
     return candidates;
+  }
+
+  async readWorkspaceContext(
+    principal: AuthenticatedPrincipal,
+    academicYear: string,
+  ): Promise<SubjectGroupPlanWorkspaceContext> {
+    const validatedAcademicYear = validateAcademicYear(academicYear);
+
+    try {
+      await this.currentContextService.requireAnyActiveRoleForIdentity(
+        toCurrentContextIdentity(principal),
+        ['SUBJECT_GROUP_LEADER'],
+      );
+    } catch (error: unknown) {
+      if (
+        error instanceof CurrentContextRoleForbiddenError ||
+        error instanceof CurrentContextNotFoundError
+      ) {
+        throw new SubjectGroupPlanSourceForbiddenError();
+      }
+
+      throw error;
+    }
+
+    const context = await this.repository.readWorkspaceContext({
+      schoolUnitId: principal.schoolUnitId,
+      actorMembershipId: principal.schoolUnitMembershipId,
+      academicYear: validatedAcademicYear,
+    });
+
+    if (context === null) {
+      throw new SubjectGroupPlanSourceForbiddenError();
+    }
+
+    return context;
   }
 }

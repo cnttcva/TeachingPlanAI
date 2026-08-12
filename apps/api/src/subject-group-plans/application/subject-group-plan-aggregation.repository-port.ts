@@ -1,5 +1,6 @@
 import type {
   SubjectGroupPlanAggregationSource,
+  SubjectGroupPlanConflictResolution,
   SubjectGroupPlanStatus,
 } from '@teaching-plan-ai/contracts';
 
@@ -16,6 +17,7 @@ export type SubjectGroupPlanAggregationRepositoryResult =
       readonly academicYear: string;
       readonly planStatus: SubjectGroupPlanStatus;
       readonly sources: readonly SubjectGroupPlanAggregationSource[];
+      readonly resolutions?: readonly SubjectGroupPlanConflictResolution[];
     }
   | {
       readonly status: 'FORBIDDEN';

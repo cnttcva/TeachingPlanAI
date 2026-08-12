@@ -31,8 +31,16 @@ function createHarness(
     >()
     .mockResolvedValue(repositoryResult);
 
+  const readWorkspaceContext = jest
+    .fn<
+      ReturnType<SubjectGroupPlanSourceRepository['readWorkspaceContext']>,
+      Parameters<SubjectGroupPlanSourceRepository['readWorkspaceContext']>
+    >()
+    .mockResolvedValue(null);
+
   const repository: SubjectGroupPlanSourceRepository = {
     listFinalizedCandidates,
+    readWorkspaceContext,
   };
 
   const requireAnyActiveRoleForIdentity = jest.fn().mockResolvedValue({});
@@ -44,6 +52,7 @@ function createHarness(
   return {
     service: new SubjectGroupPlanSourceService(repository, currentContextService),
     listFinalizedCandidates,
+    readWorkspaceContext,
     requireAnyActiveRoleForIdentity,
   };
 }

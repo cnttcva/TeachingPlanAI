@@ -1,0 +1,402 @@
+import type {
+  AddSubjectGroupPlanSourceRequest,
+  CreateSubjectGroupPlanRequest,
+  ResolveSubjectGroupPlanConflictRequest,
+  SubjectGroupPlan,
+  SubjectGroupPlanAggregationPreview,
+  SubjectGroupPlanConflictResolution,
+  SubjectGroupPlanDetail,
+  SubjectGroupPlanSource,
+  SubjectGroupPlanWorkspaceContext,
+  SubjectGroupPl3SourceCandidate,
+} from '@teaching-plan-ai/contracts';
+
+type UnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isPlanStatus(value: unknown): value is 'DRAFT' | 'FINALIZED' {
+  return value === 'DRAFT' || value === 'FINALIZED';
+}
+
+function isSubjectGroupPlan(value: unknown): value is SubjectGroupPlan {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['id'] === 'string' &&
+    typeof value['subjectGroupId'] === 'string' &&
+    typeof value['academicYear'] === 'string' &&
+    isPlanStatus(value['status']) &&
+    typeof value['revision'] === 'number' &&
+    typeof value['createdAt'] === 'string' &&
+    typeof value['updatedAt'] === 'string' &&
+    (typeof value['finalizedAt'] === 'string' || value['finalizedAt'] === null)
+  );
+}
+
+function isSubjectGroupPlanSource(value: unknown): value is SubjectGroupPlanSource {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['educationPlanId'] === 'string' &&
+    typeof value['sourceRevision'] === 'number' &&
+    typeof value['sourceFinalizedAt'] === 'string'
+  );
+}
+
+function isSubjectGroupPlanDetail(value: unknown): value is SubjectGroupPlanDetail {
+  if (!isSubjectGroupPlan(value) || !isRecord(value)) {
+    return false;
+  }
+
+  const sources = value['sources'];
+
+  return Array.isArray(sources) && sources.every(isSubjectGroupPlanSource);
+}
+
+function isSubjectGroup(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['id'] === 'string' &&
+    typeof value['name'] === 'string' &&
+    (value['status'] === 'ACTIVE' || value['status'] === 'ARCHIVED') &&
+    typeof value['revision'] === 'number' &&
+    typeof value['createdAt'] === 'string' &&
+    typeof value['updatedAt'] === 'string'
+  );
+}
+
+function isWorkspaceContext(value: unknown): value is SubjectGroupPlanWorkspaceContext {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isSubjectGroup(value['subjectGroup']) &&
+    typeof value['academicYear'] === 'string' &&
+    (value['plan'] === null || isSubjectGroupPlan(value['plan']))
+  );
+}
+
+function isSourceCandidate(value: unknown): value is SubjectGroupPl3SourceCandidate {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['educationPlanId'] === 'string' &&
+    typeof value['title'] === 'string' &&
+    typeof value['academicYear'] === 'string' &&
+    typeof value['subjectName'] === 'string' &&
+    typeof value['gradeLevel'] === 'number' &&
+    typeof value['teacherName'] === 'string' &&
+    typeof value['sourceRevision'] === 'number' &&
+    typeof value['sourceFinalizedAt'] === 'string'
+  );
+}
+
+function isResolution(value: unknown): value is SubjectGroupPlanConflictResolution {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['subjectGroupPlanId'] === 'string' &&
+    typeof value['subjectName'] === 'string' &&
+    typeof value['gradeLevel'] === 'number' &&
+    typeof value['selectedEducationPlanId'] === 'string' &&
+    typeof value['selectedSourceRevision'] === 'number' &&
+    typeof value['selectedSourceFinalizedAt'] === 'string' &&
+    typeof value['resolvedAt'] === 'string' &&
+    typeof value['revision'] === 'number'
+  );
+}
+
+function isAggregationSource(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['educationPlanId'] === 'string' &&
+    typeof value['title'] === 'string' &&
+    typeof value['subjectName'] === 'string' &&
+    typeof value['gradeLevel'] === 'number' &&
+    typeof value['sourceRevision'] === 'number' &&
+    typeof value['sourceFinalizedAt'] === 'string' &&
+    isRecord(value['structuredContent'])
+  );
+}
+
+function isAggregationPreview(value: unknown): value is SubjectGroupPlanAggregationPreview {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const groups = value['groups'];
+
+  if (
+    typeof value['subjectGroupPlanId'] !== 'string' ||
+    typeof value['academicYear'] !== 'string' ||
+    !isPlanStatus(value['planStatus']) ||
+    (value['status'] !== 'EMPTY' &&
+      value['status'] !== 'READY' &&
+      value['status'] !== 'CONFLICT') ||
+    !Array.isArray(groups)
+  ) {
+    return false;
+  }
+
+  return groups.every((group) => {
+    if (!isRecord(group)) {
+      return false;
+    }
+
+    const sources = group['sources'];
+    const canonicalContent = group['canonicalContent'];
+    const resolution = group['resolution'];
+
+    return (
+      typeof group['subjectName'] === 'string' &&
+      typeof group['gradeLevel'] === 'number' &&
+      (group['status'] === 'SINGLE' ||
+        group['status'] === 'IDENTICAL' ||
+        group['status'] === 'CONFLICT') &&
+      Array.isArray(sources) &&
+      sources.every(isAggregationSource) &&
+      (canonicalContent === null || isRecord(canonicalContent)) &&
+      (resolution === undefined || isResolution(resolution))
+    );
+  });
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+export class SubjectGroupPlanRequestError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(status: number, code: string, message: string) {
+    super(message);
+
+    this.name = 'SubjectGroupPlanRequestError';
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function createRequestError(response: Response, payload: unknown): SubjectGroupPlanRequestError {
+  let code = `SUBJECT_GROUP_PLAN_HTTP_${response.status}`;
+  let message = 'Không thể xử lý Phụ lục II.';
+
+  if (isRecord(payload)) {
+    if (typeof payload['code'] === 'string') {
+      code = payload['code'];
+    }
+
+    if (typeof payload['message'] === 'string') {
+      message = payload['message'];
+    }
+  }
+
+  return new SubjectGroupPlanRequestError(response.status, code, message);
+}
+
+async function requestJson(path: string, init: RequestInit): Promise<unknown> {
+  const response = await fetch(path, {
+    ...init,
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  return payload;
+}
+
+export async function getSubjectGroupPlanWorkspaceContext(
+  academicYear: string,
+): Promise<SubjectGroupPlanWorkspaceContext> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/workspace-context?academicYear=${encodeURIComponent(academicYear)}`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    },
+  );
+
+  if (!isWorkspaceContext(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_WORKSPACE_CONTEXT_INVALID_RESPONSE',
+      'Dữ liệu tổ chuyên môn nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function listSubjectGroupPlanSourceCandidates(
+  subjectGroupId: string,
+  academicYear: string,
+): Promise<readonly SubjectGroupPl3SourceCandidate[]> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/source-candidates?subjectGroupId=${encodeURIComponent(
+      subjectGroupId,
+    )}&academicYear=${encodeURIComponent(academicYear)}`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    },
+  );
+
+  if (!Array.isArray(payload) || !payload.every(isSourceCandidate)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_SOURCE_INVALID_RESPONSE',
+      'Danh sách Phụ lục III nguồn nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function createSubjectGroupPlan(
+  input: CreateSubjectGroupPlanRequest,
+): Promise<SubjectGroupPlan> {
+  const payload = await requestJson('/api/subject-group-plans', {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
+
+  if (!isSubjectGroupPlan(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_INVALID_RESPONSE',
+      'Phụ lục II vừa tạo có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function getSubjectGroupPlanDetail(id: string): Promise<SubjectGroupPlanDetail> {
+  const payload = await requestJson(`/api/subject-group-plans/${encodeURIComponent(id)}/detail`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  if (!isSubjectGroupPlanDetail(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_DETAIL_INVALID_RESPONSE',
+      'Chi tiết Phụ lục II nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function addSubjectGroupPlanSource(
+  id: string,
+  input: AddSubjectGroupPlanSourceRequest,
+): Promise<SubjectGroupPlanSource> {
+  const payload = await requestJson(`/api/subject-group-plans/${encodeURIComponent(id)}/sources`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+  });
+
+  if (!isSubjectGroupPlanSource(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_SOURCE_INVALID_RESPONSE',
+      'Nguồn Phụ lục III sau khi chọn có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function getSubjectGroupPlanAggregation(
+  id: string,
+): Promise<SubjectGroupPlanAggregationPreview> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/${encodeURIComponent(id)}/aggregation`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    },
+  );
+
+  if (!isAggregationPreview(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_AGGREGATION_INVALID_RESPONSE',
+      'Dữ liệu tổng hợp Phụ lục II nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function resolveSubjectGroupPlanConflict(
+  id: string,
+  input: ResolveSubjectGroupPlanConflictRequest,
+): Promise<SubjectGroupPlanConflictResolution> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/${encodeURIComponent(id)}/resolutions`,
+    {
+      method: 'PUT',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+    },
+  );
+
+  if (!isResolution(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_RESOLUTION_INVALID_RESPONSE',
+      'Kết quả xử lý xung đột Phụ lục II không hợp lệ.',
+    );
+  }
+
+  return payload;
+}

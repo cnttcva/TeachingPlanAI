@@ -1,6 +1,7 @@
 import type {
   EducationPlanStructuredContent,
   SubjectGroupPlanAggregationSource,
+  SubjectGroupPlanConflictResolution,
 } from '@teaching-plan-ai/contracts';
 import { readSubjectGroupPlanAggregation } from '@teaching-plan-ai/database';
 import { Injectable } from '@nestjs/common';
@@ -56,6 +57,28 @@ function toSource(source: {
   };
 }
 
+function toResolution(row: {
+  readonly subjectGroupPlanId: string;
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly selectedEducationPlanId: string;
+  readonly selectedSourceRevision: number;
+  readonly selectedSourceFinalizedAt: Date;
+  readonly resolvedAt: Date;
+  readonly revision: number;
+}): SubjectGroupPlanConflictResolution {
+  return {
+    subjectGroupPlanId: row.subjectGroupPlanId,
+    subjectName: row.subjectName,
+    gradeLevel: row.gradeLevel,
+    selectedEducationPlanId: row.selectedEducationPlanId,
+    selectedSourceRevision: row.selectedSourceRevision,
+    selectedSourceFinalizedAt: row.selectedSourceFinalizedAt.toISOString(),
+    resolvedAt: row.resolvedAt.toISOString(),
+    revision: row.revision,
+  };
+}
+
 @Injectable()
 export class DrizzleSubjectGroupPlanAggregationRepository implements SubjectGroupPlanAggregationRepository {
   constructor(private readonly databaseService: DatabaseService) {}
@@ -75,6 +98,7 @@ export class DrizzleSubjectGroupPlanAggregationRepository implements SubjectGrou
       academicYear: result.academicYear,
       planStatus: result.planStatus,
       sources: result.sources.map(toSource),
+      resolutions: result.resolutions.map(toResolution),
     };
   }
 }
