@@ -1,0 +1,58 @@
+export const subjectGroupStatuses = ['ACTIVE', 'ARCHIVED'] as const;
+
+export type SubjectGroupStatus = (typeof subjectGroupStatuses)[number];
+
+export const subjectGroupMembershipStatuses = ['ACTIVE', 'ENDED'] as const;
+
+export type SubjectGroupMembershipStatus = (typeof subjectGroupMembershipStatuses)[number];
+
+export const subjectGroupPlanStatuses = ['DRAFT', 'FINALIZED'] as const;
+
+export type SubjectGroupPlanStatus = (typeof subjectGroupPlanStatuses)[number];
+
+export interface SubjectGroup {
+  readonly id: string;
+  readonly name: string;
+  readonly status: SubjectGroupStatus;
+  readonly revision: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface SubjectGroupMembership {
+  readonly subjectGroupId: string;
+  readonly schoolUnitMembershipId: string;
+  readonly status: SubjectGroupMembershipStatus;
+  readonly joinedAt: string;
+  readonly endedAt: string | null;
+}
+
+export interface SubjectGroupPlan {
+  readonly id: string;
+  readonly subjectGroupId: string;
+  readonly academicYear: string;
+  readonly status: SubjectGroupPlanStatus;
+  readonly revision: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly finalizedAt: string | null;
+}
+
+export interface SubjectGroupPlanSource {
+  readonly educationPlanId: string;
+  readonly sourceRevision: number;
+  readonly sourceFinalizedAt: string;
+}
+
+export interface SubjectGroupPlanDetail extends SubjectGroupPlan {
+  readonly sources: readonly SubjectGroupPlanSource[];
+}
+
+export interface CreateSubjectGroupPlanRequest {
+  readonly subjectGroupId: string;
+  readonly academicYear: string;
+}
+
+export interface AddSubjectGroupPlanSourceRequest {
+  readonly educationPlanId: string;
+}

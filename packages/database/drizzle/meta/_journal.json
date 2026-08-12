@@ -99,6 +99,13 @@
       "when": 1786457226889,
       "tag": "0013_add_education_plan_administrative_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1786525134204,
+      "tag": "0014_create_subject_group_pl2_foundation",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,13 @@ export class CurrentContextNotFoundError extends Error {
   }
 }
 
+export class CurrentContextRoleForbiddenError extends Error {
+  constructor() {
+    super('Authenticated principal does not have a required active role.');
+    this.name = 'CurrentContextRoleForbiddenError';
+  }
+}
+
 export class CurrentContextService {
   constructor(private readonly currentContextRepository: CurrentContextRepository) {}
 
@@ -21,6 +28,27 @@ export class CurrentContextService {
 
     if (currentContext === null) {
       throw new CurrentContextNotFoundError();
+    }
+
+    return currentContext;
+  }
+
+  async requireAnyActiveRoleForIdentity(
+    identity: CurrentContextIdentity,
+    allowedRoleCodes: readonly string[],
+  ): Promise<CurrentContext> {
+    const allowedRoles = allowedRoleCodes
+      .map((roleCode) => roleCode.trim())
+      .filter((roleCode) => roleCode.length > 0);
+
+    if (allowedRoles.length === 0) {
+      throw new CurrentContextRoleForbiddenError();
+    }
+
+    const currentContext = await this.getCurrentContextForIdentity(identity);
+
+    if (!currentContext.roles.some((role) => allowedRoles.includes(role.code))) {
+      throw new CurrentContextRoleForbiddenError();
     }
 
     return currentContext;

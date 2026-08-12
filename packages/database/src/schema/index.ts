@@ -29,3 +29,5 @@ export * from './notification-job/schema.js';
 export * from './audit-operations/schema.js';
 export * from './registry.js';
 export * from './digital-competency/catalog.js';
+export * from './organization/subject-group.js';
+export * from './planning/subject-group-plan.js';
