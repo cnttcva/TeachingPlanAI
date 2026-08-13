@@ -46,7 +46,7 @@ type WorkspaceState =
 
 function getErrorMessage(error: unknown): string {
   if (!(error instanceof SubjectGroupPlanRequestError)) {
-    return 'Không thể hoàn tất yêu cầu Phụ lục II. Vui lòng thử lại.';
+    return 'Không thể hoàn tất yêu cầu Phụ lục I. Vui lòng thử lại.';
   }
 
   if (error.status === 401) {
@@ -62,7 +62,7 @@ function getErrorMessage(error: unknown): string {
   }
 
   if (error.status >= 500) {
-    return 'Dịch vụ Phụ lục II đang tạm thời không khả dụng.';
+    return 'Dịch vụ Phụ lục I đang tạm thời không khả dụng.';
   }
 
   return error.message;
@@ -109,10 +109,10 @@ function groupStatusLabel(group: SubjectGroupPlanAggregationGroup): string {
   }
 
   if (group.status === 'IDENTICAL') {
-    return 'Các nguồn trùng khớp';
+    return 'Phân phối chương trình trùng khớp';
   }
 
-  return group.resolution === undefined ? 'Cần chọn nguồn chính' : 'Đã xử lý xung đột';
+  return group.resolution === undefined ? 'Cần chọn phương án làm cơ sở' : 'Đã xử lý xung đột';
 }
 
 function groupStatusClass(group: SubjectGroupPlanAggregationGroup): string {
@@ -311,12 +311,12 @@ export default function SubjectGroupPlansPage() {
 
         <div className="mt-2 flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
           <div>
-            <h1 className="text-3xl font-black tracking-[-0.035em] text-slate-950">Phụ lục II</h1>
+            <h1 className="text-3xl font-black tracking-[-0.035em] text-slate-950">Phụ lục I</h1>
 
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
               Tổng hợp các Phụ lục III đã chốt của giáo viên trong tổ chuyên môn; phát hiện
-              deterministic các trường hợp trùng khớp hoặc xung đột và để Tổ trưởng quyết định nguồn
-              chính khi cần.
+              deterministic các trường hợp trùng khớp hoặc xung đột và để Tổ trưởng chọn phương án
+              phân phối chương trình làm cơ sở khi cần.
             </p>
           </div>
 
@@ -348,7 +348,7 @@ export default function SubjectGroupPlansPage() {
 
       {state.status === 'loading' && (
         <div className="rounded-3xl border border-slate-200 bg-white p-8 text-sm text-slate-500 shadow-sm">
-          Đang tải dữ liệu Phụ lục II...
+          Đang tải dữ liệu Phụ lục I...
         </div>
       )}
 
@@ -357,7 +357,7 @@ export default function SubjectGroupPlansPage() {
           role="alert"
           className="rounded-3xl border border-red-200 bg-red-50 p-5 text-sm leading-6 text-red-700"
         >
-          <p className="font-bold">Không thể mở không gian Phụ lục II</p>
+          <p className="font-bold">Không thể mở không gian Phụ lục I</p>
           <p className="mt-1">{state.message}</p>
         </div>
       )}
@@ -381,7 +381,7 @@ export default function SubjectGroupPlansPage() {
 
             <article className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                Trạng thái PL II
+                Trạng thái PL I
               </p>
 
               <p className="mt-2 text-lg font-black text-slate-950">
@@ -397,11 +397,11 @@ export default function SubjectGroupPlansPage() {
           {data.context.plan === null && (
             <section className="rounded-[28px] border border-blue-200 bg-blue-50/70 p-6">
               <h2 className="text-xl font-black text-slate-950">
-                Chưa có Phụ lục II cho năm học này
+                Chưa có Phụ lục I cho năm học này
               </h2>
 
               <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-                Hệ thống đã xác định tổ chuyên môn của tài khoản. Tạo bản nháp Phụ lục II để bắt đầu
+                Hệ thống đã xác định tổ chuyên môn của tài khoản. Tạo bản nháp Phụ lục I để bắt đầu
                 lựa chọn các Phụ lục III đã chốt.
               </p>
 
@@ -413,7 +413,7 @@ export default function SubjectGroupPlansPage() {
                 }}
                 className="mt-5 rounded-xl bg-blue-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {busyAction === 'create' ? 'Đang tạo...' : 'Tạo Phụ lục II'}
+                {busyAction === 'create' ? 'Đang tạo...' : 'Tạo Phụ lục I'}
               </button>
             </section>
           )}
@@ -460,7 +460,7 @@ export default function SubjectGroupPlansPage() {
 
                 {data.candidates.length === 0 && (
                   <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-500">
-                    Chưa có Phụ lục III đã chốt đủ điều kiện để đưa vào Phụ lục II.
+                    Chưa có Phụ lục III đã chốt đủ điều kiện để đưa vào Phụ lục I.
                   </div>
                 )}
 
@@ -504,7 +504,7 @@ export default function SubjectGroupPlansPage() {
                               }}
                               className="w-fit rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                              {adding ? 'Đang thêm...' : 'Đưa vào PL II'}
+                              {adding ? 'Đang thêm...' : 'Đưa vào PL I'}
                             </button>
                           )}
                         </article>
@@ -523,7 +523,7 @@ export default function SubjectGroupPlansPage() {
                       </p>
 
                       <h2 className="mt-2 text-xl font-black text-slate-950">
-                        Kết quả tổng hợp Phụ lục II
+                        Kết quả tổng hợp Phụ lục I
                       </h2>
                     </div>
 
@@ -538,7 +538,7 @@ export default function SubjectGroupPlansPage() {
 
                   {data.aggregation.groups.length === 0 && (
                     <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-500">
-                      Chưa có nguồn nào được chọn vào Phụ lục II.
+                      Chưa có nguồn nào được chọn vào Phụ lục I.
                     </div>
                   )}
 
@@ -571,21 +571,21 @@ export default function SubjectGroupPlansPage() {
 
                           {group.status === 'CONFLICT' && group.resolution === undefined && (
                             <p className="mt-4 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700">
-                              Các nguồn có nội dung khác nhau. Hệ thống không tự quyết định; Tổ
-                              trưởng phải chọn nguồn chính.
+                              Các phương án phân phối chương trình có khác biệt. Hệ thống không tự quyết định; Tổ
+                              trưởng phải chọn phương án phân phối chương trình làm cơ sở.
                             </p>
                           )}
 
                           {group.status === 'CONFLICT' && group.resolution !== undefined && (
                             <p className="mt-4 rounded-2xl border border-violet-100 bg-violet-50 px-4 py-3 text-sm leading-6 text-violet-700">
-                              Xung đột đã được Tổ trưởng xử lý. Nguồn được chọn sẽ dùng làm nội dung
-                              canonical của nhóm này.
+                              Xung đột đã được Tổ trưởng xử lý. Phương án được chọn sẽ dùng làm cơ sở phân phối chương trình;
+                              dữ liệu từ các nguồn khác vẫn được giữ để tổng hợp.
                             </p>
                           )}
 
                           <div className="mt-4 space-y-2">
                             {group.sources.map((source) => {
-                              const canonical =
+                              const distributionBaseline =
                                 group.resolution?.selectedEducationPlanId ===
                                 source.educationPlanId;
 
@@ -606,15 +606,15 @@ export default function SubjectGroupPlansPage() {
                                     </p>
                                   </div>
 
-                                  {canonical && (
+                                  {distributionBaseline && (
                                     <span className="w-fit rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-violet-700">
-                                      Nguồn chính
+                                      Phương án làm cơ sở
                                     </span>
                                   )}
 
                                   {group.status === 'CONFLICT' &&
                                     data.context.plan?.status === 'DRAFT' &&
-                                    !canonical && (
+                                    !distributionBaseline && (
                                       <button
                                         type="button"
                                         disabled={busyAction !== null}
@@ -623,7 +623,7 @@ export default function SubjectGroupPlansPage() {
                                         }}
                                         className="w-fit rounded-xl border border-violet-200 bg-white px-4 py-2 text-xs font-bold text-violet-700 transition hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50"
                                       >
-                                        {resolving ? 'Đang chọn...' : 'Chọn làm nguồn chính'}
+                                        {resolving ? 'Đang chọn...' : 'Chọn làm phương án cơ sở'}
                                       </button>
                                     )}
                                 </div>
@@ -636,7 +636,7 @@ export default function SubjectGroupPlansPage() {
                   )}
 
                   <div className="mt-6 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-700">
-                    Chức năng chốt Phụ lục II và xuất Word sẽ được thực hiện ở gói tiếp theo sau khi
+                    Chức năng chốt Phụ lục I và xuất Word sẽ được thực hiện ở gói tiếp theo sau khi
                     luồng tổng hợp trên Web được kiểm thử thành công.
                   </div>
                 </section>

@@ -137,8 +137,8 @@ const navigationItems: readonly NavigationItem[] = [
     href: '/education-plans',
   },
   {
-    label: 'Phụ lục II tổ chuyên môn',
-    description: 'Tổng hợp từ Phụ lục III',
+    label: 'Phụ lục I tổ chuyên môn',
+    description: 'Kế hoạch dạy học môn học của tổ chuyên môn',
     icon: 'planning',
     href: '/subject-group-plans',
     requiredRole: 'SUBJECT_GROUP_LEADER',

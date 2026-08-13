@@ -28,13 +28,16 @@ const principal: AuthenticatedPrincipal = {
 
 const subjectGroupPlanId = '20000000-0000-4000-8000-000000000001';
 
-function createContent(teachingEquipment = 'Máy tính'): EducationPlanStructuredContent {
+function createContent(
+  teachingEquipment = 'Máy tính',
+  periods = 2,
+): EducationPlanStructuredContent {
   return {
     schemaVersion: 'PL3/v1',
     distribution: [
       {
         lessonName: 'Bài 1',
-        periods: 2,
+        periods,
         timing: 'Tuần 1 (Tiết 1, 2)',
         teachingEquipment,
         teachingLocation: 'Phòng học',
@@ -51,6 +54,7 @@ function createSource(
     readonly subjectName?: string;
     readonly gradeLevel?: number;
     readonly teachingEquipment?: string;
+    readonly periods?: number;
   } = {},
 ): SubjectGroupPlanAggregationSource {
   return {
@@ -60,7 +64,7 @@ function createSource(
     gradeLevel: options.gradeLevel ?? 6,
     sourceRevision: 7,
     sourceFinalizedAt: '2026-08-12T09:00:00.000Z',
-    structuredContent: createContent(options.teachingEquipment),
+    structuredContent: createContent(options.teachingEquipment, options.periods),
   };
 }
 
@@ -152,7 +156,7 @@ describe('SubjectGroupPlanAggregationService', () => {
     expect(result.groups[0]?.canonicalContent).toEqual(createContent());
   });
 
-  it('reports CONFLICT for any exact PL3 content difference', async () => {
+  it('ignores teaching equipment differences in the PL I distribution baseline', async () => {
     const harness = createHarness({
       status: 'OK',
       subjectGroupPlanId,
@@ -162,6 +166,27 @@ describe('SubjectGroupPlanAggregationService', () => {
         createSource('30000000-0000-4000-8000-000000000001'),
         createSource('30000000-0000-4000-8000-000000000002', {
           teachingEquipment: 'Máy chiếu',
+        }),
+      ],
+    });
+
+    const result = await harness.service.preview(principal, subjectGroupPlanId);
+
+    expect(result.status).toBe('READY');
+    expect(result.groups[0]?.status).toBe('IDENTICAL');
+    expect(result.groups[0]?.canonicalContent).toEqual(createContent());
+  });
+
+  it('reports CONFLICT when PL I relevant lesson periods differ', async () => {
+    const harness = createHarness({
+      status: 'OK',
+      subjectGroupPlanId,
+      academicYear: '2026-2027',
+      planStatus: 'DRAFT',
+      sources: [
+        createSource('30000000-0000-4000-8000-000000000001'),
+        createSource('30000000-0000-4000-8000-000000000002', {
+          periods: 3,
         }),
       ],
     });

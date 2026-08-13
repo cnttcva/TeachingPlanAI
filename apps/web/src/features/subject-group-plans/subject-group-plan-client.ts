@@ -202,7 +202,7 @@ export class SubjectGroupPlanRequestError extends Error {
 
 function createRequestError(response: Response, payload: unknown): SubjectGroupPlanRequestError {
   let code = `SUBJECT_GROUP_PLAN_HTTP_${response.status}`;
-  let message = 'Không thể xử lý Phụ lục II.';
+  let message = 'Không thể xử lý Phụ lục I.';
 
   if (isRecord(payload)) {
     if (typeof payload['code'] === 'string') {
@@ -300,7 +300,7 @@ export async function createSubjectGroupPlan(
     throw new SubjectGroupPlanRequestError(
       502,
       'SUBJECT_GROUP_PLAN_INVALID_RESPONSE',
-      'Phụ lục II vừa tạo có dữ liệu không hợp lệ.',
+      'Phụ lục I vừa tạo có dữ liệu không hợp lệ.',
     );
   }
 
@@ -319,7 +319,7 @@ export async function getSubjectGroupPlanDetail(id: string): Promise<SubjectGrou
     throw new SubjectGroupPlanRequestError(
       502,
       'SUBJECT_GROUP_PLAN_DETAIL_INVALID_RESPONSE',
-      'Chi tiết Phụ lục II nhận được không hợp lệ.',
+      'Chi tiết Phụ lục I nhận được không hợp lệ.',
     );
   }
 
@@ -367,7 +367,7 @@ export async function getSubjectGroupPlanAggregation(
     throw new SubjectGroupPlanRequestError(
       502,
       'SUBJECT_GROUP_PLAN_AGGREGATION_INVALID_RESPONSE',
-      'Dữ liệu tổng hợp Phụ lục II nhận được không hợp lệ.',
+      'Dữ liệu tổng hợp Phụ lục I nhận được không hợp lệ.',
     );
   }
 
@@ -394,7 +394,7 @@ export async function resolveSubjectGroupPlanConflict(
     throw new SubjectGroupPlanRequestError(
       502,
       'SUBJECT_GROUP_PLAN_RESOLUTION_INVALID_RESPONSE',
-      'Kết quả xử lý xung đột Phụ lục II không hợp lệ.',
+      'Kết quả xử lý xung đột Phụ lục I không hợp lệ.',
     );
   }
 

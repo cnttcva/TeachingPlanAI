@@ -83,24 +83,10 @@ function compareSources(
   return compareExactStrings(left.educationPlanId, right.educationPlanId);
 }
 
-function createContentFingerprint(content: EducationPlanStructuredContent): string {
+function createPl1RelevantFingerprint(content: EducationPlanStructuredContent): string {
   return JSON.stringify([
-    content.schemaVersion,
-    content.distribution.map((item) => [
-      item.lessonName,
-      item.periods,
-      item.timing,
-      item.teachingEquipment,
-      item.teachingLocation,
-    ]),
-    content.electiveTopics.map((item) => [
-      item.topicName,
-      item.periods,
-      item.timing,
-      item.teachingEquipment,
-      item.teachingLocation,
-    ]),
-    [...content.otherDuties],
+    content.distribution.map((item) => [item.lessonName, item.periods]),
+    content.electiveTopics.map((item) => [item.topicName, item.periods]),
   ]);
 }
 
@@ -166,10 +152,10 @@ function createGroup(
     };
   }
 
-  const firstFingerprint = createContentFingerprint(firstSource.structuredContent);
+  const firstFingerprint = createPl1RelevantFingerprint(firstSource.structuredContent);
 
   const identical = sources.every(
-    (source) => createContentFingerprint(source.structuredContent) === firstFingerprint,
+    (source) => createPl1RelevantFingerprint(source.structuredContent) === firstFingerprint,
   );
 
   if (identical) {
