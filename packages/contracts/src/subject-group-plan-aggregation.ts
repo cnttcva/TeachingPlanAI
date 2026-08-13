@@ -2,6 +2,8 @@ import type { EducationPlanStructuredContent } from './education-plan-structured
 import type {
   SubjectGroupPlanConflictResolution,
   SubjectGroupPlanStatus,
+  SubjectGroupPlanStructuredContent,
+  SubjectGroupPl1PeriodicAssessmentType,
 } from './subject-group-plan.js';
 
 export const subjectGroupPlanAggregationGroupStatuses = [
@@ -37,10 +39,28 @@ export interface SubjectGroupPlanAggregationGroup {
   readonly resolution?: SubjectGroupPlanConflictResolution;
 }
 
+export type SubjectGroupPlanPl1ProjectionIssue =
+  | {
+      readonly type: 'UNRESOLVED_GROUP_CONFLICT';
+      readonly subjectName: string;
+      readonly gradeLevel: number;
+    }
+  | {
+      readonly type: 'DUPLICATE_PERIODIC_ASSESSMENT';
+      readonly subjectName: string;
+      readonly gradeLevel: number;
+      readonly assessmentType: SubjectGroupPl1PeriodicAssessmentType;
+    };
+
+export interface SubjectGroupPlanPl1ProjectionResult {
+  readonly structuredContent: SubjectGroupPlanStructuredContent | null;
+  readonly issues: readonly SubjectGroupPlanPl1ProjectionIssue[];
+}
 export interface SubjectGroupPlanAggregationPreview {
   readonly subjectGroupPlanId: string;
   readonly academicYear: string;
   readonly planStatus: SubjectGroupPlanStatus;
   readonly status: SubjectGroupPlanAggregationStatus;
   readonly groups: readonly SubjectGroupPlanAggregationGroup[];
+  readonly projection: SubjectGroupPlanPl1ProjectionResult;
 }

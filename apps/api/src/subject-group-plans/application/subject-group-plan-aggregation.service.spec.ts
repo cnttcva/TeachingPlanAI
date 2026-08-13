@@ -121,6 +121,26 @@ describe('SubjectGroupPlanAggregationService', () => {
 
     expect(result.groups[0]?.canonicalContent).toEqual(createContent());
 
+    expect(result.projection.issues).toEqual([]);
+    expect(result.projection.structuredContent?.schemaVersion).toBe('PL1/v1');
+    expect(result.projection.structuredContent?.documents).toHaveLength(1);
+
+    expect(result.projection.structuredContent?.documents[0]).toEqual(
+      expect.objectContaining({
+        subjectName: 'Tin học',
+        gradeLevel: 6,
+        distribution: [
+          {
+            lessonName: 'Bài 1',
+            periods: 2,
+            requirements: [],
+          },
+        ],
+        periodicAssessments: [],
+        otherContents: [],
+      }),
+    );
+
     expect(harness.read).toHaveBeenCalledWith({
       schoolUnitId: principal.schoolUnitId,
       actorMembershipId: principal.schoolUnitMembershipId,
@@ -201,6 +221,17 @@ describe('SubjectGroupPlanAggregationService', () => {
         canonicalContent: null,
       }),
     );
+
+    expect(result.projection).toEqual({
+      structuredContent: null,
+      issues: [
+        {
+          type: 'UNRESOLVED_GROUP_CONFLICT',
+          subjectName: 'Tin học',
+          gradeLevel: 6,
+        },
+      ],
+    });
   });
 
   it('keeps different grades in different deterministic groups', async () => {

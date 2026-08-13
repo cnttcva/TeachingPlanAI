@@ -121,6 +121,67 @@ function isResolution(value: unknown): value is SubjectGroupPlanConflictResoluti
   );
 }
 
+function isProjectionIssue(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  if (
+    value['type'] === 'UNRESOLVED_GROUP_CONFLICT'
+  ) {
+    return (
+      typeof value['subjectName'] === 'string' &&
+      typeof value['gradeLevel'] === 'number'
+    );
+  }
+
+  if (
+    value['type'] === 'DUPLICATE_PERIODIC_ASSESSMENT'
+  ) {
+    return (
+      typeof value['subjectName'] === 'string' &&
+      typeof value['gradeLevel'] === 'number' &&
+      (
+        value['assessmentType'] === 'MIDTERM_1' ||
+        value['assessmentType'] === 'FINAL_1' ||
+        value['assessmentType'] === 'MIDTERM_2' ||
+        value['assessmentType'] === 'FINAL_2'
+      )
+    );
+  }
+
+  return false;
+}
+
+function isPl1StructuredContent(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    value['schemaVersion'] === 'PL1/v1' &&
+    Array.isArray(value['documents'])
+  );
+}
+
+function isPl1Projection(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const issues = value['issues'];
+  const structuredContent = value['structuredContent'];
+
+  return (
+    Array.isArray(issues) &&
+    issues.every(isProjectionIssue) &&
+    (
+      structuredContent === null ||
+      isPl1StructuredContent(structuredContent)
+    )
+  );
+}
+
 function isAggregationSource(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
@@ -151,7 +212,8 @@ function isAggregationPreview(value: unknown): value is SubjectGroupPlanAggregat
     (value['status'] !== 'EMPTY' &&
       value['status'] !== 'READY' &&
       value['status'] !== 'CONFLICT') ||
-    !Array.isArray(groups)
+    !Array.isArray(groups) ||
+    !isPl1Projection(value['projection'])
   ) {
     return false;
   }

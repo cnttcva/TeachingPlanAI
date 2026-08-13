@@ -14,6 +14,7 @@ import {
 } from '../../current-context/application/current-context.service';
 import type { CurrentContextService } from '../../current-context/application/current-context.service';
 import type { SubjectGroupPlanAggregationRepository } from './subject-group-plan-aggregation.repository-port';
+import { projectSubjectGroupPlanPl1 } from './subject-group-plan-pl1-projection';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -257,10 +258,12 @@ export class SubjectGroupPlanAggregationService {
 
     const groups = aggregateSources(result.sources, result.resolutions ?? []);
 
+    const projection = projectSubjectGroupPlanPl1(groups);
+
     const status =
       groups.length === 0
         ? 'EMPTY'
-        : groups.some((group) => group.status === 'CONFLICT' && group.resolution === undefined)
+        : projection.structuredContent === null
           ? 'CONFLICT'
           : 'READY';
 
@@ -270,6 +273,7 @@ export class SubjectGroupPlanAggregationService {
       planStatus: result.planStatus,
       status,
       groups,
+      projection,
     };
   }
 }
