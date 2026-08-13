@@ -6,6 +6,7 @@ import type {
   SubjectGroupPlanAggregationPreview,
   SubjectGroupPlanConflictResolution,
   SubjectGroupPlanDetail,
+  SubjectGroupPlanPl1RequirementSuggestionsSnapshot,
   SubjectGroupPlanSource,
   SubjectGroupPlanStructuredContent,
   SubjectGroupPlanStructuredContentSnapshot,
@@ -129,27 +130,18 @@ function isProjectionIssue(value: unknown): boolean {
     return false;
   }
 
-  if (
-    value['type'] === 'UNRESOLVED_GROUP_CONFLICT'
-  ) {
-    return (
-      typeof value['subjectName'] === 'string' &&
-      typeof value['gradeLevel'] === 'number'
-    );
+  if (value['type'] === 'UNRESOLVED_GROUP_CONFLICT') {
+    return typeof value['subjectName'] === 'string' && typeof value['gradeLevel'] === 'number';
   }
 
-  if (
-    value['type'] === 'DUPLICATE_PERIODIC_ASSESSMENT'
-  ) {
+  if (value['type'] === 'DUPLICATE_PERIODIC_ASSESSMENT') {
     return (
       typeof value['subjectName'] === 'string' &&
       typeof value['gradeLevel'] === 'number' &&
-      (
-        value['assessmentType'] === 'MIDTERM_1' ||
+      (value['assessmentType'] === 'MIDTERM_1' ||
         value['assessmentType'] === 'FINAL_1' ||
         value['assessmentType'] === 'MIDTERM_2' ||
-        value['assessmentType'] === 'FINAL_2'
-      )
+        value['assessmentType'] === 'FINAL_2')
     );
   }
 
@@ -157,18 +149,115 @@ function isProjectionIssue(value: unknown): boolean {
 }
 
 function isNullableNonNegativeInteger(value: unknown): boolean {
-  return (
-    value === null ||
-    (typeof value === 'number' &&
-      Number.isSafeInteger(value) &&
-      value >= 0)
-  );
+  return value === null || (typeof value === 'number' && Number.isSafeInteger(value) && value >= 0);
 }
 
 function isStringArray(value: unknown): value is readonly string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === 'string');
+}
+
+function isPl1RequirementSuggestionSource(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const pageFrom = value['pageFrom'];
+  const pageTo = value['pageTo'];
+
   return (
-    Array.isArray(value) &&
-    value.every((item) => typeof item === 'string')
+    typeof value['title'] === 'string' &&
+    typeof value['legalBasis'] === 'string' &&
+    typeof value['sourceFile'] === 'string' &&
+    typeof pageFrom === 'number' &&
+    Number.isSafeInteger(pageFrom) &&
+    pageFrom >= 1 &&
+    typeof pageTo === 'number' &&
+    Number.isSafeInteger(pageTo) &&
+    pageTo >= pageFrom
+  );
+}
+
+function isPl1DistributionRequirementSuggestion(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const distributionIndex = value['distributionIndex'];
+  const lessonName = value['lessonName'];
+  const status = value['status'];
+
+  if (
+    typeof distributionIndex !== 'number' ||
+    !Number.isSafeInteger(distributionIndex) ||
+    distributionIndex < 0 ||
+    typeof lessonName !== 'string'
+  ) {
+    return false;
+  }
+
+  if (status === 'NO_MATCH') {
+    return true;
+  }
+
+  if (status !== 'MATCHED') {
+    return false;
+  }
+
+  const matchedBy = value['matchedBy'];
+
+  return (
+    typeof value['knowledgeCardId'] === 'string' &&
+    (matchedBy === 'CONTENT_NAME' || matchedBy === 'ALIAS') &&
+    typeof value['matchedText'] === 'string' &&
+    typeof value['topicCode'] === 'string' &&
+    typeof value['topicName'] === 'string' &&
+    typeof value['contentName'] === 'string' &&
+    isStringArray(value['suggestedRequirements']) &&
+    isPl1RequirementSuggestionSource(value['source'])
+  );
+}
+
+function isPl1DocumentRequirementSuggestions(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const documentIndex = value['documentIndex'];
+  const gradeLevel = value['gradeLevel'];
+  const distribution = value['distribution'];
+
+  return (
+    typeof documentIndex === 'number' &&
+    Number.isSafeInteger(documentIndex) &&
+    documentIndex >= 0 &&
+    typeof value['subjectName'] === 'string' &&
+    typeof gradeLevel === 'number' &&
+    Number.isSafeInteger(gradeLevel) &&
+    gradeLevel >= 1 &&
+    gradeLevel <= 12 &&
+    Array.isArray(distribution) &&
+    distribution.every(isPl1DistributionRequirementSuggestion)
+  );
+}
+
+function isSubjectGroupPlanPl1RequirementSuggestionsSnapshot(
+  value: unknown,
+): value is SubjectGroupPlanPl1RequirementSuggestionsSnapshot {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const planRevision = value['planRevision'];
+  const documents = value['documents'];
+
+  return (
+    typeof value['subjectGroupPlanId'] === 'string' &&
+    typeof planRevision === 'number' &&
+    Number.isSafeInteger(planRevision) &&
+    planRevision >= 1 &&
+    isPlanStatus(value['planStatus']) &&
+    Array.isArray(documents) &&
+    documents.every(isPl1DocumentRequirementSuggestions)
   );
 }
 
@@ -246,12 +335,7 @@ function isPl1Situation(value: unknown): boolean {
 }
 
 function isPl1Periods(value: unknown): boolean {
-  return (
-    typeof value === 'number' &&
-    Number.isSafeInteger(value) &&
-    value >= 1 &&
-    value <= 999
-  );
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= 999;
 }
 
 function isPl1DistributionItem(value: unknown): boolean {
@@ -280,10 +364,7 @@ function isPl1ElectiveTopicItem(value: unknown): boolean {
 
 function isPl1PeriodicAssessmentType(value: unknown): boolean {
   return (
-    value === 'MIDTERM_1' ||
-    value === 'FINAL_1' ||
-    value === 'MIDTERM_2' ||
-    value === 'FINAL_2'
+    value === 'MIDTERM_1' || value === 'FINAL_1' || value === 'MIDTERM_2' || value === 'FINAL_2'
   );
 }
 
@@ -327,9 +408,7 @@ function isPl1Document(value: unknown): boolean {
   );
 }
 
-function isPl1StructuredContent(
-  value: unknown,
-): value is SubjectGroupPlanStructuredContent {
+function isPl1StructuredContent(value: unknown): value is SubjectGroupPlanStructuredContent {
   if (!isRecord(value)) {
     return false;
   }
@@ -356,8 +435,7 @@ function isSubjectGroupPlanStructuredContentSnapshot(
     Number.isSafeInteger(value['planRevision']) &&
     value['planRevision'] >= 1 &&
     isPlanStatus(value['planStatus']) &&
-    (value['structuredContent'] === null ||
-      isPl1StructuredContent(value['structuredContent']))
+    (value['structuredContent'] === null || isPl1StructuredContent(value['structuredContent']))
   );
 }
 
@@ -372,10 +450,7 @@ function isPl1Projection(value: unknown): boolean {
   return (
     Array.isArray(issues) &&
     issues.every(isProjectionIssue) &&
-    (
-      structuredContent === null ||
-      isPl1StructuredContent(structuredContent)
-    )
+    (structuredContent === null || isPl1StructuredContent(structuredContent))
   );
 }
 
@@ -627,6 +702,30 @@ export async function getSubjectGroupPlanStructuredContent(
       502,
       'SUBJECT_GROUP_PLAN_STRUCTURED_CONTENT_INVALID_RESPONSE',
       'Dữ liệu cấu trúc Phụ lục I nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function getSubjectGroupPlanPl1RequirementSuggestions(
+  id: string,
+): Promise<SubjectGroupPlanPl1RequirementSuggestionsSnapshot> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/${encodeURIComponent(id)}/pl1-requirement-suggestions`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    },
+  );
+
+  if (!isSubjectGroupPlanPl1RequirementSuggestionsSnapshot(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_PL1_REQUIREMENT_SUGGESTIONS_INVALID_RESPONSE',
+      'Dữ liệu gợi ý Yêu cầu cần đạt của Phụ lục I nhận được không hợp lệ.',
     );
   }
 

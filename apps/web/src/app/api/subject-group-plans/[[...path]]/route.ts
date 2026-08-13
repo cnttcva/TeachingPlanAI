@@ -64,7 +64,8 @@ function isSupportedRequest(method: SupportedMethod, path: readonly string[]): b
     method === 'GET' &&
     (action === 'detail' ||
       action === 'aggregation' ||
-      action === 'structured-content')
+      action === 'structured-content' ||
+      action === 'pl1-requirement-suggestions')
   ) {
     return true;
   }
