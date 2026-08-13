@@ -21,6 +21,7 @@ import {
   resolveSubjectGroupPlanConflict,
   SubjectGroupPlanRequestError,
 } from '@/features/subject-group-plans/subject-group-plan-client';
+import { SubjectGroupPlanPl1Editor } from '@/features/subject-group-plans/subject-group-plan-pl1-editor';
 
 const defaultAcademicYear = '2026-2027';
 
@@ -640,6 +641,13 @@ export default function SubjectGroupPlansPage() {
                     luồng tổng hợp trên Web được kiểm thử thành công.
                   </div>
                 </section>
+              )}
+
+              {data.aggregation !== null && (
+                <SubjectGroupPlanPl1Editor
+                  plan={data.context.plan}
+                  aggregation={data.aggregation}
+                />
               )}
             </>
           )}

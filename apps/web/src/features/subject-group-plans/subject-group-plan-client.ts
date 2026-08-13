@@ -7,8 +7,11 @@ import type {
   SubjectGroupPlanConflictResolution,
   SubjectGroupPlanDetail,
   SubjectGroupPlanSource,
+  SubjectGroupPlanStructuredContent,
+  SubjectGroupPlanStructuredContentSnapshot,
   SubjectGroupPlanWorkspaceContext,
   SubjectGroupPl3SourceCandidate,
+  UpdateSubjectGroupPlanStructuredContentRequest,
 } from '@teaching-plan-ai/contracts';
 
 type UnknownRecord = Record<string, unknown>;
@@ -153,14 +156,208 @@ function isProjectionIssue(value: unknown): boolean {
   return false;
 }
 
-function isPl1StructuredContent(value: unknown): boolean {
+function isNullableNonNegativeInteger(value: unknown): boolean {
+  return (
+    value === null ||
+    (typeof value === 'number' &&
+      Number.isSafeInteger(value) &&
+      value >= 0)
+  );
+}
+
+function isStringArray(value: unknown): value is readonly string[] {
+  return (
+    Array.isArray(value) &&
+    value.every((item) => typeof item === 'string')
+  );
+}
+
+function isPl1ProfessionalStandard(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
   }
 
   return (
+    isNullableNonNegativeInteger(value['good']) &&
+    isNullableNonNegativeInteger(value['fair']) &&
+    isNullableNonNegativeInteger(value['satisfactory']) &&
+    isNullableNonNegativeInteger(value['unsatisfactory'])
+  );
+}
+
+function isPl1TeachingStaff(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isNullableNonNegativeInteger(value['teacherCount']) &&
+    isNullableNonNegativeInteger(value['collegeCount']) &&
+    isNullableNonNegativeInteger(value['universityCount']) &&
+    isNullableNonNegativeInteger(value['postgraduateCount']) &&
+    isPl1ProfessionalStandard(value['professionalStandard'])
+  );
+}
+
+function isPl1EquipmentItem(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['name'] === 'string' &&
+    isNullableNonNegativeInteger(value['quantity']) &&
+    typeof value['experimentPracticeLessons'] === 'string' &&
+    typeof value['notes'] === 'string'
+  );
+}
+
+function isPl1FacilityItem(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['name'] === 'string' &&
+    isNullableNonNegativeInteger(value['quantity']) &&
+    typeof value['usageScope'] === 'string' &&
+    typeof value['notes'] === 'string'
+  );
+}
+
+function isPl1Situation(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const equipment = value['equipment'];
+  const facilities = value['facilities'];
+
+  return (
+    isNullableNonNegativeInteger(value['classCount']) &&
+    isNullableNonNegativeInteger(value['studentCount']) &&
+    isNullableNonNegativeInteger(value['electiveStudentCount']) &&
+    isPl1TeachingStaff(value['teachingStaff']) &&
+    Array.isArray(equipment) &&
+    equipment.every(isPl1EquipmentItem) &&
+    Array.isArray(facilities) &&
+    facilities.every(isPl1FacilityItem)
+  );
+}
+
+function isPl1Periods(value: unknown): boolean {
+  return (
+    typeof value === 'number' &&
+    Number.isSafeInteger(value) &&
+    value >= 1 &&
+    value <= 999
+  );
+}
+
+function isPl1DistributionItem(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['lessonName'] === 'string' &&
+    isPl1Periods(value['periods']) &&
+    isStringArray(value['requirements'])
+  );
+}
+
+function isPl1ElectiveTopicItem(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['topicName'] === 'string' &&
+    isPl1Periods(value['periods']) &&
+    isStringArray(value['requirements'])
+  );
+}
+
+function isPl1PeriodicAssessmentType(value: unknown): boolean {
+  return (
+    value === 'MIDTERM_1' ||
+    value === 'FINAL_1' ||
+    value === 'MIDTERM_2' ||
+    value === 'FINAL_2'
+  );
+}
+
+function isPl1PeriodicAssessmentItem(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    isPl1PeriodicAssessmentType(value['type']) &&
+    typeof value['duration'] === 'string' &&
+    typeof value['timing'] === 'string' &&
+    isStringArray(value['requirements']) &&
+    typeof value['format'] === 'string'
+  );
+}
+
+function isPl1Document(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const distribution = value['distribution'];
+  const electiveTopics = value['electiveTopics'];
+  const periodicAssessments = value['periodicAssessments'];
+
+  return (
+    typeof value['subjectName'] === 'string' &&
+    typeof value['gradeLevel'] === 'number' &&
+    Number.isSafeInteger(value['gradeLevel']) &&
+    value['gradeLevel'] >= 1 &&
+    value['gradeLevel'] <= 12 &&
+    isPl1Situation(value['situation']) &&
+    Array.isArray(distribution) &&
+    distribution.every(isPl1DistributionItem) &&
+    Array.isArray(electiveTopics) &&
+    electiveTopics.every(isPl1ElectiveTopicItem) &&
+    Array.isArray(periodicAssessments) &&
+    periodicAssessments.every(isPl1PeriodicAssessmentItem) &&
+    isStringArray(value['otherContents'])
+  );
+}
+
+function isPl1StructuredContent(
+  value: unknown,
+): value is SubjectGroupPlanStructuredContent {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const documents = value['documents'];
+
+  return (
     value['schemaVersion'] === 'PL1/v1' &&
-    Array.isArray(value['documents'])
+    Array.isArray(documents) &&
+    documents.every(isPl1Document)
+  );
+}
+
+function isSubjectGroupPlanStructuredContentSnapshot(
+  value: unknown,
+): value is SubjectGroupPlanStructuredContentSnapshot {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['subjectGroupPlanId'] === 'string' &&
+    typeof value['planRevision'] === 'number' &&
+    Number.isSafeInteger(value['planRevision']) &&
+    value['planRevision'] >= 1 &&
+    isPlanStatus(value['planStatus']) &&
+    (value['structuredContent'] === null ||
+      isPl1StructuredContent(value['structuredContent']))
   );
 }
 
@@ -412,6 +609,56 @@ export async function addSubjectGroupPlanSource(
   return payload;
 }
 
+export async function getSubjectGroupPlanStructuredContent(
+  id: string,
+): Promise<SubjectGroupPlanStructuredContentSnapshot> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/${encodeURIComponent(id)}/structured-content`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    },
+  );
+
+  if (!isSubjectGroupPlanStructuredContentSnapshot(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_STRUCTURED_CONTENT_INVALID_RESPONSE',
+      'Dữ liệu cấu trúc Phụ lục I nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function updateSubjectGroupPlanStructuredContent(
+  id: string,
+  input: UpdateSubjectGroupPlanStructuredContentRequest,
+): Promise<SubjectGroupPlanStructuredContentSnapshot> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/${encodeURIComponent(id)}/structured-content`,
+    {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+    },
+  );
+
+  if (!isSubjectGroupPlanStructuredContentSnapshot(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_STRUCTURED_CONTENT_INVALID_RESPONSE',
+      'Dữ liệu cấu trúc Phụ lục I sau khi lưu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
 export async function getSubjectGroupPlanAggregation(
   id: string,
 ): Promise<SubjectGroupPlanAggregationPreview> {

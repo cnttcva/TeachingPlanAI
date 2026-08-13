@@ -1,0 +1,1687 @@
+'use client';
+
+import type {
+  SubjectGroupPlan,
+  SubjectGroupPlanAggregationPreview,
+  SubjectGroupPlanStructuredContent,
+  SubjectGroupPl1PeriodicAssessmentType,
+} from '@teaching-plan-ai/contracts';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+import {
+  getSubjectGroupPlanStructuredContent,
+  SubjectGroupPlanRequestError,
+  updateSubjectGroupPlanStructuredContent,
+} from './subject-group-plan-client';
+
+interface SubjectGroupPlanPl1EditorProps {
+  readonly plan: SubjectGroupPlan;
+  readonly aggregation: SubjectGroupPlanAggregationPreview;
+}
+
+type Pl1Document = SubjectGroupPlanStructuredContent['documents'][number];
+type Pl1Situation = Pl1Document['situation'];
+type Pl1EquipmentItem = Pl1Situation['equipment'][number];
+type Pl1FacilityItem = Pl1Situation['facilities'][number];
+type Pl1AssessmentItem = Pl1Document['periodicAssessments'][number];
+
+type LoadState =
+  | {
+      readonly status: 'loading';
+    }
+  | {
+      readonly status: 'ready';
+    }
+  | {
+      readonly status: 'error';
+      readonly message: string;
+    };
+
+type SaveState =
+  | {
+      readonly status: 'idle';
+    }
+  | {
+      readonly status: 'saving';
+    }
+  | {
+      readonly status: 'saved';
+    }
+  | {
+      readonly status: 'projection-loaded';
+    }
+  | {
+      readonly status: 'error';
+      readonly message: string;
+    };
+
+const assessmentTypes: readonly SubjectGroupPl1PeriodicAssessmentType[] = [
+  'MIDTERM_1',
+  'FINAL_1',
+  'MIDTERM_2',
+  'FINAL_2',
+];
+
+const assessmentLabels: Record<SubjectGroupPl1PeriodicAssessmentType, string> = {
+  MIDTERM_1: 'Giữa học kỳ I',
+  FINAL_1: 'Cuối học kỳ I',
+  MIDTERM_2: 'Giữa học kỳ II',
+  FINAL_2: 'Cuối học kỳ II',
+};
+
+function createEmptyContent(): SubjectGroupPlanStructuredContent {
+  return {
+    schemaVersion: 'PL1/v1',
+    documents: [],
+  };
+}
+
+function createEmptyEquipment(): Pl1EquipmentItem {
+  return {
+    name: '',
+    quantity: null,
+    experimentPracticeLessons: '',
+    notes: '',
+  };
+}
+
+function createEmptyFacility(): Pl1FacilityItem {
+  return {
+    name: '',
+    quantity: null,
+    usageScope: '',
+    notes: '',
+  };
+}
+
+function createAssessment(type: SubjectGroupPl1PeriodicAssessmentType): Pl1AssessmentItem {
+  return {
+    type,
+    duration: '',
+    timing: '',
+    requirements: [],
+    format: '',
+  };
+}
+
+function fieldClassName(editable: boolean): string {
+  return [
+    'w-full rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-800 outline-none transition',
+    editable
+      ? 'bg-white focus:border-violet-500 focus:ring-4 focus:ring-violet-100'
+      : 'cursor-not-allowed bg-slate-100 text-slate-500',
+  ].join(' ');
+}
+
+function readNullableCount(value: string): number | null {
+  if (value.trim().length === 0) {
+    return null;
+  }
+
+  return Number(value);
+}
+
+function isInvalidCount(value: number | null): boolean {
+  return (
+    value !== null &&
+    (!Number.isSafeInteger(value) || value < 0 || value > 1_000_000)
+  );
+}
+
+function requirementsToText(requirements: readonly string[]): string {
+  return requirements.join('\n');
+}
+
+function textToRequirements(value: string): readonly string[] {
+  return value
+    .split(/\r?\n/u)
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+function hasInvalidRequirements(requirements: readonly string[]): boolean {
+  return requirements.some(
+    (requirement) =>
+      requirement.trim().length === 0 ||
+      requirement.length > 2_000,
+  );
+}
+
+function hasInvalidContent(content: SubjectGroupPlanStructuredContent): boolean {
+  if (content.documents.length === 0) {
+    return true;
+  }
+
+  return content.documents.some((document) => {
+    const situation = document.situation;
+    const staff = situation.teachingStaff;
+    const professionalStandard = staff.professionalStandard;
+
+    if (
+      document.subjectName.trim().length === 0 ||
+      !Number.isSafeInteger(document.gradeLevel) ||
+      document.gradeLevel < 1 ||
+      document.gradeLevel > 12 ||
+      isInvalidCount(situation.classCount) ||
+      isInvalidCount(situation.studentCount) ||
+      isInvalidCount(situation.electiveStudentCount) ||
+      isInvalidCount(staff.teacherCount) ||
+      isInvalidCount(staff.collegeCount) ||
+      isInvalidCount(staff.universityCount) ||
+      isInvalidCount(staff.postgraduateCount) ||
+      isInvalidCount(professionalStandard.good) ||
+      isInvalidCount(professionalStandard.fair) ||
+      isInvalidCount(professionalStandard.satisfactory) ||
+      isInvalidCount(professionalStandard.unsatisfactory)
+    ) {
+      return true;
+    }
+
+    if (
+      situation.equipment.some(
+        (item) =>
+          item.name.trim().length === 0 ||
+          item.name.length > 500 ||
+          isInvalidCount(item.quantity) ||
+          item.experimentPracticeLessons.length > 2_000 ||
+          item.notes.length > 2_000,
+      ) ||
+      situation.facilities.some(
+        (item) =>
+          item.name.trim().length === 0 ||
+          item.name.length > 500 ||
+          isInvalidCount(item.quantity) ||
+          item.usageScope.length > 2_000 ||
+          item.notes.length > 2_000,
+      )
+    ) {
+      return true;
+    }
+
+    if (
+      document.distribution.some(
+        (item) =>
+          item.lessonName.trim().length === 0 ||
+          !Number.isSafeInteger(item.periods) ||
+          item.periods < 1 ||
+          item.periods > 999 ||
+          hasInvalidRequirements(item.requirements),
+      ) ||
+      document.electiveTopics.some(
+        (item) =>
+          item.topicName.trim().length === 0 ||
+          !Number.isSafeInteger(item.periods) ||
+          item.periods < 1 ||
+          item.periods > 999 ||
+          hasInvalidRequirements(item.requirements),
+      )
+    ) {
+      return true;
+    }
+
+    const assessmentTypesSeen = new Set<SubjectGroupPl1PeriodicAssessmentType>();
+
+    for (const assessment of document.periodicAssessments) {
+      if (
+        assessmentTypesSeen.has(assessment.type) ||
+        assessment.duration.length > 2_000 ||
+        assessment.timing.length > 2_000 ||
+        assessment.format.length > 2_000 ||
+        hasInvalidRequirements(assessment.requirements)
+      ) {
+        return true;
+      }
+
+      assessmentTypesSeen.add(assessment.type);
+    }
+
+    return document.otherContents.some(
+      (item) =>
+        item.trim().length === 0 ||
+        item.length > 2_000,
+    );
+  });
+}
+
+function getErrorMessage(error: unknown): string {
+  if (!(error instanceof SubjectGroupPlanRequestError)) {
+    return 'Không thể xử lý nội dung Phụ lục I. Vui lòng thử lại.';
+  }
+
+  if (error.status === 400) {
+    return 'Dữ liệu Phụ lục I chưa hợp lệ. Kiểm tra các trường vừa nhập.';
+  }
+
+  if (error.status === 403) {
+    return 'Tài khoản hiện không có quyền cập nhật Phụ lục I này.';
+  }
+
+  if (error.status === 409) {
+    return error.message;
+  }
+
+  if (error.status >= 500) {
+    return 'Dịch vụ Phụ lục I đang tạm thời không khả dụng.';
+  }
+
+  return error.message;
+}
+
+export function SubjectGroupPlanPl1Editor({
+  plan,
+  aggregation,
+}: SubjectGroupPlanPl1EditorProps) {
+  const router = useRouter();
+
+  const [loadState, setLoadState] = useState<LoadState>({
+    status: 'loading',
+  });
+
+  const [saveState, setSaveState] = useState<SaveState>({
+    status: 'idle',
+  });
+
+  const [content, setContent] =
+    useState<SubjectGroupPlanStructuredContent>(createEmptyContent());
+
+  const [hasPersistedContent, setHasPersistedContent] = useState(false);
+
+  const editable = plan.status === 'DRAFT';
+
+  const projection =
+    aggregation.status === 'READY'
+      ? aggregation.projection.structuredContent
+      : null;
+
+  useEffect(() => {
+    let active = true;
+
+    setLoadState({
+      status: 'loading',
+    });
+
+    void getSubjectGroupPlanStructuredContent(plan.id)
+      .then((snapshot) => {
+        if (!active) {
+          return;
+        }
+
+        setContent(
+          snapshot.structuredContent ?? createEmptyContent(),
+        );
+
+        setHasPersistedContent(
+          snapshot.structuredContent !== null,
+        );
+
+        setSaveState({
+          status: 'idle',
+        });
+
+        setLoadState({
+          status: 'ready',
+        });
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+
+        if (
+          error instanceof SubjectGroupPlanRequestError &&
+          error.status === 401
+        ) {
+          router.replace('/login');
+          return;
+        }
+
+        setLoadState({
+          status: 'error',
+          message: getErrorMessage(error),
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [plan.id, router]);
+
+  function markChanged() {
+    if (saveState.status !== 'idle') {
+      setSaveState({
+        status: 'idle',
+      });
+    }
+  }
+
+  function updateDocument(
+    documentIndex: number,
+    updater: (document: Pl1Document) => Pl1Document,
+  ) {
+    setContent((current) => ({
+      ...current,
+      documents: current.documents.map((document, index) =>
+        index === documentIndex
+          ? updater(document)
+          : document,
+      ),
+    }));
+
+    markChanged();
+  }
+
+  function updateSituation(
+    documentIndex: number,
+    updater: (situation: Pl1Situation) => Pl1Situation,
+  ) {
+    updateDocument(documentIndex, (document) => ({
+      ...document,
+      situation: updater(document.situation),
+    }));
+  }
+
+  function handleLoadProjection() {
+    if (!editable || projection === null) {
+      return;
+    }
+
+    setContent(structuredClone(projection));
+
+    setSaveState({
+      status: 'projection-loaded',
+    });
+  }
+
+  async function handleSave() {
+    if (
+      !editable ||
+      loadState.status !== 'ready' ||
+      saveState.status === 'saving'
+    ) {
+      return;
+    }
+
+    if (hasInvalidContent(content)) {
+      setSaveState({
+        status: 'error',
+        message:
+          'Phụ lục I còn dữ liệu chưa hợp lệ. Kiểm tra số lượng, tên thiết bị/phòng học, yêu cầu cần đạt và các nội dung vừa nhập.',
+      });
+
+      return;
+    }
+
+    setSaveState({
+      status: 'saving',
+    });
+
+    try {
+      const snapshot =
+        await updateSubjectGroupPlanStructuredContent(
+          plan.id,
+          content,
+        );
+
+      setContent(
+        snapshot.structuredContent ?? createEmptyContent(),
+      );
+
+      setHasPersistedContent(
+        snapshot.structuredContent !== null,
+      );
+
+      setSaveState({
+        status: 'saved',
+      });
+    } catch (error: unknown) {
+      if (
+        error instanceof SubjectGroupPlanRequestError &&
+        error.status === 401
+      ) {
+        router.replace('/login');
+        return;
+      }
+
+      setSaveState({
+        status: 'error',
+        message: getErrorMessage(error),
+      });
+    }
+  }
+
+  if (loadState.status === 'loading') {
+    return (
+      <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
+        <p className="text-sm text-slate-500">
+          Đang tải bản nháp Phụ lục I...
+        </p>
+      </section>
+    );
+  }
+
+  if (loadState.status === 'error') {
+    return (
+      <section className="rounded-[28px] border border-red-200 bg-red-50 p-6">
+        <p
+          role="alert"
+          className="text-sm font-semibold text-red-700"
+        >
+          {loadState.message}
+        </p>
+      </section>
+    );
+  }
+
+  return (
+    <section className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-start">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-indigo-700">
+            Hoàn thiện Phụ lục I
+          </p>
+
+          <h2 className="mt-2 text-xl font-black text-slate-950">
+            Bản nháp Kế hoạch dạy học của tổ chuyên môn
+          </h2>
+
+          <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-500">
+            Bài học và số tiết được lấy từ phương án Phụ lục III đã
+            xác định. Tổ trưởng hoàn thiện đặc điểm tình hình, yêu cầu
+            cần đạt, kiểm tra định kỳ và các nội dung còn thiếu trước
+            khi lưu Phụ lục I.
+          </p>
+        </div>
+
+        <span
+          className={[
+            'inline-flex w-fit rounded-full border px-3 py-1.5 text-xs font-bold',
+            hasPersistedContent
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              : 'border-amber-200 bg-amber-50 text-amber-700',
+          ].join(' ')}
+        >
+          {hasPersistedContent
+            ? 'Đã có bản PL I đã lưu'
+            : 'Chưa lưu bản PL I'}
+        </span>
+      </div>
+
+      <div className="mt-5 rounded-2xl border border-violet-100 bg-violet-50/60 p-4">
+        <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
+          <div>
+            <p className="text-sm font-bold text-slate-900">
+              Kết quả tổng hợp từ Phụ lục III
+            </p>
+
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              Nạp projection chỉ thay dữ liệu đang hiển thị trong
+              trình duyệt. PostgreSQL chỉ được cập nhật khi bấm
+              “Lưu Phụ lục I”.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={
+              !editable ||
+              projection === null ||
+              saveState.status === 'saving'
+            }
+            onClick={handleLoadProjection}
+            className="h-11 shrink-0 rounded-xl bg-violet-700 px-5 text-sm font-bold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Nạp kết quả tổng hợp vào bản nháp
+          </button>
+        </div>
+
+        {projection === null && (
+          <p className="mt-3 text-xs font-semibold text-red-700">
+            Chưa thể nạp projection. Cần xử lý hết xung đột nguồn
+            Phụ lục III trước.
+          </p>
+        )}
+      </div>
+
+      {saveState.status === 'projection-loaded' && (
+        <p
+          role="status"
+          className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700"
+        >
+          Đã nạp kết quả tổng hợp vào trình chỉnh sửa. Dữ liệu chưa
+          được ghi vào PostgreSQL.
+        </p>
+      )}
+
+      {content.documents.length === 0 && (
+        <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm text-slate-500">
+          Bản nháp chưa có tài liệu môn học/khối lớp. Hãy nạp kết quả
+          tổng hợp từ Phụ lục III.
+        </div>
+      )}
+
+      <div className="mt-6 space-y-8">
+        {content.documents.map((document, documentIndex) => {
+          const situation = document.situation;
+          const staff = situation.teachingStaff;
+          const standard = staff.professionalStandard;
+
+          return (
+            <article
+              key={`${document.subjectName}:${document.gradeLevel}`}
+              className="rounded-3xl border border-slate-200 p-5 sm:p-6"
+            >
+              <div>
+                <h3 className="text-lg font-black text-slate-950">
+                  {document.subjectName} · Khối {document.gradeLevel}
+                </h3>
+
+                <p className="mt-1 text-xs leading-5 text-slate-500">
+                  Tên môn và khối lớp được giữ theo nguồn tổng hợp.
+                </p>
+              </div>
+
+              <div className="mt-6">
+                <h4 className="text-base font-black text-slate-950">
+                  I. Đặc điểm tình hình
+                </h4>
+
+                <div className="mt-4 grid gap-4 md:grid-cols-3">
+                  <label>
+                    <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                      Số lớp
+                    </span>
+
+                    <input
+                      type="number"
+                      min={0}
+                      max={1000000}
+                      value={situation.classCount ?? ''}
+                      disabled={!editable}
+                      onChange={(event) => {
+                        updateSituation(
+                          documentIndex,
+                          (current) => ({
+                            ...current,
+                            classCount: readNullableCount(
+                              event.target.value,
+                            ),
+                          }),
+                        );
+                      }}
+                      className={fieldClassName(editable)}
+                    />
+                  </label>
+
+                  <label>
+                    <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                      Số học sinh
+                    </span>
+
+                    <input
+                      type="number"
+                      min={0}
+                      max={1000000}
+                      value={situation.studentCount ?? ''}
+                      disabled={!editable}
+                      onChange={(event) => {
+                        updateSituation(
+                          documentIndex,
+                          (current) => ({
+                            ...current,
+                            studentCount: readNullableCount(
+                              event.target.value,
+                            ),
+                          }),
+                        );
+                      }}
+                      className={fieldClassName(editable)}
+                    />
+                  </label>
+
+                  <label>
+                    <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                      Học sinh học chuyên đề lựa chọn
+                    </span>
+
+                    <input
+                      type="number"
+                      min={0}
+                      max={1000000}
+                      value={situation.electiveStudentCount ?? ''}
+                      disabled={!editable}
+                      onChange={(event) => {
+                        updateSituation(
+                          documentIndex,
+                          (current) => ({
+                            ...current,
+                            electiveStudentCount:
+                              readNullableCount(
+                                event.target.value,
+                              ),
+                          }),
+                        );
+                      }}
+                      className={fieldClassName(editable)}
+                    />
+                  </label>
+                </div>
+
+                <h5 className="mt-6 text-sm font-black text-slate-900">
+                  Đội ngũ giáo viên
+                </h5>
+
+                <div className="mt-3 grid gap-4 md:grid-cols-4">
+                  {([
+                    ['teacherCount', 'Tổng số giáo viên'],
+                    ['collegeCount', 'Trình độ cao đẳng'],
+                    ['universityCount', 'Trình độ đại học'],
+                    ['postgraduateCount', 'Sau đại học'],
+                  ] as const).map(([key, label]) => (
+                    <label key={key}>
+                      <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                        {label}
+                      </span>
+
+                      <input
+                        type="number"
+                        min={0}
+                        max={1000000}
+                        value={
+                          staff[
+                            key as keyof Pick<
+                              typeof staff,
+                              | 'teacherCount'
+                              | 'collegeCount'
+                              | 'universityCount'
+                              | 'postgraduateCount'
+                            >
+                          ] ?? ''
+                        }
+                        disabled={!editable}
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              teachingStaff: {
+                                ...current.teachingStaff,
+                                [key]: readNullableCount(
+                                  event.target.value,
+                                ),
+                              },
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                <h5 className="mt-6 text-sm font-black text-slate-900">
+                  Chuẩn nghề nghiệp
+                </h5>
+
+                <div className="mt-3 grid gap-4 md:grid-cols-4">
+                  {([
+                    ['good', 'Tốt'],
+                    ['fair', 'Khá'],
+                    ['satisfactory', 'Đạt'],
+                    ['unsatisfactory', 'Chưa đạt'],
+                  ] as const).map(([key, label]) => (
+                    <label key={key}>
+                      <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                        {label}
+                      </span>
+
+                      <input
+                        type="number"
+                        min={0}
+                        max={1000000}
+                        value={
+                          standard[
+                            key as keyof typeof standard
+                          ] ?? ''
+                        }
+                        disabled={!editable}
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              teachingStaff: {
+                                ...current.teachingStaff,
+                                professionalStandard: {
+                                  ...current.teachingStaff
+                                    .professionalStandard,
+                                  [key]: readNullableCount(
+                                    event.target.value,
+                                  ),
+                                },
+                              },
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+                    </label>
+                  ))}
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h5 className="text-sm font-black text-slate-900">
+                      Thiết bị dạy học
+                    </h5>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      Danh mục thiết bị dùng cho môn/khối lớp.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!editable}
+                    onClick={() => {
+                      updateSituation(
+                        documentIndex,
+                        (current) => ({
+                          ...current,
+                          equipment: [
+                            ...current.equipment,
+                            createEmptyEquipment(),
+                          ],
+                        }),
+                      );
+                    }}
+                    className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 disabled:opacity-50"
+                  >
+                    + Thêm thiết bị
+                  </button>
+                </div>
+
+                <div className="mt-3 space-y-3">
+                  {situation.equipment.map((item, itemIndex) => (
+                    <div
+                      key={`equipment-${itemIndex}`}
+                      className="grid gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3 lg:grid-cols-[2fr_0.7fr_2fr_2fr_auto]"
+                    >
+                      <input
+                        value={item.name}
+                        maxLength={500}
+                        disabled={!editable}
+                        placeholder="Tên thiết bị"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              equipment:
+                                current.equipment.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          name: event.target.value,
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <input
+                        type="number"
+                        min={0}
+                        max={1000000}
+                        value={item.quantity ?? ''}
+                        disabled={!editable}
+                        placeholder="Số lượng"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              equipment:
+                                current.equipment.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          quantity:
+                                            readNullableCount(
+                                              event.target.value,
+                                            ),
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <input
+                        value={item.experimentPracticeLessons}
+                        maxLength={2000}
+                        disabled={!editable}
+                        placeholder="Bài thí nghiệm/thực hành"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              equipment:
+                                current.equipment.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          experimentPracticeLessons:
+                                            event.target.value,
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <input
+                        value={item.notes}
+                        maxLength={2000}
+                        disabled={!editable}
+                        placeholder="Ghi chú"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              equipment:
+                                current.equipment.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          notes: event.target.value,
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <button
+                        type="button"
+                        disabled={!editable}
+                        onClick={() => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              equipment:
+                                current.equipment.filter(
+                                  (_candidate, index) =>
+                                    index !== itemIndex,
+                                ),
+                            }),
+                          );
+                        }}
+                        className="px-3 text-xs font-bold text-red-600 disabled:opacity-40"
+                      >
+                        Xóa
+                      </button>
+                    </div>
+                  ))}
+
+                  {situation.equipment.length === 0 && (
+                    <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-4 text-center text-xs text-slate-400">
+                      Chưa khai báo thiết bị.
+                    </p>
+                  )}
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h5 className="text-sm font-black text-slate-900">
+                      Phòng học/phòng bộ môn
+                    </h5>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      Cơ sở vật chất sử dụng cho kế hoạch dạy học.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!editable}
+                    onClick={() => {
+                      updateSituation(
+                        documentIndex,
+                        (current) => ({
+                          ...current,
+                          facilities: [
+                            ...current.facilities,
+                            createEmptyFacility(),
+                          ],
+                        }),
+                      );
+                    }}
+                    className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 disabled:opacity-50"
+                  >
+                    + Thêm phòng học
+                  </button>
+                </div>
+
+                <div className="mt-3 space-y-3">
+                  {situation.facilities.map((item, itemIndex) => (
+                    <div
+                      key={`facility-${itemIndex}`}
+                      className="grid gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3 lg:grid-cols-[2fr_0.7fr_2fr_2fr_auto]"
+                    >
+                      <input
+                        value={item.name}
+                        maxLength={500}
+                        disabled={!editable}
+                        placeholder="Tên phòng"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              facilities:
+                                current.facilities.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          name: event.target.value,
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <input
+                        type="number"
+                        min={0}
+                        max={1000000}
+                        value={item.quantity ?? ''}
+                        disabled={!editable}
+                        placeholder="Số lượng"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              facilities:
+                                current.facilities.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          quantity:
+                                            readNullableCount(
+                                              event.target.value,
+                                            ),
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <input
+                        value={item.usageScope}
+                        maxLength={2000}
+                        disabled={!editable}
+                        placeholder="Phạm vi sử dụng"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              facilities:
+                                current.facilities.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          usageScope:
+                                            event.target.value,
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <input
+                        value={item.notes}
+                        maxLength={2000}
+                        disabled={!editable}
+                        placeholder="Ghi chú"
+                        onChange={(event) => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              facilities:
+                                current.facilities.map(
+                                  (candidate, index) =>
+                                    index === itemIndex
+                                      ? {
+                                          ...candidate,
+                                          notes: event.target.value,
+                                        }
+                                      : candidate,
+                                ),
+                            }),
+                          );
+                        }}
+                        className={fieldClassName(editable)}
+                      />
+
+                      <button
+                        type="button"
+                        disabled={!editable}
+                        onClick={() => {
+                          updateSituation(
+                            documentIndex,
+                            (current) => ({
+                              ...current,
+                              facilities:
+                                current.facilities.filter(
+                                  (_candidate, index) =>
+                                    index !== itemIndex,
+                                ),
+                            }),
+                          );
+                        }}
+                        className="px-3 text-xs font-bold text-red-600 disabled:opacity-40"
+                      >
+                        Xóa
+                      </button>
+                    </div>
+                  ))}
+
+                  {situation.facilities.length === 0 && (
+                    <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-4 text-center text-xs text-slate-400">
+                      Chưa khai báo phòng học/phòng bộ môn.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-8">
+                <h4 className="text-base font-black text-slate-950">
+                  II. Kế hoạch dạy học
+                </h4>
+
+                <h5 className="mt-4 text-sm font-black text-slate-900">
+                  1. Phân phối chương trình
+                </h5>
+
+                <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                  <table className="min-w-[900px] w-full border-collapse">
+                    <thead className="bg-slate-50 text-left text-xs font-bold text-slate-500">
+                      <tr>
+                        <th className="w-16 border-b border-r border-slate-200 px-3 py-3 text-center">
+                          STT
+                        </th>
+                        <th className="min-w-[260px] border-b border-r border-slate-200 px-3 py-3">
+                          Bài học
+                        </th>
+                        <th className="w-24 border-b border-r border-slate-200 px-3 py-3">
+                          Số tiết
+                        </th>
+                        <th className="min-w-[380px] border-b border-slate-200 px-3 py-3">
+                          Yêu cầu cần đạt
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      {document.distribution.map((item, itemIndex) => (
+                        <tr key={`distribution-${itemIndex}`}>
+                          <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm font-bold text-slate-500">
+                            {itemIndex + 1}
+                          </td>
+
+                          <td className="border-r border-t border-slate-200 px-3 py-3 text-sm font-semibold text-slate-800">
+                            {item.lessonName}
+                          </td>
+
+                          <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm text-slate-700">
+                            {item.periods}
+                          </td>
+
+                          <td className="border-t border-slate-200 p-2">
+                            <textarea
+                              rows={3}
+                              value={requirementsToText(
+                                item.requirements,
+                              )}
+                              disabled={!editable}
+                              placeholder="Mỗi yêu cầu cần đạt trên một dòng"
+                              onChange={(event) => {
+                                updateDocument(
+                                  documentIndex,
+                                  (current) => ({
+                                    ...current,
+                                    distribution:
+                                      current.distribution.map(
+                                        (candidate, index) =>
+                                          index === itemIndex
+                                            ? {
+                                                ...candidate,
+                                                requirements:
+                                                  textToRequirements(
+                                                    event.target.value,
+                                                  ),
+                                              }
+                                            : candidate,
+                                      ),
+                                  }),
+                                );
+                              }}
+                              className={[
+                                fieldClassName(editable),
+                                'min-h-[84px] resize-y',
+                              ].join(' ')}
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <h5 className="mt-7 text-sm font-black text-slate-900">
+                  2. Chuyên đề lựa chọn
+                </h5>
+
+                {document.electiveTopics.length === 0 ? (
+                  <p className="mt-3 rounded-2xl border border-dashed border-slate-200 px-4 py-4 text-center text-sm text-slate-400">
+                    Không có chuyên đề lựa chọn trong nguồn.
+                  </p>
+                ) : (
+                  <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
+                    <table className="min-w-[900px] w-full border-collapse">
+                      <thead className="bg-slate-50 text-left text-xs font-bold text-slate-500">
+                        <tr>
+                          <th className="w-16 border-b border-r border-slate-200 px-3 py-3 text-center">
+                            STT
+                          </th>
+                          <th className="min-w-[260px] border-b border-r border-slate-200 px-3 py-3">
+                            Chuyên đề
+                          </th>
+                          <th className="w-24 border-b border-r border-slate-200 px-3 py-3">
+                            Số tiết
+                          </th>
+                          <th className="min-w-[380px] border-b border-slate-200 px-3 py-3">
+                            Yêu cầu cần đạt
+                          </th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        {document.electiveTopics.map(
+                          (item, itemIndex) => (
+                            <tr key={`elective-${itemIndex}`}>
+                              <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm font-bold text-slate-500">
+                                {itemIndex + 1}
+                              </td>
+
+                              <td className="border-r border-t border-slate-200 px-3 py-3 text-sm font-semibold text-slate-800">
+                                {item.topicName}
+                              </td>
+
+                              <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm text-slate-700">
+                                {item.periods}
+                              </td>
+
+                              <td className="border-t border-slate-200 p-2">
+                                <textarea
+                                  rows={3}
+                                  value={requirementsToText(
+                                    item.requirements,
+                                  )}
+                                  disabled={!editable}
+                                  placeholder="Mỗi yêu cầu cần đạt trên một dòng"
+                                  onChange={(event) => {
+                                    updateDocument(
+                                      documentIndex,
+                                      (current) => ({
+                                        ...current,
+                                        electiveTopics:
+                                          current.electiveTopics.map(
+                                            (
+                                              candidate,
+                                              index,
+                                            ) =>
+                                              index === itemIndex
+                                                ? {
+                                                    ...candidate,
+                                                    requirements:
+                                                      textToRequirements(
+                                                        event.target
+                                                          .value,
+                                                      ),
+                                                  }
+                                                : candidate,
+                                          ),
+                                      }),
+                                    );
+                                  }}
+                                  className={[
+                                    fieldClassName(editable),
+                                    'min-h-[84px] resize-y',
+                                  ].join(' ')}
+                                />
+                              </td>
+                            </tr>
+                          ),
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h5 className="text-sm font-black text-slate-900">
+                      3. Kiểm tra, đánh giá định kỳ
+                    </h5>
+
+                    <p className="mt-1 text-xs text-slate-500">
+                      Có thể bổ sung các mốc còn thiếu trong nguồn
+                      Phụ lục III.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-3 space-y-4">
+                  {assessmentTypes.map((assessmentType) => {
+                    const assessment =
+                      document.periodicAssessments.find(
+                        (candidate) =>
+                          candidate.type === assessmentType,
+                      );
+
+                    if (assessment === undefined) {
+                      return (
+                        <div
+                          key={assessmentType}
+                          className="flex flex-col justify-between gap-3 rounded-2xl border border-dashed border-slate-200 px-4 py-4 sm:flex-row sm:items-center"
+                        >
+                          <span className="text-sm font-bold text-slate-700">
+                            {assessmentLabels[assessmentType]}
+                          </span>
+
+                          <button
+                            type="button"
+                            disabled={!editable}
+                            onClick={() => {
+                              updateDocument(
+                                documentIndex,
+                                (current) => ({
+                                  ...current,
+                                  periodicAssessments: [
+                                    ...current.periodicAssessments,
+                                    createAssessment(
+                                      assessmentType,
+                                    ),
+                                  ],
+                                }),
+                              );
+                            }}
+                            className="w-fit rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 disabled:opacity-50"
+                          >
+                            + Bổ sung
+                          </button>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div
+                        key={assessmentType}
+                        className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-sm font-black text-slate-900">
+                            {assessmentLabels[assessmentType]}
+                          </p>
+
+                          <button
+                            type="button"
+                            disabled={!editable}
+                            onClick={() => {
+                              updateDocument(
+                                documentIndex,
+                                (current) => ({
+                                  ...current,
+                                  periodicAssessments:
+                                    current.periodicAssessments.filter(
+                                      (candidate) =>
+                                        candidate.type !==
+                                        assessmentType,
+                                    ),
+                                }),
+                              );
+                            }}
+                            className="text-xs font-bold text-red-600 disabled:opacity-40"
+                          >
+                            Xóa
+                          </button>
+                        </div>
+
+                        <div className="mt-3 grid gap-3 lg:grid-cols-3">
+                          <label>
+                            <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                              Thời lượng
+                            </span>
+
+                            <input
+                              value={assessment.duration}
+                              maxLength={2000}
+                              disabled={!editable}
+                              onChange={(event) => {
+                                updateDocument(
+                                  documentIndex,
+                                  (current) => ({
+                                    ...current,
+                                    periodicAssessments:
+                                      current.periodicAssessments.map(
+                                        (candidate) =>
+                                          candidate.type ===
+                                          assessmentType
+                                            ? {
+                                                ...candidate,
+                                                duration:
+                                                  event.target.value,
+                                              }
+                                            : candidate,
+                                      ),
+                                  }),
+                                );
+                              }}
+                              className={fieldClassName(editable)}
+                            />
+                          </label>
+
+                          <label>
+                            <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                              Thời điểm
+                            </span>
+
+                            <input
+                              value={assessment.timing}
+                              maxLength={2000}
+                              disabled={!editable}
+                              onChange={(event) => {
+                                updateDocument(
+                                  documentIndex,
+                                  (current) => ({
+                                    ...current,
+                                    periodicAssessments:
+                                      current.periodicAssessments.map(
+                                        (candidate) =>
+                                          candidate.type ===
+                                          assessmentType
+                                            ? {
+                                                ...candidate,
+                                                timing:
+                                                  event.target.value,
+                                              }
+                                            : candidate,
+                                      ),
+                                  }),
+                                );
+                              }}
+                              className={fieldClassName(editable)}
+                            />
+                          </label>
+
+                          <label>
+                            <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                              Hình thức
+                            </span>
+
+                            <input
+                              value={assessment.format}
+                              maxLength={2000}
+                              disabled={!editable}
+                              onChange={(event) => {
+                                updateDocument(
+                                  documentIndex,
+                                  (current) => ({
+                                    ...current,
+                                    periodicAssessments:
+                                      current.periodicAssessments.map(
+                                        (candidate) =>
+                                          candidate.type ===
+                                          assessmentType
+                                            ? {
+                                                ...candidate,
+                                                format:
+                                                  event.target.value,
+                                              }
+                                            : candidate,
+                                      ),
+                                  }),
+                                );
+                              }}
+                              className={fieldClassName(editable)}
+                            />
+                          </label>
+                        </div>
+
+                        <label className="mt-3 block">
+                          <span className="mb-1.5 block text-xs font-bold text-slate-600">
+                            Yêu cầu cần đạt
+                          </span>
+
+                          <textarea
+                            rows={3}
+                            value={requirementsToText(
+                              assessment.requirements,
+                            )}
+                            disabled={!editable}
+                            placeholder="Mỗi yêu cầu cần đạt trên một dòng"
+                            onChange={(event) => {
+                              updateDocument(
+                                documentIndex,
+                                (current) => ({
+                                  ...current,
+                                  periodicAssessments:
+                                    current.periodicAssessments.map(
+                                      (candidate) =>
+                                        candidate.type ===
+                                        assessmentType
+                                          ? {
+                                              ...candidate,
+                                              requirements:
+                                                textToRequirements(
+                                                  event.target.value,
+                                                ),
+                                            }
+                                          : candidate,
+                                    ),
+                                }),
+                              );
+                            }}
+                            className={[
+                              fieldClassName(editable),
+                              'min-h-[84px] resize-y',
+                            ].join(' ')}
+                          />
+                        </label>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h5 className="text-sm font-black text-slate-900">
+                      4. Nội dung khác
+                    </h5>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!editable}
+                    onClick={() => {
+                      updateDocument(
+                        documentIndex,
+                        (current) => ({
+                          ...current,
+                          otherContents: [
+                            ...current.otherContents,
+                            '',
+                          ],
+                        }),
+                      );
+                    }}
+                    className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 disabled:opacity-50"
+                  >
+                    + Thêm nội dung
+                  </button>
+                </div>
+
+                <div className="mt-3 space-y-3">
+                  {document.otherContents.map(
+                    (item, itemIndex) => (
+                      <div
+                        key={`other-${itemIndex}`}
+                        className="flex items-start gap-2"
+                      >
+                        <textarea
+                          rows={2}
+                          maxLength={2000}
+                          value={item}
+                          disabled={!editable}
+                          onChange={(event) => {
+                            updateDocument(
+                              documentIndex,
+                              (current) => ({
+                                ...current,
+                                otherContents:
+                                  current.otherContents.map(
+                                    (candidate, index) =>
+                                      index === itemIndex
+                                        ? event.target.value
+                                        : candidate,
+                                  ),
+                              }),
+                            );
+                          }}
+                          className={[
+                            fieldClassName(editable),
+                            'min-h-[72px] resize-y',
+                          ].join(' ')}
+                        />
+
+                        <button
+                          type="button"
+                          disabled={!editable}
+                          onClick={() => {
+                            updateDocument(
+                              documentIndex,
+                              (current) => ({
+                                ...current,
+                                otherContents:
+                                  current.otherContents.filter(
+                                    (_candidate, index) =>
+                                      index !== itemIndex,
+                                  ),
+                              }),
+                            );
+                          }}
+                          className="mt-2 px-3 text-xs font-bold text-red-600 disabled:opacity-40"
+                        >
+                          Xóa
+                        </button>
+                      </div>
+                    ),
+                  )}
+
+                  {document.otherContents.length === 0 && (
+                    <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-4 text-center text-xs text-slate-400">
+                      Chưa có nội dung khác.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {saveState.status === 'error' && (
+        <p
+          role="alert"
+          className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {saveState.message}
+        </p>
+      )}
+
+      {saveState.status === 'saved' && (
+        <p
+          role="status"
+          className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700"
+        >
+          Đã lưu nội dung Phụ lục I.
+        </p>
+      )}
+
+      {!editable && (
+        <p className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
+          Phụ lục I đã chốt nên chỉ được xem.
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-3xl text-xs leading-5 text-slate-400">
+          Yêu cầu cần đạt hiện do Tổ trưởng nhập hoặc rà soát thủ
+          công. Nguồn RAG sẽ được kết nối ở bước riêng và chỉ cung
+          cấp đề xuất có căn cứ.
+        </p>
+
+        <button
+          type="button"
+          disabled={
+            !editable ||
+            saveState.status === 'saving' ||
+            content.documents.length === 0
+          }
+          onClick={() => {
+            void handleSave();
+          }}
+          className="flex h-11 items-center justify-center rounded-2xl bg-indigo-700 px-6 text-sm font-bold text-white shadow-lg shadow-indigo-700/20 transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {saveState.status === 'saving'
+            ? 'Đang lưu Phụ lục I...'
+            : 'Lưu Phụ lục I'}
+        </button>
+      </div>
+    </section>
+  );
+}

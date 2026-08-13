@@ -10,7 +10,7 @@ interface RouteContext {
   }>;
 }
 
-type SupportedMethod = 'GET' | 'POST' | 'PUT';
+type SupportedMethod = 'GET' | 'POST' | 'PUT' | 'PATCH';
 
 async function readJson(response: Response): Promise<unknown> {
   try {
@@ -37,7 +37,7 @@ function authenticationRequired(): Response {
 function unsupportedRoute(): Response {
   return jsonResponse(404, {
     code: 'SUBJECT_GROUP_PLAN_BFF_ROUTE_NOT_FOUND',
-    message: 'Không tìm thấy thao tác Phụ lục II.',
+    message: 'Không tìm thấy thao tác Phụ lục I.',
   });
 }
 
@@ -60,11 +60,20 @@ function isSupportedRequest(method: SupportedMethod, path: readonly string[]): b
 
   const action = path[1];
 
-  if (method === 'GET' && (action === 'detail' || action === 'aggregation')) {
+  if (
+    method === 'GET' &&
+    (action === 'detail' ||
+      action === 'aggregation' ||
+      action === 'structured-content')
+  ) {
     return true;
   }
 
   if (method === 'POST' && action === 'sources') {
+    return true;
+  }
+
+  if (method === 'PATCH' && action === 'structured-content') {
     return true;
   }
 
@@ -117,13 +126,13 @@ async function forward(
     cache: 'no-store',
   };
 
-  if (method === 'POST' || method === 'PUT') {
+  if (method === 'POST' || method === 'PUT' || method === 'PATCH') {
     const body = await request.text();
 
     if (body.trim().length === 0) {
       return jsonResponse(400, {
         code: 'SUBJECT_GROUP_PLAN_REQUEST_INVALID',
-        message: 'Thông tin Phụ lục II chưa hợp lệ.',
+        message: 'Thông tin Phụ lục I chưa hợp lệ.',
       });
     }
 
@@ -138,7 +147,7 @@ async function forward(
   } catch {
     return jsonResponse(503, {
       code: 'SUBJECT_GROUP_PLAN_UPSTREAM_UNAVAILABLE',
-      message: 'Dịch vụ Phụ lục II hiện không khả dụng.',
+      message: 'Dịch vụ Phụ lục I hiện không khả dụng.',
     });
   }
 
@@ -154,7 +163,7 @@ async function forward(
   if (payload === null) {
     return jsonResponse(502, {
       code: 'SUBJECT_GROUP_PLAN_UPSTREAM_INVALID_RESPONSE',
-      message: 'Dịch vụ Phụ lục II trả về phản hồi không hợp lệ.',
+      message: 'Dịch vụ Phụ lục I trả về phản hồi không hợp lệ.',
     });
   }
 
@@ -171,4 +180,8 @@ export async function POST(request: Request, context: RouteContext): Promise<Res
 
 export async function PUT(request: Request, context: RouteContext): Promise<Response> {
   return await forward(request, context, 'PUT');
+}
+
+export async function PATCH(request: Request, context: RouteContext): Promise<Response> {
+  return await forward(request, context, 'PATCH');
 }
