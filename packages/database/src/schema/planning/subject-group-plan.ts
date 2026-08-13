@@ -1,5 +1,14 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, timestamp, uniqueIndex, uuid, varchar } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from 'drizzle-orm/pg-core';
 
 import { schoolUnitMemberships } from '../identity-access/school-unit-membership.js';
 import { subjectGroups } from '../organization/subject-group.js';
@@ -10,6 +19,85 @@ import { planningSchema } from './schema.js';
 export const subjectGroupPlanStatuses = ['DRAFT', 'FINALIZED'] as const;
 
 export type SubjectGroupPlanStatus = (typeof subjectGroupPlanStatuses)[number];
+
+export interface SubjectGroupPlanPl1ProfessionalStandardRecord {
+  readonly good: number | null;
+  readonly fair: number | null;
+  readonly satisfactory: number | null;
+  readonly unsatisfactory: number | null;
+}
+
+export interface SubjectGroupPlanPl1TeachingStaffRecord {
+  readonly teacherCount: number | null;
+  readonly collegeCount: number | null;
+  readonly universityCount: number | null;
+  readonly postgraduateCount: number | null;
+  readonly professionalStandard: SubjectGroupPlanPl1ProfessionalStandardRecord;
+}
+
+export interface SubjectGroupPlanPl1EquipmentItemRecord {
+  readonly name: string;
+  readonly quantity: number | null;
+  readonly experimentPracticeLessons: string;
+  readonly notes: string;
+}
+
+export interface SubjectGroupPlanPl1FacilityItemRecord {
+  readonly name: string;
+  readonly quantity: number | null;
+  readonly usageScope: string;
+  readonly notes: string;
+}
+
+export interface SubjectGroupPlanPl1SituationRecord {
+  readonly classCount: number | null;
+  readonly studentCount: number | null;
+  readonly electiveStudentCount: number | null;
+  readonly teachingStaff: SubjectGroupPlanPl1TeachingStaffRecord;
+  readonly equipment: readonly SubjectGroupPlanPl1EquipmentItemRecord[];
+  readonly facilities: readonly SubjectGroupPlanPl1FacilityItemRecord[];
+}
+
+export interface SubjectGroupPlanPl1DistributionItemRecord {
+  readonly lessonName: string;
+  readonly periods: number;
+  readonly requirements: readonly string[];
+}
+
+export interface SubjectGroupPlanPl1ElectiveTopicItemRecord {
+  readonly topicName: string;
+  readonly periods: number;
+  readonly requirements: readonly string[];
+}
+
+export type SubjectGroupPlanPl1PeriodicAssessmentTypeRecord =
+  | 'MIDTERM_1'
+  | 'FINAL_1'
+  | 'MIDTERM_2'
+  | 'FINAL_2';
+
+export interface SubjectGroupPlanPl1PeriodicAssessmentItemRecord {
+  readonly type: SubjectGroupPlanPl1PeriodicAssessmentTypeRecord;
+  readonly duration: string;
+  readonly timing: string;
+  readonly requirements: readonly string[];
+  readonly format: string;
+}
+
+export interface SubjectGroupPlanPl1DocumentRecord {
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly situation: SubjectGroupPlanPl1SituationRecord;
+  readonly distribution: readonly SubjectGroupPlanPl1DistributionItemRecord[];
+  readonly electiveTopics: readonly SubjectGroupPlanPl1ElectiveTopicItemRecord[];
+  readonly periodicAssessments: readonly SubjectGroupPlanPl1PeriodicAssessmentItemRecord[];
+  readonly otherContents: readonly string[];
+}
+
+export interface SubjectGroupPlanStructuredContentRecord {
+  readonly schemaVersion: 'PL1/v1';
+  readonly documents: readonly SubjectGroupPlanPl1DocumentRecord[];
+}
 
 export const subjectGroupPlans = planningSchema.table(
   'subject_group_plans',
@@ -37,6 +125,8 @@ export const subjectGroupPlans = planningSchema.table(
     academicYear: varchar('academic_year', {
       length: 9,
     }).notNull(),
+
+    structuredContent: jsonb('structured_content').$type<SubjectGroupPlanStructuredContentRecord>(),
 
     status: varchar('status', {
       length: 32,
@@ -82,6 +172,18 @@ export const subjectGroupPlans = planningSchema.table(
     check(
       'subject_group_plans_academic_year_format_valid',
       sql`${table.academicYear} ~ '^[0-9]{4}-[0-9]{4}$'`,
+    ),
+
+    check(
+      'subject_group_plans_structured_content_valid',
+      sql`(
+        ${table.structuredContent} is null
+        or (
+          jsonb_typeof(${table.structuredContent}) = 'object'
+          and ${table.structuredContent}->>'schemaVersion' = 'PL1/v1'
+          and jsonb_typeof(${table.structuredContent}->'documents') = 'array'
+        )
+      )`,
     ),
 
     check('subject_group_plans_status_valid', sql`${table.status} in ('DRAFT', 'FINALIZED')`),

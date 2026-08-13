@@ -10,6 +10,101 @@ export const subjectGroupPlanStatuses = ['DRAFT', 'FINALIZED'] as const;
 
 export type SubjectGroupPlanStatus = (typeof subjectGroupPlanStatuses)[number];
 
+export interface SubjectGroupPl1ProfessionalStandardSummary {
+  readonly good: number | null;
+  readonly fair: number | null;
+  readonly satisfactory: number | null;
+  readonly unsatisfactory: number | null;
+}
+
+export interface SubjectGroupPl1TeachingStaffSummary {
+  readonly teacherCount: number | null;
+  readonly collegeCount: number | null;
+  readonly universityCount: number | null;
+  readonly postgraduateCount: number | null;
+  readonly professionalStandard: SubjectGroupPl1ProfessionalStandardSummary;
+}
+
+export interface SubjectGroupPl1EquipmentItem {
+  readonly name: string;
+  readonly quantity: number | null;
+  readonly experimentPracticeLessons: string;
+  readonly notes: string;
+}
+
+export interface SubjectGroupPl1FacilityItem {
+  readonly name: string;
+  readonly quantity: number | null;
+  readonly usageScope: string;
+  readonly notes: string;
+}
+
+export interface SubjectGroupPl1Situation {
+  readonly classCount: number | null;
+  readonly studentCount: number | null;
+  readonly electiveStudentCount: number | null;
+  readonly teachingStaff: SubjectGroupPl1TeachingStaffSummary;
+  readonly equipment: readonly SubjectGroupPl1EquipmentItem[];
+  readonly facilities: readonly SubjectGroupPl1FacilityItem[];
+}
+
+export interface SubjectGroupPl1DistributionItem {
+  readonly lessonName: string;
+  readonly periods: number;
+  readonly requirements: readonly string[];
+}
+
+export interface SubjectGroupPl1ElectiveTopicItem {
+  readonly topicName: string;
+  readonly periods: number;
+  readonly requirements: readonly string[];
+}
+
+export const subjectGroupPl1PeriodicAssessmentTypes = [
+  'MIDTERM_1',
+  'FINAL_1',
+  'MIDTERM_2',
+  'FINAL_2',
+] as const;
+
+export type SubjectGroupPl1PeriodicAssessmentType =
+  (typeof subjectGroupPl1PeriodicAssessmentTypes)[number];
+
+export interface SubjectGroupPl1PeriodicAssessmentItem {
+  readonly type: SubjectGroupPl1PeriodicAssessmentType;
+  readonly duration: string;
+  readonly timing: string;
+  readonly requirements: readonly string[];
+  readonly format: string;
+}
+
+export interface SubjectGroupPl1Document {
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly situation: SubjectGroupPl1Situation;
+  readonly distribution: readonly SubjectGroupPl1DistributionItem[];
+  readonly electiveTopics: readonly SubjectGroupPl1ElectiveTopicItem[];
+  readonly periodicAssessments: readonly SubjectGroupPl1PeriodicAssessmentItem[];
+  readonly otherContents: readonly string[];
+}
+
+export interface SubjectGroupPlanPl1StructuredContent {
+  readonly schemaVersion: 'PL1/v1';
+  readonly documents: readonly SubjectGroupPl1Document[];
+}
+
+export type SubjectGroupPlanStructuredContent = SubjectGroupPlanPl1StructuredContent;
+
+export interface SubjectGroupPlanStructuredContentSnapshot {
+  readonly subjectGroupPlanId: string;
+  readonly planRevision: number;
+  readonly planStatus: SubjectGroupPlanStatus;
+  readonly structuredContent: SubjectGroupPlanStructuredContent | null;
+}
+
+export type UpdateSubjectGroupPlanStructuredContentRequest =
+  SubjectGroupPlanPl1StructuredContent;
+
 export interface SubjectGroup {
   readonly id: string;
   readonly name: string;
