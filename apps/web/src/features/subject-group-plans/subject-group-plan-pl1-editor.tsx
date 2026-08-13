@@ -72,6 +72,49 @@ type RequirementSuggestionState =
       readonly message: string;
     };
 
+type Pl1DistributionItem = Pl1Document['distribution'][number];
+
+type Pl1RequirementSuggestionDocument =
+  SubjectGroupPlanPl1RequirementSuggestionsSnapshot['documents'][number];
+
+type Pl1RequirementSuggestion =
+  Pl1RequirementSuggestionDocument['distribution'][number];
+
+type Pl1MatchedRequirementSuggestion = Extract<
+  Pl1RequirementSuggestion,
+  { readonly status: 'MATCHED' }
+>;
+
+type RequirementSuggestionResolution =
+  | {
+      readonly status: 'MATCHED';
+      readonly suggestion: Pl1MatchedRequirementSuggestion;
+    }
+  | {
+      readonly status: 'NO_MATCH';
+    }
+  | {
+      readonly status: 'STALE';
+    };
+
+type RequirementReviewState =
+  | {
+      readonly status:
+        | 'idle'
+        | 'accepted'
+        | 'edited'
+        | 'skipped'
+        | 'manual';
+    }
+  | {
+      readonly status: 'editing';
+      readonly draftText: string;
+    };
+
+type RequirementReviewStates = {
+  readonly [key: string]: RequirementReviewState | undefined;
+};
+
 const assessmentTypes: readonly SubjectGroupPl1PeriodicAssessmentType[] = [
   'MIDTERM_1',
   'FINAL_1',
@@ -284,6 +327,86 @@ function getErrorMessage(error: unknown): string {
   return error.message;
 }
 
+function requirementReviewKey(
+  documentIndex: number,
+  distributionIndex: number,
+): string {
+  return `${documentIndex}:${distributionIndex}`;
+}
+
+function resolveRequirementSuggestion(
+  snapshot: SubjectGroupPlanPl1RequirementSuggestionsSnapshot,
+  persistedPlanRevision: number | null,
+  planId: string,
+  document: Pl1Document,
+  documentIndex: number,
+  item: Pl1DistributionItem,
+  distributionIndex: number,
+): RequirementSuggestionResolution {
+  if (
+    snapshot.subjectGroupPlanId !== planId ||
+    snapshot.planRevision !== persistedPlanRevision
+  ) {
+    return {
+      status: 'STALE',
+    };
+  }
+
+  const matchingDocuments = snapshot.documents.filter(
+    (candidate) => candidate.documentIndex === documentIndex,
+  );
+
+  if (matchingDocuments.length !== 1) {
+    return {
+      status: 'STALE',
+    };
+  }
+
+  const suggestionDocument = matchingDocuments[0];
+
+  if (
+    suggestionDocument === undefined ||
+    suggestionDocument.subjectName !== document.subjectName ||
+    suggestionDocument.gradeLevel !== document.gradeLevel
+  ) {
+    return {
+      status: 'STALE',
+    };
+  }
+
+  const matchingSuggestions = suggestionDocument.distribution.filter(
+    (candidate) => candidate.distributionIndex === distributionIndex,
+  );
+
+  if (matchingSuggestions.length !== 1) {
+    return {
+      status: 'STALE',
+    };
+  }
+
+  const suggestion = matchingSuggestions[0];
+
+  if (
+    suggestion === undefined ||
+    suggestion.lessonName !== item.lessonName
+  ) {
+    return {
+      status: 'STALE',
+    };
+  }
+
+  if (suggestion.status === 'NO_MATCH') {
+    return {
+      status: 'NO_MATCH',
+    };
+  }
+
+  return {
+    status: 'MATCHED',
+    suggestion,
+  };
+}
+
 export function SubjectGroupPlanPl1Editor({
   plan,
   aggregation,
@@ -323,6 +446,9 @@ function SubjectGroupPlanPl1EditorStateful({
     useState<RequirementSuggestionState>({
       status: 'loading',
     });
+
+  const [requirementReviewStates, setRequirementReviewStates] =
+    useState<RequirementReviewStates>({});
 
   const editable = plan.status === 'DRAFT';
 
@@ -444,6 +570,239 @@ function SubjectGroupPlanPl1EditorStateful({
     markChanged();
   }
 
+  function setRequirementReviewState(
+    documentIndex: number,
+    distributionIndex: number,
+    state: RequirementReviewState,
+  ) {
+    const key = requirementReviewKey(
+      documentIndex,
+      distributionIndex,
+    );
+
+    setRequirementReviewStates((current) => ({
+      ...current,
+      [key]: state,
+    }));
+  }
+
+  function readMatchedRequirementSuggestion(
+    documentIndex: number,
+    distributionIndex: number,
+  ): Pl1MatchedRequirementSuggestion | null {
+    if (requirementSuggestionState.status !== 'ready') {
+      return null;
+    }
+
+    const document = content.documents[documentIndex];
+
+    if (document === undefined) {
+      return null;
+    }
+
+    const item = document.distribution[distributionIndex];
+
+    if (item === undefined) {
+      return null;
+    }
+
+    const resolution = resolveRequirementSuggestion(
+      requirementSuggestionState.snapshot,
+      persistedPlanRevision,
+      plan.id,
+      document,
+      documentIndex,
+      item,
+      distributionIndex,
+    );
+
+    return resolution.status === 'MATCHED'
+      ? resolution.suggestion
+      : null;
+  }
+
+  function replaceDistributionRequirements(
+    documentIndex: number,
+    distributionIndex: number,
+    requirements: readonly string[],
+  ) {
+    updateDocument(documentIndex, (current) => ({
+      ...current,
+      distribution: current.distribution.map((candidate, index) =>
+        index === distributionIndex
+          ? {
+              ...candidate,
+              requirements: [...requirements],
+            }
+          : candidate,
+      ),
+    }));
+  }
+
+  function handleAcceptRequirementSuggestion(
+    documentIndex: number,
+    distributionIndex: number,
+  ) {
+    if (!editable) {
+      return;
+    }
+
+    const document = content.documents[documentIndex];
+    const item = document?.distribution[distributionIndex];
+
+    if (item === undefined || item.requirements.length > 0) {
+      return;
+    }
+
+    const suggestion = readMatchedRequirementSuggestion(
+      documentIndex,
+      distributionIndex,
+    );
+
+    if (suggestion === null) {
+      return;
+    }
+
+    replaceDistributionRequirements(
+      documentIndex,
+      distributionIndex,
+      suggestion.suggestedRequirements,
+    );
+
+    setRequirementReviewState(
+      documentIndex,
+      distributionIndex,
+      {
+        status: 'accepted',
+      },
+    );
+  }
+
+  function handleStartRequirementSuggestionEdit(
+    documentIndex: number,
+    distributionIndex: number,
+  ) {
+    if (!editable) {
+      return;
+    }
+
+    const suggestion = readMatchedRequirementSuggestion(
+      documentIndex,
+      distributionIndex,
+    );
+
+    if (suggestion === null) {
+      return;
+    }
+
+    setRequirementReviewState(
+      documentIndex,
+      distributionIndex,
+      {
+        status: 'editing',
+        draftText: requirementsToText(
+          suggestion.suggestedRequirements,
+        ),
+      },
+    );
+  }
+
+  function handleCancelRequirementSuggestionEdit(
+    documentIndex: number,
+    distributionIndex: number,
+  ) {
+    const document = content.documents[documentIndex];
+    const item = document?.distribution[distributionIndex];
+
+    setRequirementReviewState(
+      documentIndex,
+      distributionIndex,
+      {
+        status:
+          item !== undefined && item.requirements.length > 0
+            ? 'manual'
+            : 'idle',
+      },
+    );
+  }
+
+  function handleApplyEditedRequirementSuggestion(
+    documentIndex: number,
+    distributionIndex: number,
+  ) {
+    if (!editable) {
+      return;
+    }
+
+    const key = requirementReviewKey(
+      documentIndex,
+      distributionIndex,
+    );
+
+    const reviewState = requirementReviewStates[key];
+
+    if (reviewState?.status !== 'editing') {
+      return;
+    }
+
+    if (
+      readMatchedRequirementSuggestion(
+        documentIndex,
+        distributionIndex,
+      ) === null
+    ) {
+      return;
+    }
+
+    const requirements = textToRequirements(
+      reviewState.draftText,
+    );
+
+    if (
+      requirements.length === 0 ||
+      hasInvalidRequirements(requirements)
+    ) {
+      return;
+    }
+
+    replaceDistributionRequirements(
+      documentIndex,
+      distributionIndex,
+      requirements,
+    );
+
+    setRequirementReviewState(
+      documentIndex,
+      distributionIndex,
+      {
+        status: 'edited',
+      },
+    );
+  }
+
+  function handleSkipRequirementSuggestion(
+    documentIndex: number,
+    distributionIndex: number,
+  ) {
+    if (
+      !editable ||
+      readMatchedRequirementSuggestion(
+        documentIndex,
+        distributionIndex,
+      ) === null
+    ) {
+      return;
+    }
+
+    setRequirementReviewState(
+      documentIndex,
+      distributionIndex,
+      {
+        status: 'skipped',
+      },
+    );
+  }
+
   function updateSituation(
     documentIndex: number,
     updater: (situation: Pl1Situation) => Pl1Situation,
@@ -460,6 +819,8 @@ function SubjectGroupPlanPl1EditorStateful({
     }
 
     setContent(structuredClone(projection));
+
+    setRequirementReviewStates({});
 
     setSaveState({
       status: 'projection-loaded',
@@ -505,6 +866,8 @@ function SubjectGroupPlanPl1EditorStateful({
       );
 
       setPersistedPlanRevision(snapshot.planRevision);
+
+      setRequirementReviewStates({});
 
       setSaveState({
         status: 'saved',
@@ -1239,7 +1602,7 @@ function SubjectGroupPlanPl1EditorStateful({
                         persistedPlanRevision ? (
                         <p className="text-slate-600">
                           Gợi ý khớp với revision của Phụ lục I đã lưu.
-                          Chưa áp dụng nội dung nào vào bản nháp hiện tại.
+                          Tổ trưởng có thể rà soát từng bài trước khi áp dụng.
                         </p>
                       ) : (
                         <p className="font-semibold text-amber-700">
@@ -1271,57 +1634,349 @@ function SubjectGroupPlanPl1EditorStateful({
                     </thead>
 
                     <tbody>
-                      {document.distribution.map((item, itemIndex) => (
-                        <tr key={`distribution-${itemIndex}`}>
-                          <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm font-bold text-slate-500">
-                            {itemIndex + 1}
-                          </td>
+                      {document.distribution.map((item, itemIndex) => {
+                        const reviewKey = requirementReviewKey(
+                          documentIndex,
+                          itemIndex,
+                        );
 
-                          <td className="border-r border-t border-slate-200 px-3 py-3 text-sm font-semibold text-slate-800">
-                            {item.lessonName}
-                          </td>
+                        const reviewState =
+                          requirementReviewStates[reviewKey];
 
-                          <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm text-slate-700">
-                            {item.periods}
-                          </td>
+                        const reviewStatus =
+                          reviewState?.status ?? 'idle';
 
-                          <td className="border-t border-slate-200 p-2">
-                            <textarea
-                              rows={3}
-                              value={requirementsToText(
-                                item.requirements,
+                        const suggestionResolution =
+                          requirementSuggestionState.status === 'ready'
+                            ? resolveRequirementSuggestion(
+                                requirementSuggestionState.snapshot,
+                                persistedPlanRevision,
+                                plan.id,
+                                document,
+                                documentIndex,
+                                item,
+                                itemIndex,
+                              )
+                            : null;
+
+                        const editingRequirements =
+                          reviewState?.status === 'editing'
+                            ? textToRequirements(
+                                reviewState.draftText,
+                              )
+                            : [];
+
+                        const canApplyEditedRequirements =
+                          editingRequirements.length > 0 &&
+                          !hasInvalidRequirements(
+                            editingRequirements,
+                          );
+
+                        const showReviewActions =
+                          reviewStatus === 'idle' ||
+                          reviewStatus === 'manual';
+
+                        return (
+                          <tr key={`distribution-${itemIndex}`}>
+                            <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm font-bold text-slate-500">
+                              {itemIndex + 1}
+                            </td>
+
+                            <td className="border-r border-t border-slate-200 px-3 py-3 text-sm font-semibold text-slate-800">
+                              {item.lessonName}
+                            </td>
+
+                            <td className="border-r border-t border-slate-200 px-3 py-3 text-center text-sm text-slate-700">
+                              {item.periods}
+                            </td>
+
+                            <td className="border-t border-slate-200 p-2">
+                              <textarea
+                                rows={3}
+                                value={requirementsToText(
+                                  item.requirements,
+                                )}
+                                disabled={
+                                  !editable ||
+                                  reviewStatus === 'editing'
+                                }
+                                placeholder="Mỗi yêu cầu cần đạt trên một dòng"
+                                onChange={(event) => {
+                                  updateDocument(
+                                    documentIndex,
+                                    (current) => ({
+                                      ...current,
+                                      distribution:
+                                        current.distribution.map(
+                                          (candidate, index) =>
+                                            index === itemIndex
+                                              ? {
+                                                  ...candidate,
+                                                  requirements:
+                                                    textToRequirements(
+                                                      event.target
+                                                        .value,
+                                                    ),
+                                                }
+                                              : candidate,
+                                        ),
+                                    }),
+                                  );
+
+                                  setRequirementReviewState(
+                                    documentIndex,
+                                    itemIndex,
+                                    {
+                                      status: 'manual',
+                                    },
+                                  );
+                                }}
+                                className={[
+                                  fieldClassName(
+                                    editable &&
+                                      reviewStatus !== 'editing',
+                                  ),
+                                  'min-h-[84px] resize-y',
+                                ].join(' ')}
+                              />
+
+                              {suggestionResolution?.status ===
+                                'STALE' && (
+                                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
+                                  Gợi ý không còn khớp chính xác với
+                                  bài học này. Hãy tải lại Phụ lục I
+                                  trước khi áp dụng.
+                                </div>
                               )}
-                              disabled={!editable}
-                              placeholder="Mỗi yêu cầu cần đạt trên một dòng"
-                              onChange={(event) => {
-                                updateDocument(
-                                  documentIndex,
-                                  (current) => ({
-                                    ...current,
-                                    distribution:
-                                      current.distribution.map(
-                                        (candidate, index) =>
-                                          index === itemIndex
-                                            ? {
-                                                ...candidate,
-                                                requirements:
-                                                  textToRequirements(
-                                                    event.target.value,
-                                                  ),
-                                              }
-                                            : candidate,
+
+                              {suggestionResolution?.status ===
+                                'NO_MATCH' && (
+                                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-500">
+                                  Kho tri thức chưa có gợi ý Yêu cầu
+                                  cần đạt khớp chính xác với bài học
+                                  này.
+                                </div>
+                              )}
+
+                              {suggestionResolution?.status ===
+                                'MATCHED' && (
+                                <div className="mt-2 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3">
+                                  <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                      <p className="text-xs font-black text-indigo-800">
+                                        {
+                                          suggestionResolution
+                                            .suggestion
+                                            .knowledgeCardId
+                                        }{' '}
+                                        ·{' '}
+                                        {
+                                          suggestionResolution
+                                            .suggestion.topicCode
+                                        }
+                                      </p>
+
+                                      <p className="mt-1 text-xs leading-5 text-slate-600">
+                                        {
+                                          suggestionResolution
+                                            .suggestion.topicName
+                                        }{' '}
+                                        —{' '}
+                                        {
+                                          suggestionResolution
+                                            .suggestion.contentName
+                                        }
+                                      </p>
+                                    </div>
+
+                                    {reviewStatus === 'accepted' && (
+                                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                                        Đã chấp nhận
+                                      </span>
+                                    )}
+
+                                    {reviewStatus === 'edited' && (
+                                      <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">
+                                        Đã chỉnh sửa
+                                      </span>
+                                    )}
+
+                                    {reviewStatus === 'skipped' && (
+                                      <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-600">
+                                        Đã bỏ qua
+                                      </span>
+                                    )}
+
+                                    {reviewStatus === 'manual' && (
+                                      <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-700">
+                                        Đã thay đổi thủ công
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-slate-700">
+                                    {suggestionResolution.suggestion.suggestedRequirements.map(
+                                      (requirement, requirementIndex) => (
+                                        <li
+                                          key={`${reviewKey}:suggestion:${requirementIndex}`}
+                                        >
+                                          {requirement}
+                                        </li>
                                       ),
-                                  }),
-                                );
-                              }}
-                              className={[
-                                fieldClassName(editable),
-                                'min-h-[84px] resize-y',
-                              ].join(' ')}
-                            />
-                          </td>
-                        </tr>
-                      ))}
+                                    )}
+                                  </ul>
+
+                                  <p className="mt-2 text-[11px] leading-4 text-slate-500">
+                                    Nguồn:{' '}
+                                    {
+                                      suggestionResolution.suggestion
+                                        .source.title
+                                    }{' '}
+                                    · trang{' '}
+                                    {
+                                      suggestionResolution.suggestion
+                                        .source.pageFrom
+                                    }
+                                    –
+                                    {
+                                      suggestionResolution.suggestion
+                                        .source.pageTo
+                                    }
+                                  </p>
+
+                                  {reviewState?.status ===
+                                    'editing' ? (
+                                    <div className="mt-3 rounded-xl border border-blue-200 bg-white p-3">
+                                      <p className="text-xs font-bold text-blue-800">
+                                        Chỉnh sửa gợi ý trước khi áp
+                                        dụng vào bản nháp
+                                      </p>
+
+                                      <textarea
+                                        rows={4}
+                                        value={reviewState.draftText}
+                                        disabled={!editable}
+                                        onChange={(event) => {
+                                          setRequirementReviewState(
+                                            documentIndex,
+                                            itemIndex,
+                                            {
+                                              status: 'editing',
+                                              draftText:
+                                                event.target.value,
+                                            },
+                                          );
+                                        }}
+                                        className={[
+                                          fieldClassName(editable),
+                                          'mt-2 min-h-[96px] resize-y',
+                                        ].join(' ')}
+                                      />
+
+                                      <div className="mt-2 flex flex-wrap gap-2">
+                                        <button
+                                          type="button"
+                                          disabled={
+                                            !editable ||
+                                            !canApplyEditedRequirements
+                                          }
+                                          onClick={() => {
+                                            handleApplyEditedRequirementSuggestion(
+                                              documentIndex,
+                                              itemIndex,
+                                            );
+                                          }}
+                                          className="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                          Áp dụng chỉnh sửa
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          disabled={!editable}
+                                          onClick={() => {
+                                            handleCancelRequirementSuggestionEdit(
+                                              documentIndex,
+                                              itemIndex,
+                                            );
+                                          }}
+                                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 disabled:opacity-50"
+                                        >
+                                          Hủy
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    showReviewActions && (
+                                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                                        <button
+                                          type="button"
+                                          disabled={
+                                            !editable ||
+                                            item.requirements
+                                              .length > 0
+                                          }
+                                          title={
+                                            item.requirements
+                                              .length > 0
+                                              ? 'Yêu cầu cần đạt hiện đã có nội dung. Dùng Chỉnh sửa nếu muốn áp dụng gợi ý.'
+                                              : undefined
+                                          }
+                                          onClick={() => {
+                                            handleAcceptRequirementSuggestion(
+                                              documentIndex,
+                                              itemIndex,
+                                            );
+                                          }}
+                                          className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                                        >
+                                          Chấp nhận
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          disabled={!editable}
+                                          onClick={() => {
+                                            handleStartRequirementSuggestionEdit(
+                                              documentIndex,
+                                              itemIndex,
+                                            );
+                                          }}
+                                          className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700 disabled:opacity-50"
+                                        >
+                                          Chỉnh sửa
+                                        </button>
+
+                                        <button
+                                          type="button"
+                                          disabled={!editable}
+                                          onClick={() => {
+                                            handleSkipRequirementSuggestion(
+                                              documentIndex,
+                                              itemIndex,
+                                            );
+                                          }}
+                                          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 disabled:opacity-50"
+                                        >
+                                          Bỏ qua
+                                        </button>
+
+                                        {item.requirements.length >
+                                          0 && (
+                                          <span className="text-[11px] leading-4 text-slate-500">
+                                            Chấp nhận bị khóa để tránh
+                                            ghi đè nội dung hiện có.
+                                          </span>
+                                        )}
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -1775,9 +2430,9 @@ function SubjectGroupPlanPl1EditorStateful({
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-3xl text-xs leading-5 text-slate-400">
-          Yêu cầu cần đạt hiện do Tổ trưởng nhập hoặc rà soát thủ
-          công. Nguồn RAG sẽ được kết nối ở bước riêng và chỉ cung
-          cấp đề xuất có căn cứ.
+          Gợi ý Yêu cầu cần đạt chỉ hỗ trợ Tổ trưởng rà soát.
+          Chấp nhận, chỉnh sửa hoặc bỏ qua chỉ thay bản nháp trong
+          trình duyệt; PostgreSQL chỉ cập nhật khi bấm “Lưu Phụ lục I”.
         </p>
 
         <button
