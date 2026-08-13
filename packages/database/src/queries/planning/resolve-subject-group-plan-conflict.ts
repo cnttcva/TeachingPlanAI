@@ -42,26 +42,12 @@ export type ResolveSubjectGroupPlanConflictResult =
       readonly educationPlanId: string;
     };
 
-function createContentFingerprint(
+export function createPl1RelevantFingerprint(
   content: NonNullable<typeof educationPlans.$inferSelect.structuredContent>,
 ): string {
   return JSON.stringify([
-    content.schemaVersion,
-    content.distribution.map((item) => [
-      item.lessonName,
-      item.periods,
-      item.timing,
-      item.teachingEquipment,
-      item.teachingLocation,
-    ]),
-    content.electiveTopics.map((item) => [
-      item.topicName,
-      item.periods,
-      item.timing,
-      item.teachingEquipment,
-      item.teachingLocation,
-    ]),
-    [...content.otherDuties],
+    content.distribution.map((item) => [item.lessonName, item.periods]),
+    content.electiveTopics.map((item) => [item.topicName, item.periods]),
   ]);
 }
 
@@ -199,7 +185,7 @@ export async function resolveSubjectGroupPlanConflict(
     }
 
     const fingerprints = new Set(
-      groupSources.map((source) => createContentFingerprint(source.structuredContent)),
+      groupSources.map((source) => createPl1RelevantFingerprint(source.structuredContent)),
     );
 
     if (fingerprints.size <= 1) {
