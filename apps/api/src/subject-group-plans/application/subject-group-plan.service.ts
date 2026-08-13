@@ -1,6 +1,7 @@
 import type {
   SubjectGroupPlan,
   SubjectGroupPlanDetail,
+  SubjectGroupPlanPl1RequirementSuggestionsSnapshot,
   SubjectGroupPlanSource,
   SubjectGroupPlanStructuredContent,
   SubjectGroupPlanStructuredContentSnapshot,
@@ -14,6 +15,7 @@ import {
 } from '../../current-context/application/current-context.service';
 import type { CurrentContextService } from '../../current-context/application/current-context.service';
 import type { SubjectGroupPlanRepository } from './subject-group-plan.repository-port';
+import { matchSubjectGroupPlanPl1RequirementKnowledge } from './subject-group-plan-pl1-requirement-knowledge';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -98,11 +100,7 @@ function hasExactKeys(record: UnknownRecord, expectedKeys: readonly string[]): b
   );
 }
 
-function readArray(
-  record: UnknownRecord,
-  key: string,
-  maximumLength: number,
-): readonly unknown[] {
+function readArray(record: UnknownRecord, key: string, maximumLength: number): readonly unknown[] {
   const value = record[key];
 
   if (!Array.isArray(value) || value.length > maximumLength) {
@@ -132,11 +130,7 @@ function readRequiredStructuredString(
   return normalized;
 }
 
-function readStructuredString(
-  record: UnknownRecord,
-  key: string,
-  maximumLength: number,
-): string {
+function readStructuredString(record: UnknownRecord, key: string, maximumLength: number): string {
   const value = record[key];
 
   if (typeof value !== 'string') {
@@ -187,21 +181,14 @@ function readPeriods(record: UnknownRecord): number {
 }
 
 function readRequirements(record: UnknownRecord): readonly string[] {
-  return readArray(
-    record,
-    'requirements',
-    subjectGroupPl1MaximumItems,
-  ).map((value) => {
+  return readArray(record, 'requirements', subjectGroupPl1MaximumItems).map((value) => {
     if (typeof value !== 'string') {
       throw new SubjectGroupPlanValidationError();
     }
 
     const normalized = value.trim();
 
-    if (
-      normalized.length === 0 ||
-      normalized.length > subjectGroupPl1MaximumTextLength
-    ) {
+    if (normalized.length === 0 || normalized.length > subjectGroupPl1MaximumTextLength) {
       throw new SubjectGroupPlanValidationError();
     }
 
@@ -209,15 +196,10 @@ function readRequirements(record: UnknownRecord): readonly string[] {
   });
 }
 
-function parseProfessionalStandard(record: UnknownRecord): Pl1Situation['teachingStaff']['professionalStandard'] {
-  if (
-    !hasExactKeys(record, [
-      'fair',
-      'good',
-      'satisfactory',
-      'unsatisfactory',
-    ])
-  ) {
+function parseProfessionalStandard(
+  record: UnknownRecord,
+): Pl1Situation['teachingStaff']['professionalStandard'] {
+  if (!hasExactKeys(record, ['fair', 'good', 'satisfactory', 'unsatisfactory'])) {
     throw new SubjectGroupPlanValidationError();
   }
 
@@ -249,75 +231,40 @@ function parseTeachingStaff(value: unknown): Pl1Situation['teachingStaff'] {
     collegeCount: readNullableCount(value, 'collegeCount'),
     universityCount: readNullableCount(value, 'universityCount'),
     postgraduateCount: readNullableCount(value, 'postgraduateCount'),
-    professionalStandard: parseProfessionalStandard(
-      value['professionalStandard'],
-    ),
+    professionalStandard: parseProfessionalStandard(value['professionalStandard']),
   };
 }
 
 function parseEquipmentItem(value: unknown): Pl1EquipmentItem {
   if (
     !isRecord(value) ||
-    !hasExactKeys(value, [
-      'experimentPracticeLessons',
-      'name',
-      'notes',
-      'quantity',
-    ])
+    !hasExactKeys(value, ['experimentPracticeLessons', 'name', 'notes', 'quantity'])
   ) {
     throw new SubjectGroupPlanValidationError();
   }
 
   return {
-    name: readRequiredStructuredString(
-      value,
-      'name',
-      subjectGroupPl1MaximumNameLength,
-    ),
+    name: readRequiredStructuredString(value, 'name', subjectGroupPl1MaximumNameLength),
     quantity: readNullableCount(value, 'quantity'),
     experimentPracticeLessons: readStructuredString(
       value,
       'experimentPracticeLessons',
       subjectGroupPl1MaximumTextLength,
     ),
-    notes: readStructuredString(
-      value,
-      'notes',
-      subjectGroupPl1MaximumTextLength,
-    ),
+    notes: readStructuredString(value, 'notes', subjectGroupPl1MaximumTextLength),
   };
 }
 
 function parseFacilityItem(value: unknown): Pl1FacilityItem {
-  if (
-    !isRecord(value) ||
-    !hasExactKeys(value, [
-      'name',
-      'notes',
-      'quantity',
-      'usageScope',
-    ])
-  ) {
+  if (!isRecord(value) || !hasExactKeys(value, ['name', 'notes', 'quantity', 'usageScope'])) {
     throw new SubjectGroupPlanValidationError();
   }
 
   return {
-    name: readRequiredStructuredString(
-      value,
-      'name',
-      subjectGroupPl1MaximumNameLength,
-    ),
+    name: readRequiredStructuredString(value, 'name', subjectGroupPl1MaximumNameLength),
     quantity: readNullableCount(value, 'quantity'),
-    usageScope: readStructuredString(
-      value,
-      'usageScope',
-      subjectGroupPl1MaximumTextLength,
-    ),
-    notes: readStructuredString(
-      value,
-      'notes',
-      subjectGroupPl1MaximumTextLength,
-    ),
+    usageScope: readStructuredString(value, 'usageScope', subjectGroupPl1MaximumTextLength),
+    notes: readStructuredString(value, 'notes', subjectGroupPl1MaximumTextLength),
   };
 }
 
@@ -339,73 +286,38 @@ function parseSituation(value: unknown): Pl1Situation {
   return {
     classCount: readNullableCount(value, 'classCount'),
     studentCount: readNullableCount(value, 'studentCount'),
-    electiveStudentCount: readNullableCount(
-      value,
-      'electiveStudentCount',
-    ),
+    electiveStudentCount: readNullableCount(value, 'electiveStudentCount'),
     teachingStaff: parseTeachingStaff(value['teachingStaff']),
-    equipment: readArray(
-      value,
-      'equipment',
-      subjectGroupPl1MaximumItems,
-    ).map(parseEquipmentItem),
-    facilities: readArray(
-      value,
-      'facilities',
-      subjectGroupPl1MaximumItems,
-    ).map(parseFacilityItem),
+    equipment: readArray(value, 'equipment', subjectGroupPl1MaximumItems).map(parseEquipmentItem),
+    facilities: readArray(value, 'facilities', subjectGroupPl1MaximumItems).map(parseFacilityItem),
   };
 }
 
 function parseDistributionItem(value: unknown): Pl1DistributionItem {
-  if (
-    !isRecord(value) ||
-    !hasExactKeys(value, [
-      'lessonName',
-      'periods',
-      'requirements',
-    ])
-  ) {
+  if (!isRecord(value) || !hasExactKeys(value, ['lessonName', 'periods', 'requirements'])) {
     throw new SubjectGroupPlanValidationError();
   }
 
   return {
-    lessonName: readRequiredStructuredString(
-      value,
-      'lessonName',
-      subjectGroupPl1MaximumNameLength,
-    ),
+    lessonName: readRequiredStructuredString(value, 'lessonName', subjectGroupPl1MaximumNameLength),
     periods: readPeriods(value),
     requirements: readRequirements(value),
   };
 }
 
 function parseElectiveTopicItem(value: unknown): Pl1ElectiveTopicItem {
-  if (
-    !isRecord(value) ||
-    !hasExactKeys(value, [
-      'periods',
-      'requirements',
-      'topicName',
-    ])
-  ) {
+  if (!isRecord(value) || !hasExactKeys(value, ['periods', 'requirements', 'topicName'])) {
     throw new SubjectGroupPlanValidationError();
   }
 
   return {
-    topicName: readRequiredStructuredString(
-      value,
-      'topicName',
-      subjectGroupPl1MaximumNameLength,
-    ),
+    topicName: readRequiredStructuredString(value, 'topicName', subjectGroupPl1MaximumNameLength),
     periods: readPeriods(value),
     requirements: readRequirements(value),
   };
 }
 
-function readPeriodicAssessmentType(
-  record: UnknownRecord,
-): Pl1PeriodicAssessmentItem['type'] {
+function readPeriodicAssessmentType(record: UnknownRecord): Pl1PeriodicAssessmentItem['type'] {
   const value = record['type'];
 
   if (
@@ -420,59 +332,32 @@ function readPeriodicAssessmentType(
   return value;
 }
 
-function parsePeriodicAssessmentItem(
-  value: unknown,
-): Pl1PeriodicAssessmentItem {
+function parsePeriodicAssessmentItem(value: unknown): Pl1PeriodicAssessmentItem {
   if (
     !isRecord(value) ||
-    !hasExactKeys(value, [
-      'duration',
-      'format',
-      'requirements',
-      'timing',
-      'type',
-    ])
+    !hasExactKeys(value, ['duration', 'format', 'requirements', 'timing', 'type'])
   ) {
     throw new SubjectGroupPlanValidationError();
   }
 
   return {
     type: readPeriodicAssessmentType(value),
-    duration: readStructuredString(
-      value,
-      'duration',
-      subjectGroupPl1MaximumTextLength,
-    ),
-    timing: readStructuredString(
-      value,
-      'timing',
-      subjectGroupPl1MaximumTextLength,
-    ),
+    duration: readStructuredString(value, 'duration', subjectGroupPl1MaximumTextLength),
+    timing: readStructuredString(value, 'timing', subjectGroupPl1MaximumTextLength),
     requirements: readRequirements(value),
-    format: readStructuredString(
-      value,
-      'format',
-      subjectGroupPl1MaximumTextLength,
-    ),
+    format: readStructuredString(value, 'format', subjectGroupPl1MaximumTextLength),
   };
 }
 
 function parseOtherContents(record: UnknownRecord): readonly string[] {
-  return readArray(
-    record,
-    'otherContents',
-    subjectGroupPl1MaximumItems,
-  ).map((value) => {
+  return readArray(record, 'otherContents', subjectGroupPl1MaximumItems).map((value) => {
     if (typeof value !== 'string') {
       throw new SubjectGroupPlanValidationError();
     }
 
     const normalized = value.trim();
 
-    if (
-      normalized.length === 0 ||
-      normalized.length > subjectGroupPl1MaximumTextLength
-    ) {
+    if (normalized.length === 0 || normalized.length > subjectGroupPl1MaximumTextLength) {
       throw new SubjectGroupPlanValidationError();
     }
 
@@ -507,46 +392,32 @@ function parsePl1Document(value: unknown): Pl1Document {
     throw new SubjectGroupPlanValidationError();
   }
 
-  const periodicAssessments = readArray(
-    value,
-    'periodicAssessments',
-    4,
-  ).map(parsePeriodicAssessmentItem);
-
-  const assessmentTypes = new Set(
-    periodicAssessments.map((item) => item.type),
+  const periodicAssessments = readArray(value, 'periodicAssessments', 4).map(
+    parsePeriodicAssessmentItem,
   );
+
+  const assessmentTypes = new Set(periodicAssessments.map((item) => item.type));
 
   if (assessmentTypes.size !== periodicAssessments.length) {
     throw new SubjectGroupPlanValidationError();
   }
 
   return {
-    subjectName: readRequiredStructuredString(
-      value,
-      'subjectName',
-      160,
-    ),
+    subjectName: readRequiredStructuredString(value, 'subjectName', 160),
     gradeLevel,
     situation: parseSituation(value['situation']),
-    distribution: readArray(
-      value,
-      'distribution',
-      subjectGroupPl1MaximumItems,
-    ).map(parseDistributionItem),
-    electiveTopics: readArray(
-      value,
-      'electiveTopics',
-      subjectGroupPl1MaximumItems,
-    ).map(parseElectiveTopicItem),
+    distribution: readArray(value, 'distribution', subjectGroupPl1MaximumItems).map(
+      parseDistributionItem,
+    ),
+    electiveTopics: readArray(value, 'electiveTopics', subjectGroupPl1MaximumItems).map(
+      parseElectiveTopicItem,
+    ),
     periodicAssessments,
     otherContents: parseOtherContents(value),
   };
 }
 
-function parseStructuredContentRequest(
-  value: unknown,
-): SubjectGroupPlanStructuredContent {
+function parseStructuredContentRequest(value: unknown): SubjectGroupPlanStructuredContent {
   if (
     !isRecord(value) ||
     !hasExactKeys(value, ['documents', 'schemaVersion']) ||
@@ -555,19 +426,14 @@ function parseStructuredContentRequest(
     throw new SubjectGroupPlanValidationError();
   }
 
-  const documents = readArray(
-    value,
-    'documents',
-    subjectGroupPl1MaximumDocuments,
-  ).map(parsePl1Document);
+  const documents = readArray(value, 'documents', subjectGroupPl1MaximumDocuments).map(
+    parsePl1Document,
+  );
 
   const documentKeys = new Set<string>();
 
   for (const document of documents) {
-    const key = JSON.stringify([
-      document.subjectName,
-      document.gradeLevel,
-    ]);
+    const key = JSON.stringify([document.subjectName, document.gradeLevel]);
 
     if (documentKeys.has(key)) {
       throw new SubjectGroupPlanValidationError();
@@ -703,9 +569,7 @@ export class SubjectGroupPlanService {
     principal: AuthenticatedPrincipal,
     subjectGroupPlanId: string,
   ): Promise<SubjectGroupPlanStructuredContentSnapshot> {
-    const validatedSubjectGroupPlanId = validateUuid(
-      subjectGroupPlanId,
-    );
+    const validatedSubjectGroupPlanId = validateUuid(subjectGroupPlanId);
 
     await this.requireSubjectGroupLeader(principal);
 
@@ -722,14 +586,62 @@ export class SubjectGroupPlanService {
     return snapshot;
   }
 
+  async getPl1RequirementSuggestions(
+    principal: AuthenticatedPrincipal,
+    subjectGroupPlanId: string,
+  ): Promise<SubjectGroupPlanPl1RequirementSuggestionsSnapshot> {
+    const snapshot = await this.getStructuredContent(principal, subjectGroupPlanId);
+
+    const documents =
+      snapshot.structuredContent?.documents.map((document, documentIndex) => ({
+        documentIndex,
+        subjectName: document.subjectName,
+        gradeLevel: document.gradeLevel,
+        distribution: document.distribution.map((item, distributionIndex) => {
+          const match = matchSubjectGroupPlanPl1RequirementKnowledge({
+            subjectName: document.subjectName,
+            gradeLevel: document.gradeLevel,
+            lessonName: item.lessonName,
+          });
+
+          if (match.status === 'NO_MATCH') {
+            return {
+              distributionIndex,
+              lessonName: item.lessonName,
+              status: 'NO_MATCH' as const,
+            };
+          }
+
+          return {
+            distributionIndex,
+            lessonName: item.lessonName,
+            status: 'MATCHED' as const,
+            knowledgeCardId: match.card.id,
+            matchedBy: match.matchedBy,
+            matchedText: match.matchedText,
+            topicCode: match.card.topicCode,
+            topicName: match.card.topicName,
+            contentName: match.card.contentName,
+            suggestedRequirements: match.card.suggestedRequirements,
+            source: match.card.source,
+          };
+        }),
+      })) ?? [];
+
+    return {
+      subjectGroupPlanId: snapshot.subjectGroupPlanId,
+      planRevision: snapshot.planRevision,
+      planStatus: snapshot.planStatus,
+      documents,
+    };
+  }
+
   async updateStructuredContent(
     principal: AuthenticatedPrincipal,
     subjectGroupPlanId: string,
     request: unknown,
   ): Promise<SubjectGroupPlanStructuredContentSnapshot> {
-    const validatedSubjectGroupPlanId = validateUuid(
-      subjectGroupPlanId,
-    );
+    const validatedSubjectGroupPlanId = validateUuid(subjectGroupPlanId);
 
     const structuredContent = parseStructuredContentRequest(request);
 

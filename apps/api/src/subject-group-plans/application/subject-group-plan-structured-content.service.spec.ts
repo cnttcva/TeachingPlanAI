@@ -23,8 +23,7 @@ const principal: AuthenticatedPrincipal = {
   schoolUnitId: '10000000-0000-4000-8000-000000000004',
 };
 
-const subjectGroupPlanId =
-  '30000000-0000-4000-8000-000000000001';
+const subjectGroupPlanId = '30000000-0000-4000-8000-000000000001';
 
 const structuredContent: SubjectGroupPlanStructuredContent = {
   schemaVersion: 'PL1/v1',
@@ -84,9 +83,7 @@ function createHarness() {
     updateStructuredContent,
   } as unknown as SubjectGroupPlanRepository;
 
-  const requireAnyActiveRoleForIdentity = jest
-    .fn()
-    .mockResolvedValue({});
+  const requireAnyActiveRoleForIdentity = jest.fn().mockResolvedValue({});
 
   const currentContextService = {
     requireAnyActiveRoleForIdentity,
@@ -95,11 +92,7 @@ function createHarness() {
   const now = new Date('2026-08-13T02:30:00.000Z');
 
   return {
-    service: new SubjectGroupPlanService(
-      repository,
-      currentContextService,
-      () => now,
-    ),
+    service: new SubjectGroupPlanService(repository, currentContextService, () => now),
     readStructuredContent,
     updateStructuredContent,
     requireAnyActiveRoleForIdentity,
@@ -114,10 +107,7 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
     harness.readStructuredContent.mockResolvedValue(snapshot);
 
     await expect(
-      harness.service.getStructuredContent(
-        principal,
-        subjectGroupPlanId,
-      ),
+      harness.service.getStructuredContent(principal, subjectGroupPlanId),
     ).resolves.toEqual(snapshot);
 
     expect(harness.readStructuredContent).toHaveBeenCalledWith({
@@ -135,27 +125,22 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
       snapshot,
     });
 
-    await harness.service.updateStructuredContent(
-      principal,
-      subjectGroupPlanId,
-      {
-        ...structuredContent,
-        documents: [
-          {
-            ...structuredContent.documents[0],
-            subjectName: '  Tin học  ',
-            distribution: [
-              {
-                lessonName:
-                  '  Bài 1. Tìm kiếm thông tin trên Internet  ',
-                periods: 2,
-                requirements: [],
-              },
-            ],
-          },
-        ],
-      },
-    );
+    await harness.service.updateStructuredContent(principal, subjectGroupPlanId, {
+      ...structuredContent,
+      documents: [
+        {
+          ...structuredContent.documents[0],
+          subjectName: '  Tin học  ',
+          distribution: [
+            {
+              lessonName: '  Bài 1. Tìm kiếm thông tin trên Internet  ',
+              periods: 2,
+              requirements: [],
+            },
+          ],
+        },
+      ],
+    });
 
     expect(harness.updateStructuredContent).toHaveBeenCalledWith({
       schoolUnitId: principal.schoolUnitId,
@@ -170,25 +155,17 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
     const harness = createHarness();
 
     await expect(
-      harness.service.updateStructuredContent(
-        principal,
-        subjectGroupPlanId,
-        {
-          ...structuredContent,
-          schemaVersion: 'PL1/v2',
-        },
-      ),
+      harness.service.updateStructuredContent(principal, subjectGroupPlanId, {
+        ...structuredContent,
+        schemaVersion: 'PL1/v2',
+      }),
     ).rejects.toBeInstanceOf(SubjectGroupPlanValidationError);
 
     await expect(
-      harness.service.updateStructuredContent(
-        principal,
-        subjectGroupPlanId,
-        {
-          ...structuredContent,
-          browserSelectedSchoolUnitId: 'malicious',
-        },
-      ),
+      harness.service.updateStructuredContent(principal, subjectGroupPlanId, {
+        ...structuredContent,
+        browserSelectedSchoolUnitId: 'malicious',
+      }),
     ).rejects.toBeInstanceOf(SubjectGroupPlanValidationError);
 
     expect(harness.updateStructuredContent).not.toHaveBeenCalled();
@@ -199,14 +176,10 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
     const document = structuredContent.documents[0];
 
     await expect(
-      harness.service.updateStructuredContent(
-        principal,
-        subjectGroupPlanId,
-        {
-          schemaVersion: 'PL1/v1',
-          documents: [document, document],
-        },
-      ),
+      harness.service.updateStructuredContent(principal, subjectGroupPlanId, {
+        schemaVersion: 'PL1/v1',
+        documents: [document, document],
+      }),
     ).rejects.toBeInstanceOf(SubjectGroupPlanValidationError);
 
     expect(harness.updateStructuredContent).not.toHaveBeenCalled();
@@ -220,21 +193,13 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
     });
 
     await expect(
-      harness.service.updateStructuredContent(
-        principal,
-        subjectGroupPlanId,
-        structuredContent,
-      ),
+      harness.service.updateStructuredContent(principal, subjectGroupPlanId, structuredContent),
     ).rejects.toMatchObject({
       reason: 'PLAN_NOT_DRAFT',
     });
 
     await expect(
-      harness.service.updateStructuredContent(
-        principal,
-        subjectGroupPlanId,
-        structuredContent,
-      ),
+      harness.service.updateStructuredContent(principal, subjectGroupPlanId, structuredContent),
     ).rejects.toBeInstanceOf(SubjectGroupPlanConflictError);
   });
 
@@ -246,10 +211,7 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
     );
 
     await expect(
-      harness.service.getStructuredContent(
-        principal,
-        subjectGroupPlanId,
-      ),
+      harness.service.getStructuredContent(principal, subjectGroupPlanId),
     ).rejects.toBeInstanceOf(SubjectGroupPlanForbiddenError);
 
     expect(harness.readStructuredContent).not.toHaveBeenCalled();
@@ -259,14 +221,113 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
     const harness = createHarness();
 
     await expect(
-      harness.service.getStructuredContent(
-        principal,
-        'not-a-uuid',
-      ),
+      harness.service.getStructuredContent(principal, 'not-a-uuid'),
     ).rejects.toBeInstanceOf(SubjectGroupPlanValidationError);
 
+    expect(harness.requireAnyActiveRoleForIdentity).not.toHaveBeenCalled();
+  });
+  it('returns current-revision deterministic requirement suggestions without persisting them', async () => {
+    const harness = createHarness();
+
+    const document = structuredContent.documents[0];
+
+    if (document === undefined) {
+      throw new Error('Expected PL I document fixture.');
+    }
+
+    harness.readStructuredContent.mockResolvedValue({
+      ...snapshot,
+      structuredContent: {
+        schemaVersion: 'PL1/v1',
+        documents: [
+          {
+            ...document,
+            distribution: [
+              {
+                lessonName: 'Bài 1. Tìm kiếm thông tin trên Internet',
+                periods: 2,
+                requirements: [],
+              },
+              {
+                lessonName: 'Bài 2. Đánh giá thông tin trên Internet',
+                periods: 2,
+                requirements: [],
+              },
+              {
+                lessonName: 'Bài 3. Chia sẻ thông tin an toàn',
+                periods: 2,
+                requirements: [],
+              },
+              {
+                lessonName: 'Bài 99. Nội dung chưa có trong kho tri thức',
+                periods: 1,
+                requirements: [],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const result = await harness.service.getPl1RequirementSuggestions(
+      principal,
+      subjectGroupPlanId,
+    );
+
+    expect(result.subjectGroupPlanId).toBe(subjectGroupPlanId);
+    expect(result.planRevision).toBe(2);
+    expect(result.planStatus).toBe('DRAFT');
+
     expect(
-      harness.requireAnyActiveRoleForIdentity,
-    ).not.toHaveBeenCalled();
+      result.documents[0]?.distribution.map((item) => ({
+        lessonName: item.lessonName,
+        status: item.status,
+        knowledgeCardId: item.status === 'MATCHED' ? item.knowledgeCardId : null,
+      })),
+    ).toEqual([
+      {
+        lessonName: 'Bài 1. Tìm kiếm thông tin trên Internet',
+        status: 'MATCHED',
+        knowledgeCardId: 'TH6-C1',
+      },
+      {
+        lessonName: 'Bài 2. Đánh giá thông tin trên Internet',
+        status: 'MATCHED',
+        knowledgeCardId: 'TH6-C1',
+      },
+      {
+        lessonName: 'Bài 3. Chia sẻ thông tin an toàn',
+        status: 'MATCHED',
+        knowledgeCardId: 'TH6-D1',
+      },
+      {
+        lessonName: 'Bài 99. Nội dung chưa có trong kho tri thức',
+        status: 'NO_MATCH',
+        knowledgeCardId: null,
+      },
+    ]);
+
+    const secondSuggestion = result.documents[0]?.distribution[1];
+
+    expect(secondSuggestion?.status).toBe('MATCHED');
+
+    if (secondSuggestion === undefined || secondSuggestion.status !== 'MATCHED') {
+      throw new Error('Expected matched lesson 2 suggestion.');
+    }
+
+    expect(secondSuggestion.suggestedRequirements).toHaveLength(3);
+
+    const combinedRequirements = secondSuggestion.suggestedRequirements.join(' ');
+
+    expect(combinedRequirements).not.toContain('độ tin cậy');
+    expect(combinedRequirements).not.toContain('chất lượng thông tin');
+
+    expect(harness.readStructuredContent).toHaveBeenCalledWith({
+      schoolUnitId: principal.schoolUnitId,
+      actorMembershipId: principal.schoolUnitMembershipId,
+      subjectGroupPlanId,
+    });
+
+    expect(harness.updateStructuredContent).not.toHaveBeenCalled();
   });
 });

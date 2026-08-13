@@ -3,6 +3,7 @@ import type {
   CreateSubjectGroupPlanRequest,
   SubjectGroupPlan,
   SubjectGroupPlanDetail,
+  SubjectGroupPlanPl1RequirementSuggestionsSnapshot,
   SubjectGroupPlanSource,
   SubjectGroupPlanStructuredContentSnapshot,
   UpdateSubjectGroupPlanStructuredContentRequest,
@@ -129,6 +130,36 @@ export class SubjectGroupPlanController {
     }
   }
 
+  @Get(':subjectGroupPlanId/pl1-requirement-suggestions')
+  async getPl1RequirementSuggestions(
+    @Req() request: AuthenticatedRequest,
+    @Param('subjectGroupPlanId')
+    subjectGroupPlanId: string,
+  ): Promise<SubjectGroupPlanPl1RequirementSuggestionsSnapshot> {
+    try {
+      return await this.subjectGroupPlanService.getPl1RequirementSuggestions(
+        request.authenticatedPrincipal,
+        subjectGroupPlanId,
+      );
+    } catch (error: unknown) {
+      if (error instanceof SubjectGroupPlanValidationError) {
+        throw new BadRequestException({
+          code: 'SUBJECT_GROUP_PLAN_PL1_REQUIREMENT_SUGGESTIONS_REQUEST_INVALID',
+          message: 'Thông tin truy vấn gợi ý Yêu cầu cần đạt chưa hợp lệ.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanForbiddenError) {
+        throw new ForbiddenException({
+          code: 'SUBJECT_GROUP_PLAN_PL1_REQUIREMENT_SUGGESTIONS_FORBIDDEN',
+          message: 'Không có quyền truy cập gợi ý Yêu cầu cần đạt của Phụ lục I này.',
+        });
+      }
+
+      throw error;
+    }
+  }
+
   @Patch(':subjectGroupPlanId/structured-content')
   async updateStructuredContent(
     @Req() request: AuthenticatedRequest,
@@ -158,10 +189,7 @@ export class SubjectGroupPlanController {
         });
       }
 
-      if (
-        error instanceof SubjectGroupPlanConflictError &&
-        error.reason === 'PLAN_NOT_DRAFT'
-      ) {
+      if (error instanceof SubjectGroupPlanConflictError && error.reason === 'PLAN_NOT_DRAFT') {
         throw new ConflictException({
           code: 'SUBJECT_GROUP_PLAN_NOT_DRAFT',
           message: 'Chỉ Phụ lục I ở trạng thái DRAFT mới được cập nhật nội dung.',

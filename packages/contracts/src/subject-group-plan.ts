@@ -102,8 +102,49 @@ export interface SubjectGroupPlanStructuredContentSnapshot {
   readonly structuredContent: SubjectGroupPlanStructuredContent | null;
 }
 
-export type UpdateSubjectGroupPlanStructuredContentRequest =
-  SubjectGroupPlanPl1StructuredContent;
+export interface SubjectGroupPlanPl1RequirementSuggestionSource {
+  readonly title: string;
+  readonly legalBasis: string;
+  readonly sourceFile: string;
+  readonly pageFrom: number;
+  readonly pageTo: number;
+}
+
+export type SubjectGroupPlanPl1DistributionRequirementSuggestion =
+  | {
+      readonly distributionIndex: number;
+      readonly lessonName: string;
+      readonly status: 'MATCHED';
+      readonly knowledgeCardId: string;
+      readonly matchedBy: 'CONTENT_NAME' | 'ALIAS';
+      readonly matchedText: string;
+      readonly topicCode: string;
+      readonly topicName: string;
+      readonly contentName: string;
+      readonly suggestedRequirements: readonly string[];
+      readonly source: SubjectGroupPlanPl1RequirementSuggestionSource;
+    }
+  | {
+      readonly distributionIndex: number;
+      readonly lessonName: string;
+      readonly status: 'NO_MATCH';
+    };
+
+export interface SubjectGroupPlanPl1DocumentRequirementSuggestions {
+  readonly documentIndex: number;
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly distribution: readonly SubjectGroupPlanPl1DistributionRequirementSuggestion[];
+}
+
+export interface SubjectGroupPlanPl1RequirementSuggestionsSnapshot {
+  readonly subjectGroupPlanId: string;
+  readonly planRevision: number;
+  readonly planStatus: SubjectGroupPlanStatus;
+  readonly documents: readonly SubjectGroupPlanPl1DocumentRequirementSuggestions[];
+}
+
+export type UpdateSubjectGroupPlanStructuredContentRequest = SubjectGroupPlanPl1StructuredContent;
 
 export interface SubjectGroup {
   readonly id: string;
