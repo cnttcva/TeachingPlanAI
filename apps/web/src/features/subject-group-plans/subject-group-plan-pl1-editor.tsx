@@ -3,6 +3,7 @@
 import type {
   SubjectGroupPlan,
   SubjectGroupPlanAggregationPreview,
+  SubjectGroupPlanPl1RequirementSuggestionsSnapshot,
   SubjectGroupPlanStructuredContent,
   SubjectGroupPl1PeriodicAssessmentType,
 } from '@teaching-plan-ai/contracts';
@@ -11,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import {
+  getSubjectGroupPlanPl1RequirementSuggestions,
   getSubjectGroupPlanStructuredContent,
   SubjectGroupPlanRequestError,
   updateSubjectGroupPlanStructuredContent,
@@ -51,6 +53,19 @@ type SaveState =
     }
   | {
       readonly status: 'projection-loaded';
+    }
+  | {
+      readonly status: 'error';
+      readonly message: string;
+    };
+
+type RequirementSuggestionState =
+  | {
+      readonly status: 'loading';
+    }
+  | {
+      readonly status: 'ready';
+      readonly snapshot: SubjectGroupPlanPl1RequirementSuggestionsSnapshot;
     }
   | {
       readonly status: 'error';
@@ -273,6 +288,19 @@ export function SubjectGroupPlanPl1Editor({
   plan,
   aggregation,
 }: SubjectGroupPlanPl1EditorProps) {
+  return (
+    <SubjectGroupPlanPl1EditorStateful
+      key={plan.id}
+      plan={plan}
+      aggregation={aggregation}
+    />
+  );
+}
+
+function SubjectGroupPlanPl1EditorStateful({
+  plan,
+  aggregation,
+}: SubjectGroupPlanPl1EditorProps) {
   const router = useRouter();
 
   const [loadState, setLoadState] = useState<LoadState>({
@@ -288,6 +316,14 @@ export function SubjectGroupPlanPl1Editor({
 
   const [hasPersistedContent, setHasPersistedContent] = useState(false);
 
+  const [persistedPlanRevision, setPersistedPlanRevision] =
+    useState<number | null>(null);
+
+  const [requirementSuggestionState, setRequirementSuggestionState] =
+    useState<RequirementSuggestionState>({
+      status: 'loading',
+    });
+
   const editable = plan.status === 'DRAFT';
 
   const projection =
@@ -297,10 +333,6 @@ export function SubjectGroupPlanPl1Editor({
 
   useEffect(() => {
     let active = true;
-
-    setLoadState({
-      status: 'loading',
-    });
 
     void getSubjectGroupPlanStructuredContent(plan.id)
       .then((snapshot) => {
@@ -315,6 +347,8 @@ export function SubjectGroupPlanPl1Editor({
         setHasPersistedContent(
           snapshot.structuredContent !== null,
         );
+
+        setPersistedPlanRevision(snapshot.planRevision);
 
         setSaveState({
           status: 'idle',
@@ -338,6 +372,44 @@ export function SubjectGroupPlanPl1Editor({
         }
 
         setLoadState({
+          status: 'error',
+          message: getErrorMessage(error),
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [plan.id, router]);
+
+  useEffect(() => {
+    let active = true;
+
+    void getSubjectGroupPlanPl1RequirementSuggestions(plan.id)
+      .then((snapshot) => {
+        if (!active) {
+          return;
+        }
+
+        setRequirementSuggestionState({
+          status: 'ready',
+          snapshot,
+        });
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+
+        if (
+          error instanceof SubjectGroupPlanRequestError &&
+          error.status === 401
+        ) {
+          router.replace('/login');
+          return;
+        }
+
+        setRequirementSuggestionState({
           status: 'error',
           message: getErrorMessage(error),
         });
@@ -431,6 +503,8 @@ export function SubjectGroupPlanPl1Editor({
       setHasPersistedContent(
         snapshot.structuredContent !== null,
       );
+
+      setPersistedPlanRevision(snapshot.planRevision);
 
       setSaveState({
         status: 'saved',
@@ -1135,6 +1209,47 @@ export function SubjectGroupPlanPl1Editor({
                 <h5 className="mt-4 text-sm font-black text-slate-900">
                   1. Phân phối chương trình
                 </h5>
+
+                <div className="mt-3 rounded-2xl border border-indigo-100 bg-indigo-50/60 px-4 py-3">
+                  {requirementSuggestionState.status === 'loading' && (
+                    <p className="text-xs font-semibold text-indigo-700">
+                      Đang tải gợi ý Yêu cầu cần đạt từ kho tri thức...
+                    </p>
+                  )}
+
+                  {requirementSuggestionState.status === 'error' && (
+                    <p
+                      role="alert"
+                      className="text-xs leading-5 text-red-700"
+                    >
+                      {requirementSuggestionState.message}
+                    </p>
+                  )}
+
+                  {requirementSuggestionState.status === 'ready' && (
+                    <div className="space-y-1 text-xs leading-5">
+                      <p className="font-bold text-indigo-800">
+                        Đã tải gợi ý Yêu cầu cần đạt cho revision{' '}
+                        {requirementSuggestionState.snapshot.planRevision}.
+                      </p>
+
+                      {requirementSuggestionState.snapshot.subjectGroupPlanId ===
+                        plan.id &&
+                      requirementSuggestionState.snapshot.planRevision ===
+                        persistedPlanRevision ? (
+                        <p className="text-slate-600">
+                          Gợi ý khớp với revision của Phụ lục I đã lưu.
+                          Chưa áp dụng nội dung nào vào bản nháp hiện tại.
+                        </p>
+                      ) : (
+                        <p className="font-semibold text-amber-700">
+                          Gợi ý không còn khớp với bản Phụ lục I đã tải.
+                          Chưa áp dụng bất kỳ nội dung nào.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
 
                 <div className="mt-3 overflow-x-auto rounded-2xl border border-slate-200">
                   <table className="min-w-[900px] w-full border-collapse">
