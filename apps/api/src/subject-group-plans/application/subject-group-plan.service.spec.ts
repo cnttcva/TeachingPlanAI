@@ -75,6 +75,8 @@ function createHarness(
     createDraft,
     addSource,
     readDetail,
+    readStructuredContent: jest.fn(),
+    updateStructuredContent: jest.fn(),
   };
 
   const requireAnyActiveRoleForIdentity = jest.fn().mockResolvedValue({});

@@ -28,6 +28,8 @@ export * from './queries/planning/list-subject-group-pl3-source-candidates.js';
 export * from './queries/planning/create-subject-group-plan.js';
 export * from './queries/planning/add-subject-group-plan-source.js';
 export * from './queries/planning/read-subject-group-plan.js';
+export * from './queries/planning/read-subject-group-plan-structured-content.js';
+export * from './queries/planning/update-subject-group-plan-structured-content.js';
 export * from './queries/planning/read-subject-group-plan-aggregation.js';
 export * from './queries/planning/resolve-subject-group-plan-conflict.js';
 

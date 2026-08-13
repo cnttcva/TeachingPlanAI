@@ -2,6 +2,8 @@ import type {
   SubjectGroupPlan,
   SubjectGroupPlanDetail,
   SubjectGroupPlanSource,
+  SubjectGroupPlanStructuredContent,
+  SubjectGroupPlanStructuredContentSnapshot,
 } from '@teaching-plan-ai/contracts';
 
 export interface CreateSubjectGroupPlanRecord {
@@ -54,6 +56,29 @@ export interface ReadSubjectGroupPlanDetailRecord {
   readonly subjectGroupPlanId: string;
 }
 
+export type ReadSubjectGroupPlanStructuredContentRecord =
+  ReadSubjectGroupPlanDetailRecord;
+
+export interface UpdateSubjectGroupPlanStructuredContentRecord {
+  readonly schoolUnitId: string;
+  readonly actorMembershipId: string;
+  readonly subjectGroupPlanId: string;
+  readonly structuredContent: SubjectGroupPlanStructuredContent;
+  readonly updatedAt: Date;
+}
+
+export type UpdateSubjectGroupPlanStructuredContentRepositoryResult =
+  | {
+      readonly status: 'UPDATED';
+      readonly snapshot: SubjectGroupPlanStructuredContentSnapshot;
+    }
+  | {
+      readonly status: 'FORBIDDEN';
+    }
+  | {
+      readonly status: 'PLAN_NOT_DRAFT';
+    };
+
 export interface SubjectGroupPlanRepository {
   createDraft(input: CreateSubjectGroupPlanRecord): Promise<CreateSubjectGroupPlanRepositoryResult>;
 
@@ -62,4 +87,12 @@ export interface SubjectGroupPlanRepository {
   ): Promise<AddSubjectGroupPlanSourceRepositoryResult>;
 
   readDetail(input: ReadSubjectGroupPlanDetailRecord): Promise<SubjectGroupPlanDetail | null>;
+
+  readStructuredContent(
+    input: ReadSubjectGroupPlanStructuredContentRecord,
+  ): Promise<SubjectGroupPlanStructuredContentSnapshot | null>;
+
+  updateStructuredContent(
+    input: UpdateSubjectGroupPlanStructuredContentRecord,
+  ): Promise<UpdateSubjectGroupPlanStructuredContentRepositoryResult>;
 }

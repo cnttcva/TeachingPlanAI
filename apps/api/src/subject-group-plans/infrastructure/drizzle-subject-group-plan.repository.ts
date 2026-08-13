@@ -2,11 +2,14 @@ import type {
   SubjectGroupPlan,
   SubjectGroupPlanDetail,
   SubjectGroupPlanSource,
+  SubjectGroupPlanStructuredContentSnapshot,
 } from '@teaching-plan-ai/contracts';
 import {
   addSubjectGroupPlanSource,
   createSubjectGroupPlanDraft,
   readSubjectGroupPlanDetail,
+  readSubjectGroupPlanStructuredContent,
+  updateSubjectGroupPlanStructuredContent,
 } from '@teaching-plan-ai/database';
 import { Injectable } from '@nestjs/common';
 
@@ -16,7 +19,10 @@ import type {
   CreateSubjectGroupPlanRecord,
   CreateSubjectGroupPlanRepositoryResult,
   ReadSubjectGroupPlanDetailRecord,
+  ReadSubjectGroupPlanStructuredContentRecord,
   SubjectGroupPlanRepository,
+  UpdateSubjectGroupPlanStructuredContentRecord,
+  UpdateSubjectGroupPlanStructuredContentRepositoryResult,
 } from '../application/subject-group-plan.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { DatabaseService } from '../../infrastructure/database/database.service';
@@ -52,6 +58,20 @@ function toSourceContract(row: {
     educationPlanId: row.educationPlanId,
     sourceRevision: row.sourceRevision,
     sourceFinalizedAt: row.sourceFinalizedAt.toISOString(),
+  };
+}
+
+function toStructuredContentSnapshot(row: {
+  readonly subjectGroupPlanId: string;
+  readonly planRevision: number;
+  readonly planStatus: 'DRAFT' | 'FINALIZED';
+  readonly structuredContent: SubjectGroupPlanStructuredContentSnapshot['structuredContent'];
+}): SubjectGroupPlanStructuredContentSnapshot {
+  return {
+    subjectGroupPlanId: row.subjectGroupPlanId,
+    planRevision: row.planRevision,
+    planStatus: row.planStatus,
+    structuredContent: row.structuredContent,
   };
 }
 
@@ -101,6 +121,35 @@ export class DrizzleSubjectGroupPlanRepository implements SubjectGroupPlanReposi
     return {
       ...toPlanContract(result.plan),
       sources: result.sources.map(toSourceContract),
+    };
+  }
+
+  async readStructuredContent(
+    input: ReadSubjectGroupPlanStructuredContentRecord,
+  ): Promise<SubjectGroupPlanStructuredContentSnapshot | null> {
+    const row = await readSubjectGroupPlanStructuredContent(
+      this.databaseService.database,
+      input,
+    );
+
+    return row === null ? null : toStructuredContentSnapshot(row);
+  }
+
+  async updateStructuredContent(
+    input: UpdateSubjectGroupPlanStructuredContentRecord,
+  ): Promise<UpdateSubjectGroupPlanStructuredContentRepositoryResult> {
+    const result = await updateSubjectGroupPlanStructuredContent(
+      this.databaseService.database,
+      input,
+    );
+
+    if (result.status !== 'UPDATED') {
+      return result;
+    }
+
+    return {
+      status: 'UPDATED',
+      snapshot: toStructuredContentSnapshot(result.snapshot),
     };
   }
 }

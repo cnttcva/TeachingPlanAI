@@ -4,6 +4,8 @@ import type {
   SubjectGroupPlan,
   SubjectGroupPlanDetail,
   SubjectGroupPlanSource,
+  SubjectGroupPlanStructuredContentSnapshot,
+  UpdateSubjectGroupPlanStructuredContentRequest,
 } from '@teaching-plan-ai/contracts';
 import {
   BadRequestException,
@@ -13,6 +15,7 @@ import {
   ForbiddenException,
   Get,
   Param,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -89,6 +92,79 @@ export class SubjectGroupPlanController {
         throw new ForbiddenException({
           code: 'SUBJECT_GROUP_PLAN_FORBIDDEN',
           message: 'Không có quyền truy cập Phụ lục II của tổ chuyên môn này.',
+        });
+      }
+
+      throw error;
+    }
+  }
+
+  @Get(':subjectGroupPlanId/structured-content')
+  async getStructuredContent(
+    @Req() request: AuthenticatedRequest,
+    @Param('subjectGroupPlanId')
+    subjectGroupPlanId: string,
+  ): Promise<SubjectGroupPlanStructuredContentSnapshot> {
+    try {
+      return await this.subjectGroupPlanService.getStructuredContent(
+        request.authenticatedPrincipal,
+        subjectGroupPlanId,
+      );
+    } catch (error: unknown) {
+      if (error instanceof SubjectGroupPlanValidationError) {
+        throw new BadRequestException({
+          code: 'SUBJECT_GROUP_PLAN_STRUCTURED_CONTENT_REQUEST_INVALID',
+          message: 'Thông tin nội dung Phụ lục I chưa hợp lệ.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanForbiddenError) {
+        throw new ForbiddenException({
+          code: 'SUBJECT_GROUP_PLAN_STRUCTURED_CONTENT_FORBIDDEN',
+          message: 'Không có quyền truy cập nội dung Phụ lục I này.',
+        });
+      }
+
+      throw error;
+    }
+  }
+
+  @Patch(':subjectGroupPlanId/structured-content')
+  async updateStructuredContent(
+    @Req() request: AuthenticatedRequest,
+    @Param('subjectGroupPlanId')
+    subjectGroupPlanId: string,
+    @Body()
+    body: UpdateSubjectGroupPlanStructuredContentRequest,
+  ): Promise<SubjectGroupPlanStructuredContentSnapshot> {
+    try {
+      return await this.subjectGroupPlanService.updateStructuredContent(
+        request.authenticatedPrincipal,
+        subjectGroupPlanId,
+        body,
+      );
+    } catch (error: unknown) {
+      if (error instanceof SubjectGroupPlanValidationError) {
+        throw new BadRequestException({
+          code: 'SUBJECT_GROUP_PLAN_STRUCTURED_CONTENT_REQUEST_INVALID',
+          message: 'Thông tin nội dung Phụ lục I chưa hợp lệ.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanForbiddenError) {
+        throw new ForbiddenException({
+          code: 'SUBJECT_GROUP_PLAN_STRUCTURED_CONTENT_FORBIDDEN',
+          message: 'Không có quyền cập nhật nội dung Phụ lục I này.',
+        });
+      }
+
+      if (
+        error instanceof SubjectGroupPlanConflictError &&
+        error.reason === 'PLAN_NOT_DRAFT'
+      ) {
+        throw new ConflictException({
+          code: 'SUBJECT_GROUP_PLAN_NOT_DRAFT',
+          message: 'Chỉ Phụ lục I ở trạng thái DRAFT mới được cập nhật nội dung.',
         });
       }
 
