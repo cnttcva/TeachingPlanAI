@@ -9,6 +9,10 @@ import {
 import {
   tinHoc8RequirementKnowledgeCards,
   tinHoc9RequirementKnowledgeCards,
+  toan6RequirementKnowledgeCards,
+  toan7RequirementKnowledgeCards,
+  toan8RequirementKnowledgeCards,
+  toan9RequirementKnowledgeCards,
 } from './subject-group-plan-pl1-requirement-knowledge-catalog';
 
 describe('Tin học 6 PL I requirement knowledge base', () => {
@@ -688,6 +692,304 @@ describe('Tin học 9 PL I requirement knowledge base', () => {
         subjectName: 'Tin học',
         gradeLevel: 9,
         lessonName: 'Bài 99. Nội dung chưa có trong kho tri thức',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+
+describe('Toán 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    {
+      gradeLevel: 6,
+      cards: toan6RequirementKnowledgeCards,
+      pageFrom: 47,
+      pageTo: 54,
+    },
+    {
+      gradeLevel: 7,
+      cards: toan7RequirementKnowledgeCards,
+      pageFrom: 56,
+      pageTo: 62,
+    },
+    {
+      gradeLevel: 8,
+      cards: toan8RequirementKnowledgeCards,
+      pageFrom: 63,
+      pageTo: 70,
+    },
+    {
+      gradeLevel: 9,
+      cards: toan9RequirementKnowledgeCards,
+      pageFrom: 71,
+      pageTo: 78,
+    },
+  ] as const;
+
+  const allToanCards = [
+    ...toan6RequirementKnowledgeCards,
+    ...toan7RequirementKnowledgeCards,
+    ...toan8RequirementKnowledgeCards,
+    ...toan9RequirementKnowledgeCards,
+  ];
+
+  it('contains exactly the 76 locked curriculum cards by grade', () => {
+    expect(toan6RequirementKnowledgeCards).toHaveLength(21);
+    expect(toan7RequirementKnowledgeCards).toHaveLength(20);
+    expect(toan8RequirementKnowledgeCards).toHaveLength(17);
+    expect(toan9RequirementKnowledgeCards).toHaveLength(18);
+
+    expect(toan6RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'TO6-NA01',
+      'TO6-NA02',
+      'TO6-NA03',
+      'TO6-NA04',
+      'TO6-NA05',
+      'TO6-NA06',
+      'TO6-NA07',
+      'TO6-NA08',
+      'TO6-GM01',
+      'TO6-GM02',
+      'TO6-GM03',
+      'TO6-GM04',
+      'TO6-GM05',
+      'TO6-GM06',
+      'TO6-GM07',
+      'TO6-GM08',
+      'TO6-SP01',
+      'TO6-SP02',
+      'TO6-SP03',
+      'TO6-SP04',
+      'TO6-SP05',
+    ],
+    );
+    expect(toan7RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'TO7-NA01',
+      'TO7-NA02',
+      'TO7-NA03',
+      'TO7-NA04',
+      'TO7-NA05',
+      'TO7-NA06',
+      'TO7-NA07',
+      'TO7-GM01',
+      'TO7-GM02',
+      'TO7-GM03',
+      'TO7-GM04',
+      'TO7-GM05',
+      'TO7-GM06',
+      'TO7-GM07',
+      'TO7-GM08',
+      'TO7-GM09',
+      'TO7-SP01',
+      'TO7-SP02',
+      'TO7-SP03',
+      'TO7-SP04',
+    ],
+    );
+    expect(toan8RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'TO8-NA01',
+      'TO8-NA02',
+      'TO8-NA03',
+      'TO8-NA04',
+      'TO8-NA05',
+      'TO8-NA06',
+      'TO8-GM01',
+      'TO8-GM02',
+      'TO8-GM03',
+      'TO8-GM04',
+      'TO8-GM05',
+      'TO8-GM06',
+      'TO8-GM07',
+      'TO8-SP01',
+      'TO8-SP02',
+      'TO8-SP03',
+      'TO8-SP04',
+    ],
+    );
+    expect(toan9RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'TO9-NA01',
+      'TO9-NA02',
+      'TO9-NA03',
+      'TO9-NA04',
+      'TO9-NA05',
+      'TO9-NA06',
+      'TO9-NA07',
+      'TO9-GM01',
+      'TO9-GM02',
+      'TO9-GM03',
+      'TO9-GM04',
+      'TO9-GM05',
+      'TO9-GM06',
+      'TO9-GM07',
+      'TO9-GM08',
+      'TO9-SP01',
+      'TO9-SP02',
+      'TO9-SP03',
+    ],
+    );
+  });
+
+  it('keeps every Toán card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Toán');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['NA', 'GM', 'SP']).toContain(card.topicCode);
+        expect([
+          'Số và Đại số',
+          'Hình học và Đo lường',
+          'Thống kê và Xác suất',
+        ]).toContain(card.topicName);
+
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+
+        expect(card.source.title).toBe(
+          'Chương trình giáo dục phổ thông môn Toán',
+        );
+        expect(card.source.legalBasis).toBe(
+          'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+        );
+        expect(card.source.sourceFile).toBe('3. CT_Toan.pdf');
+        expect(card.source.pageFrom).toBeGreaterThanOrEqual(pack.pageFrom);
+        expect(card.source.pageTo).toBeLessThanOrEqual(pack.pageTo);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(
+          card.source.pageFrom,
+        );
+
+        for (const requirement of card.suggestedRequirements) {
+          expect(requirement.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps the locked 28/32/16 distribution across the three Toán strands', () => {
+    const strandCounts = {
+      'Số và Đại số': 0,
+      'Hình học và Đo lường': 0,
+      'Thống kê và Xác suất': 0,
+    };
+
+    for (const card of allToanCards) {
+      if (card.topicName === 'Số và Đại số') {
+        strandCounts['Số và Đại số'] += 1;
+      } else if (card.topicName === 'Hình học và Đo lường') {
+        strandCounts['Hình học và Đo lường'] += 1;
+      } else if (card.topicName === 'Thống kê và Xác suất') {
+        strandCounts['Thống kê và Xác suất'] += 1;
+      }
+    }
+
+    expect(strandCounts).toEqual({
+      'Số và Đại số': 28,
+      'Hình học và Đo lường': 32,
+      'Thống kê và Xác suất': 16,
+    });
+  });
+
+  it('has no normalized match-key collision within any Toán grade', () => {
+    for (const pack of gradePacks) {
+      expect(
+        findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards),
+      ).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Toán content name as an exact content key', () => {
+    for (const card of allToanCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Toán',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard-gating for Toán canonical content', () => {
+    const grade9Card = toan9RequirementKnowledgeCards.find(
+      (card) => card.id === 'TO9-NA01',
+    );
+
+    if (grade9Card === undefined) {
+      throw new Error('Expected TO9-NA01.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 9,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Toán',
+        gradeLevel: 8,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not infer an SGK lesson alias that is absent from the locked data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Toán',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Số tự nhiên',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Toán', () => {
+    const card = toan8RequirementKnowledgeCards.find(
+      (item) => item.id === 'TO8-GM02',
+    );
+
+    if (card === undefined) {
+      throw new Error('Expected TO8-GM02.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Toán',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for unknown Toán content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Toán',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Toán',
       }),
     ).toEqual({
       status: 'NO_MATCH',
