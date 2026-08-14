@@ -6,6 +6,10 @@ import {
   tinHoc7RequirementKnowledgeCards,
   type SubjectGroupPlanPl1RequirementKnowledgeCard,
 } from './subject-group-plan-pl1-requirement-knowledge';
+import {
+  tinHoc8RequirementKnowledgeCards,
+  tinHoc9RequirementKnowledgeCards,
+} from './subject-group-plan-pl1-requirement-knowledge-catalog';
 
 describe('Tin học 6 PL I requirement knowledge base', () => {
   it('contains exactly eight reviewed curriculum cards', () => {
@@ -175,7 +179,7 @@ describe('Tin học 6 PL I requirement knowledge base', () => {
     expect(
       matchSubjectGroupPlanPl1RequirementKnowledge({
         subjectName: 'Tin học',
-        gradeLevel: 8,
+        gradeLevel: 10,
         lessonName: 'Bài 1. Tìm kiếm thông tin trên Internet',
       }),
     ).toEqual({
@@ -361,6 +365,329 @@ describe('Tin học 7 PL I requirement knowledge base', () => {
         gradeLevel: 7,
         lessonName:
           'Bài 99. Nội dung chưa có trong kho tri thức',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+describe('Tin học 8 PL I requirement knowledge base', () => {
+  it('contains exactly nine reviewed curriculum cards', () => {
+    expect(tinHoc8RequirementKnowledgeCards).toHaveLength(9);
+
+    expect(
+      tinHoc8RequirementKnowledgeCards.map((card) => card.id),
+    ).toEqual([
+      'TH8-A1',
+      'TH8-C1',
+      'TH8-C2',
+      'TH8-D1',
+      'TH8-E1',
+      'TH8-E2',
+      'TH8-E3',
+      'TH8-F1',
+      'TH8-G1',
+    ]);
+  });
+
+  it('keeps every card concise with structured source provenance', () => {
+    for (const card of tinHoc8RequirementKnowledgeCards) {
+      expect(card.subjectName).toBe('Tin học');
+      expect(card.gradeLevel).toBe(8);
+
+      expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+      expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+
+      expect(card.source.title).toBe(
+        'Chương trình giáo dục phổ thông môn Tin học',
+      );
+      expect(card.source.legalBasis).toBe(
+        'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+      );
+      expect(card.source.sourceFile).toBe('16-CT-Tin-hoc-pdf.pdf');
+      expect(card.source.pageFrom).toBeGreaterThanOrEqual(34);
+      expect(card.source.pageTo).toBeLessThanOrEqual(36);
+      expect(card.source.pageTo).toBeGreaterThanOrEqual(
+        card.source.pageFrom,
+      );
+
+      for (const requirement of card.suggestedRequirements) {
+        expect(requirement.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('has no normalized match-key collision within Tin học 8', () => {
+    expect(
+      findSubjectGroupPlanPl1RequirementKnowledgeCollisions(
+        tinHoc8RequirementKnowledgeCards,
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['Bài 1. Lược sử công cụ tính toán', 'TH8-A1', 'ALIAS'],
+    ['Bài 2. Thông tin trong môi trường số', 'TH8-C1', 'ALIAS'],
+    ['Bài 3. Thực hành khai thác thông tin số', 'TH8-C2', 'ALIAS'],
+    [
+      'Bài 4. Đạo đức và văn hóa trong sử dụng công nghệ số',
+      'TH8-D1',
+      'ALIAS',
+    ],
+    [
+      'Bài 5. Sử dụng bảng tính giải quyết bài toán thực tế',
+      'TH8-E1',
+      'ALIAS',
+    ],
+    ['Bài 6. Sắp xếp và lọc dữ liệu', 'TH8-E1', 'ALIAS'],
+    ['Bài 7. Trình bày dữ liệu bằng biểu đồ', 'TH8-E1', 'ALIAS'],
+    [
+      'Bài 8. Soạn thảo văn bản và phần mềm trình chiếu nâng cao',
+      'TH8-E2',
+      'CONTENT_NAME',
+    ],
+    [
+      'Bài 9. Làm quen với phần mềm chỉnh sửa ảnh',
+      'TH8-E3',
+      'CONTENT_NAME',
+    ],
+    ['Bài 10. Gỡ lỗi', 'TH8-F1', 'ALIAS'],
+    ['Bài 11. Tin học với nghề nghiệp', 'TH8-G1', 'ALIAS'],
+  ])(
+    'maps reviewed Tin học 8 key %s to %s',
+    (lessonName, expectedCardId, expectedMatchedBy) => {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 8,
+        lessonName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error('Expected MATCHED result.');
+      }
+
+      expect(result.card.id).toBe(expectedCardId);
+      expect(result.matchedBy).toBe(expectedMatchedBy);
+    },
+  );
+
+  it('keeps the official Tin học 8 information-reliability requirement', () => {
+    const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Tin học',
+      gradeLevel: 8,
+      lessonName: 'Bài 2. Thông tin trong môi trường số',
+    });
+
+    expect(result.status).toBe('MATCHED');
+
+    if (result.status !== 'MATCHED') {
+      throw new Error('Expected MATCHED result.');
+    }
+
+    expect(result.card.id).toBe('TH8-C1');
+    expect(
+      result.card.suggestedRequirements.join(' '),
+    ).toContain('độ tin cậy');
+  });
+
+  it('does not perform fuzzy or contains matching for Tin học 8', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 8,
+        lessonName: 'Bài 99. Gỡ lỗi nâng cao',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for an unknown Tin học 8 lesson', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 8,
+        lessonName: 'Bài 99. Nội dung chưa có trong kho tri thức',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+describe('Tin học 9 PL I requirement knowledge base', () => {
+  it('contains exactly nine reviewed curriculum cards', () => {
+    expect(tinHoc9RequirementKnowledgeCards).toHaveLength(9);
+
+    expect(
+      tinHoc9RequirementKnowledgeCards.map((card) => card.id),
+    ).toEqual([
+      'TH9-A1',
+      'TH9-C1',
+      'TH9-D1',
+      'TH9-E1',
+      'TH9-E2',
+      'TH9-E3',
+      'TH9-E4',
+      'TH9-F1',
+      'TH9-G1',
+    ]);
+  });
+
+  it('keeps every card concise with structured source provenance', () => {
+    for (const card of tinHoc9RequirementKnowledgeCards) {
+      expect(card.subjectName).toBe('Tin học');
+      expect(card.gradeLevel).toBe(9);
+
+      expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+      expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+
+      expect(card.source.title).toBe(
+        'Chương trình giáo dục phổ thông môn Tin học',
+      );
+      expect(card.source.legalBasis).toBe(
+        'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+      );
+      expect(card.source.sourceFile).toBe('16-CT-Tin-hoc-pdf.pdf');
+      expect(card.source.pageFrom).toBeGreaterThanOrEqual(37);
+      expect(card.source.pageTo).toBeLessThanOrEqual(39);
+      expect(card.source.pageTo).toBeGreaterThanOrEqual(
+        card.source.pageFrom,
+      );
+
+      for (const requirement of card.suggestedRequirements) {
+        expect(requirement.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('has no normalized match-key collision within Tin học 9', () => {
+    expect(
+      findSubjectGroupPlanPl1RequirementKnowledgeCollisions(
+        tinHoc9RequirementKnowledgeCards,
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ['Bài 1. Thế giới kỹ thuật số', 'TH9-A1', 'ALIAS'],
+    ['Bài 2. Thông tin trong giải quyết vấn đề', 'TH9-C1', 'ALIAS'],
+    [
+      'Bài 3. Thực hành: Đánh giá chất lượng thông tin',
+      'TH9-C1',
+      'ALIAS',
+    ],
+    [
+      'Bài 4. Một số vấn đề pháp lý về sử dụng dịch vụ Internet',
+      'TH9-D1',
+      'ALIAS',
+    ],
+    ['Bài 5. Tìm hiểu phần mềm mô phỏng', 'TH9-E1', 'ALIAS'],
+    [
+      'Bài 6. Thực hành: Khai thác phần mềm mô phỏng',
+      'TH9-E1',
+      'ALIAS',
+    ],
+    [
+      'Bài 7. Trình bày thông tin trong trao đổi và hợp tác',
+      'TH9-E2',
+      'CONTENT_NAME',
+    ],
+    ['Bài 8. Sử dụng công cụ xác thực dữ liệu', 'TH9-E3', 'ALIAS'],
+    ['Bài 9. Sử dụng hàm Countif', 'TH9-E3', 'ALIAS'],
+    ['Bài 10. Sử dụng hàm Sumif', 'TH9-E3', 'ALIAS'],
+    ['Bài 11. Sử dụng hàm If', 'TH9-E3', 'ALIAS'],
+    [
+      'Bài 12. Hoàn thiện bảng tính quản lí tài chính gia đình',
+      'TH9-E3',
+      'ALIAS',
+    ],
+    ['Bài 13. Làm quen với phần mềm làm video', 'TH9-E4', 'CONTENT_NAME'],
+    ['Bài 14. Giải quyết vấn đề', 'TH9-F1', 'ALIAS'],
+    ['Bài 15. Bài toán tin học', 'TH9-F1', 'ALIAS'],
+    [
+      'Bài 16. Thực hành: Lập chương trình máy tính',
+      'TH9-F1',
+      'ALIAS',
+    ],
+    ['Bài 17. Tin học và thế giới nghề nghiệp', 'TH9-G1', 'ALIAS'],
+  ])(
+    'maps reviewed Tin học 9 key %s to %s',
+    (lessonName, expectedCardId, expectedMatchedBy) => {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 9,
+        lessonName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error('Expected MATCHED result.');
+      }
+
+      expect(result.card.id).toBe(expectedCardId);
+      expect(result.matchedBy).toBe(expectedMatchedBy);
+    },
+  );
+
+  it('keeps the official Tin học 9 information-quality criteria', () => {
+    const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Tin học',
+      gradeLevel: 9,
+      lessonName: 'Bài 3. Thực hành: Đánh giá chất lượng thông tin',
+    });
+
+    expect(result.status).toBe('MATCHED');
+
+    if (result.status !== 'MATCHED') {
+      throw new Error('Expected MATCHED result.');
+    }
+
+    expect(result.card.id).toBe('TH9-C1');
+
+    const combinedRequirements =
+      result.card.suggestedRequirements.join(' ');
+
+    expect(combinedRequirements).toContain('tính mới');
+    expect(combinedRequirements).toContain('tính chính xác');
+    expect(combinedRequirements).toContain('tính đầy đủ');
+    expect(combinedRequirements).toContain('tính sử dụng được');
+  });
+
+  it('keeps grade hard-gating for a Tin học 9-only alias', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 8,
+        lessonName: 'Bài 2. Thông tin trong giải quyết vấn đề',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Tin học 9', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 9,
+        lessonName: 'Bài 99. Sử dụng hàm If nâng cao',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for an unknown Tin học 9 lesson', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 9,
+        lessonName: 'Bài 99. Nội dung chưa có trong kho tri thức',
       }),
     ).toEqual({
       status: 'NO_MATCH',

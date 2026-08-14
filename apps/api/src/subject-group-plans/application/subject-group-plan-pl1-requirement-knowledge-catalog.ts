@@ -12,6 +12,19 @@ const tinHoc7Source = {
   sourceFile: '16-CT-Tin-hoc-pdf.pdf',
 } as const;
 
+
+const tinHoc8Source = {
+  title: 'Chương trình giáo dục phổ thông môn Tin học',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '16-CT-Tin-hoc-pdf.pdf',
+} as const;
+
+const tinHoc9Source = {
+  title: 'Chương trình giáo dục phổ thông môn Tin học',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '16-CT-Tin-hoc-pdf.pdf',
+} as const;
+
 export const tinHoc6RequirementKnowledgeCards:
   readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
   {
@@ -398,8 +411,377 @@ export const tinHoc7RequirementKnowledgeCards:
   },
 ] as const;
 
+export const tinHoc8RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'TH8-A1',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'A',
+    topicName: 'Máy tính và cộng đồng',
+    contentName: 'Sơ lược về lịch sử phát triển máy tính',
+    aliases: ['Lược sử công cụ tính toán'],
+    suggestedRequirements: [
+      'Trình bày được sơ lược lịch sử phát triển máy tính.',
+      'Nêu được ví dụ cho thấy sự phát triển máy tính đã đem đến những thay đổi lớn lao cho xã hội loài người.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 34,
+      pageTo: 34,
+    },
+  },
+  {
+    id: 'TH8-C1',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'C',
+    topicName: 'Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin',
+    contentName: 'Đặc điểm của thông tin trong môi trường số',
+    aliases: ['Thông tin trong môi trường số'],
+    suggestedRequirements: [
+      'Nêu được các đặc điểm của thông tin số: đa dạng, tăng nhanh về lượng, lưu trữ lớn, có bản quyền, độ tin cậy khác nhau và có công cụ tìm kiếm, chuyển đổi, truyền, xử lí hiệu quả.',
+      'Trình bày được tầm quan trọng của việc khai thác nguồn thông tin đáng tin cậy và nêu được ví dụ.',
+      'Sử dụng được công cụ tìm kiếm, xử lí và trao đổi thông tin trong môi trường số.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 34,
+      pageTo: 34,
+    },
+  },
+  {
+    id: 'TH8-C2',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'C',
+    topicName: 'Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin',
+    contentName: 'Thông tin với giải quyết vấn đề',
+    aliases: ['Thực hành khai thác thông tin số'],
+    suggestedRequirements: [
+      'Chủ động tìm kiếm được thông tin để thực hiện nhiệm vụ.',
+      'Đánh giá được lợi ích của thông tin tìm được trong giải quyết vấn đề và nêu được ví dụ minh hoạ.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 34,
+      pageTo: 35,
+    },
+  },
+  {
+    id: 'TH8-D1',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'D',
+    topicName: 'Đạo đức, pháp luật và văn hoá trong môi trường số',
+    contentName: 'Đạo đức và văn hoá trong sử dụng công nghệ kĩ thuật số',
+    aliases: ['Đạo đức và văn hóa trong sử dụng công nghệ số'],
+    suggestedRequirements: [
+      'Nhận biết và giải thích được một số biểu hiện vi phạm đạo đức, pháp luật hoặc thiếu văn hoá khi sử dụng công nghệ kĩ thuật số.',
+      'Bảo đảm sản phẩm số do bản thân tạo ra thể hiện đạo đức, tính văn hoá và không vi phạm pháp luật.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 35,
+      pageTo: 35,
+    },
+  },
+  {
+    id: 'TH8-E1',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Xử lí và trực quan hoá dữ liệu bằng bảng tính điện tử',
+    aliases: [
+      'Sử dụng bảng tính giải quyết bài toán thực tế',
+      'Sắp xếp và lọc dữ liệu',
+      'Trình bày dữ liệu bằng biểu đồ',
+    ],
+    suggestedRequirements: [
+      'Thực hiện được tạo biểu đồ, lọc, sắp xếp dữ liệu và nêu được tình huống thực tế cần dùng các chức năng đó.',
+      'Giải thích được địa chỉ tương đối, địa chỉ tuyệt đối và sự thay đổi địa chỉ tương đối khi sao chép công thức.',
+      'Sao chép được dữ liệu từ tệp văn bản hoặc trang trình chiếu sang trang tính.',
+      'Sử dụng được phần mềm bảng tính trợ giúp giải quyết bài toán thực tế.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 35,
+      pageTo: 35,
+    },
+  },
+  {
+    id: 'TH8-E2',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Soạn thảo văn bản và phần mềm trình chiếu nâng cao',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện được các thao tác nâng cao với văn bản: hình ảnh, đồ hoạ, danh sách, đánh số trang, đầu trang và chân trang.',
+      'Tạo được văn bản có tính thẩm mĩ phục vụ nhu cầu thực tế.',
+      'Sử dụng trình chiếu với màu sắc, cỡ chữ hài hoà và đưa được đường dẫn tới video hoặc tài liệu khác.',
+      'Sử dụng được bản mẫu và tạo sản phẩm số phục vụ học tập, giao lưu, trao đổi thông tin.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 35,
+      pageTo: 36,
+    },
+  },
+  {
+    id: 'TH8-E3',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Làm quen với phần mềm chỉnh sửa ảnh',
+    aliases: [],
+    suggestedRequirements: [
+      'Nêu được một vài chức năng chính và thực hiện được một số thao tác cơ bản với phần mềm chỉnh sửa ảnh.',
+      'Tạo được một vài sản phẩm số đơn giản đáp ứng nhu cầu cá nhân, gia đình, trường học và địa phương.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 36,
+      pageTo: 36,
+    },
+  },
+  {
+    id: 'TH8-F1',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'F',
+    topicName: 'Giải quyết vấn đề với sự trợ giúp của máy tính',
+    contentName: 'Lập trình trực quan',
+    aliases: ['Gỡ lỗi'],
+    suggestedRequirements: [
+      'Mô tả được kịch bản đơn giản dưới dạng thuật toán và tạo được chương trình đơn giản; hiểu chương trình là dãy lệnh điều khiển máy tính thực hiện thuật toán.',
+      'Thể hiện được cấu trúc tuần tự, rẽ nhánh và lặp trong môi trường lập trình trực quan.',
+      'Nêu và sử dụng được hằng, biến, kiểu dữ liệu và biểu thức trong chương trình đơn giản.',
+      'Chạy thử, tìm lỗi và sửa được lỗi cho chương trình.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 36,
+      pageTo: 36,
+    },
+  },
+  {
+    id: 'TH8-G1',
+    subjectName: 'Tin học',
+    gradeLevel: 8,
+    topicCode: 'G',
+    topicName: 'Hướng nghiệp với tin học',
+    contentName: 'Tin học và ngành nghề',
+    aliases: ['Tin học với nghề nghiệp'],
+    suggestedRequirements: [
+      'Nêu được một số nghề nghiệp mà ứng dụng tin học làm tăng hiệu quả công việc.',
+      'Nêu được tên một số nghề thuộc lĩnh vực tin học và một số nghề liên quan đến ứng dụng tin học.',
+      'Nhận thức và trình bày được vấn đề bình đẳng giới trong sử dụng máy tính và ứng dụng tin học, nêu được ví dụ.',
+    ],
+    source: {
+      ...tinHoc8Source,
+      pageFrom: 36,
+      pageTo: 36,
+    },
+  },
+] as const;
+
+export const tinHoc9RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'TH9-A1',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'A',
+    topicName: 'Máy tính và cộng đồng',
+    contentName: 'Vai trò của máy tính trong đời sống',
+    aliases: ['Thế giới kỹ thuật số'],
+    suggestedRequirements: [
+      'Nhận biết được sự có mặt của thiết bị có gắn bộ xử lí thông tin ở nhiều nơi, nhiều lĩnh vực và nêu được ví dụ.',
+      'Nêu được khả năng của máy tính và một số ứng dụng thực tế trong khoa học kĩ thuật và đời sống.',
+      'Giải thích được tác động của công nghệ thông tin lên giáo dục và xã hội qua ví dụ cụ thể.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 37,
+      pageTo: 37,
+    },
+  },
+  {
+    id: 'TH9-C1',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'C',
+    topicName: 'Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin',
+    contentName: 'Đánh giá chất lượng thông tin trong giải quyết vấn đề',
+    aliases: [
+      'Thông tin trong giải quyết vấn đề',
+      'Thực hành: Đánh giá chất lượng thông tin',
+    ],
+    suggestedRequirements: [
+      'Giải thích được sự cần thiết phải quan tâm đến chất lượng thông tin khi tìm kiếm, tiếp nhận và trao đổi thông tin, nêu được ví dụ.',
+      'Giải thích được tính mới, tính chính xác, tính đầy đủ và tính sử dụng được của thông tin, nêu được ví dụ.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 37,
+      pageTo: 37,
+    },
+  },
+  {
+    id: 'TH9-D1',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'D',
+    topicName: 'Đạo đức, pháp luật và văn hoá trong môi trường số',
+    contentName: 'Một số vấn đề pháp lí về sử dụng dịch vụ Internet',
+    aliases: ['Một số vấn đề pháp lý về sử dụng dịch vụ Internet'],
+    suggestedRequirements: [
+      'Trình bày được một số tác động tiêu cực của công nghệ kĩ thuật số đối với đời sống con người và xã hội, nêu được ví dụ.',
+      'Nêu được một số nội dung pháp lí liên quan đến công nghệ thông tin, sử dụng dịch vụ Internet, sở hữu, sử dụng và trao đổi thông tin.',
+      'Nêu được một số hành vi vi phạm pháp luật, trái đạo đức hoặc thiếu văn hoá trong môi trường số qua ví dụ.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 37,
+      pageTo: 37,
+    },
+  },
+  {
+    id: 'TH9-E1',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Phần mềm mô phỏng và khám phá tri thức',
+    aliases: [
+      'Tìm hiểu phần mềm mô phỏng',
+      'Thực hành: Khai thác phần mềm mô phỏng',
+    ],
+    suggestedRequirements: [
+      'Nêu được ví dụ phần mềm mô phỏng.',
+      'Nêu được những kiến thức thu nhận từ việc khai thác một vài phần mềm mô phỏng.',
+      'Nhận biết được mô phỏng thế giới thực nhờ máy tính có thể giúp con người khám phá tri thức và giải quyết vấn đề.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 38,
+      pageTo: 38,
+    },
+  },
+  {
+    id: 'TH9-E2',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Trình bày thông tin trong trao đổi và hợp tác',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết được khả năng đính kèm văn bản, ảnh, video và trang tính vào sơ đồ tư duy.',
+      'Sử dụng được hình ảnh, biểu đồ và video một cách hợp lí.',
+      'Sử dụng được bài trình chiếu và sơ đồ tư duy trong trao đổi thông tin và hợp tác.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 38,
+      pageTo: 38,
+    },
+  },
+  {
+    id: 'TH9-E3',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Sử dụng bảng tính điện tử nâng cao',
+    aliases: [
+      'Sử dụng công cụ xác thực dữ liệu',
+      'Sử dụng hàm Countif',
+      'Sử dụng hàm Sumif',
+      'Sử dụng hàm If',
+      'Hoàn thiện bảng tính quản lí tài chính gia đình',
+    ],
+    suggestedRequirements: [
+      'Thực hiện được dự án sử dụng bảng tính điện tử góp phần giải quyết một bài toán quản lí tài chính, dân số hoặc bài toán tương tự.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 38,
+      pageTo: 38,
+    },
+  },
+  {
+    id: 'TH9-E4',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Làm quen với phần mềm làm video',
+    aliases: [],
+    suggestedRequirements: [
+      'Nêu được một số chức năng và thực hiện được một số thao tác cơ bản trong sử dụng phần mềm làm video.',
+      'Tạo được một vài đoạn video đáp ứng nhu cầu cá nhân, gia đình, trường học hoặc địa phương.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 38,
+      pageTo: 38,
+    },
+  },
+  {
+    id: 'TH9-F1',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'F',
+    topicName: 'Giải quyết vấn đề với sự trợ giúp của máy tính',
+    contentName: 'Giải bài toán bằng máy tính',
+    aliases: [
+      'Giải quyết vấn đề',
+      'Bài toán tin học',
+      'Thực hành: Lập chương trình máy tính',
+    ],
+    suggestedRequirements: [
+      'Trình bày được quá trình giải quyết vấn đề và mô tả giải pháp dưới dạng thuật toán.',
+      'Sử dụng được cấu trúc tuần tự, rẽ nhánh và lặp trong mô tả thuật toán.',
+      'Giải thích được những bước có thể chuyển giao cho máy tính và khái niệm bài toán trong tin học, nêu được ví dụ.',
+      'Giải thích được chương trình là bản mô tả thuật toán bằng ngôn ngữ máy tính có thể thực hiện và nêu được quy trình con người giao bài toán cho máy tính giải quyết.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 38,
+      pageTo: 39,
+    },
+  },
+  {
+    id: 'TH9-G1',
+    subjectName: 'Tin học',
+    gradeLevel: 9,
+    topicCode: 'G',
+    topicName: 'Hướng nghiệp với tin học',
+    contentName: 'Tin học và định hướng nghề nghiệp',
+    aliases: ['Tin học và thế giới nghề nghiệp'],
+    suggestedRequirements: [
+      'Trình bày được công việc đặc thù và sản phẩm chính của người làm tin học trong ít nhất ba nhóm nghề; nêu và giải thích được ý kiến cá nhân về một nhóm nghề.',
+      'Nhận biết được đặc trưng cơ bản của nhóm nghề Tin học ứng dụng và Khoa học máy tính.',
+      'Tìm hiểu được công việc ở một số doanh nghiệp hoặc công ti có sử dụng nhân lực thuộc các nhóm ngành đã giới thiệu.',
+      'Giải thích được cả nam và nữ đều có thể thích hợp với các ngành nghề trong lĩnh vực tin học và nêu được ví dụ.',
+    ],
+    source: {
+      ...tinHoc9Source,
+      pageFrom: 39,
+      pageTo: 39,
+    },
+  },
+] as const;
+
 export const subjectGroupPlanPl1RequirementKnowledgeCards:
   readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
   ...tinHoc6RequirementKnowledgeCards,
   ...tinHoc7RequirementKnowledgeCards,
+  ...tinHoc8RequirementKnowledgeCards,
+  ...tinHoc9RequirementKnowledgeCards,
 ] as const;
