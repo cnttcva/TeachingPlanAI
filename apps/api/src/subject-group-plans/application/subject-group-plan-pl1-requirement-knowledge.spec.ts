@@ -1,6 +1,7 @@
 import {
   findSubjectGroupPlanPl1RequirementKnowledgeCollisions,
   matchSubjectGroupPlanPl1RequirementKnowledge,
+  validateSubjectGroupPlanPl1RequirementKnowledgeCards,
   tinHoc6RequirementKnowledgeCards,
   tinHoc7RequirementKnowledgeCards,
   type SubjectGroupPlanPl1RequirementKnowledgeCard,
@@ -411,5 +412,37 @@ describe('PL I requirement knowledge collision scope', () => {
         cardIds: ['CARD-A', 'CARD-B'],
       },
     ]);
+  });
+});
+
+describe('PL I requirement knowledge factory validation', () => {
+  it('validates the complete registered catalog', () => {
+    expect(() =>
+      validateSubjectGroupPlanPl1RequirementKnowledgeCards(),
+    ).not.toThrow();
+  });
+
+  it('fails closed for invalid future data-pack content', () => {
+    const invalidCard: SubjectGroupPlanPl1RequirementKnowledgeCard = {
+      id: 'INVALID',
+      subjectName: 'Tin học',
+      gradeLevel: 8,
+      topicCode: 'X',
+      topicName: 'Kiểm thử',
+      contentName: 'Nội dung kiểm thử',
+      aliases: [''],
+      suggestedRequirements: ['Yêu cầu kiểm thử.'],
+      source: {
+        title: 'Nguồn kiểm thử',
+        legalBasis: 'Căn cứ kiểm thử',
+        sourceFile: 'test.pdf',
+        pageFrom: 1,
+        pageTo: 1,
+      },
+    };
+
+    expect(() =>
+      validateSubjectGroupPlanPl1RequirementKnowledgeCards([invalidCard]),
+    ).toThrow('alias must not be empty');
   });
 });
