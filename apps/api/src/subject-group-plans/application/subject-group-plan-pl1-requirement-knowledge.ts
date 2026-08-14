@@ -40,6 +40,12 @@ const tinHoc6Source = {
   sourceFile: '16-CT-Tin-hoc-pdf.pdf',
 } as const;
 
+const tinHoc7Source = {
+  title: 'Chương trình giáo dục phổ thông môn Tin học',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '16-CT-Tin-hoc-pdf.pdf',
+} as const;
+
 export const tinHoc6RequirementKnowledgeCards:
   readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
   {
@@ -240,6 +246,198 @@ export const tinHoc6RequirementKnowledgeCards:
   },
 ] as const;
 
+
+export const tinHoc7RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'TH7-A1',
+    subjectName: 'Tin học',
+    gradeLevel: 7,
+    topicCode: 'A',
+    topicName: 'Máy tính và cộng đồng',
+    contentName: 'Sơ lược về các thành phần của máy tính',
+    aliases: [
+      'thiết bị vào - ra',
+      'thiết bị vào ra',
+      'các thành phần của máy tính',
+    ],
+    suggestedRequirements: [
+      'Nhận biết được một số loại thiết bị vào – ra và nêu được chức năng của chúng trong thu thập, lưu trữ, xử lí và truyền thông tin.',
+      'Thực hiện đúng thao tác với các thiết bị máy tính thông dụng; nêu được ví dụ về thao tác sai có thể gây lỗi cho thiết bị hoặc hệ thống.',
+    ],
+    source: {
+      ...tinHoc7Source,
+      pageFrom: 32,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'TH7-A2',
+    subjectName: 'Tin học',
+    gradeLevel: 7,
+    topicCode: 'A',
+    topicName: 'Máy tính và cộng đồng',
+    contentName: 'Khái niệm hệ điều hành và phần mềm ứng dụng',
+    aliases: [
+      'phần mềm máy tính',
+      'quản lý dữ liệu trong máy tính',
+      'quản lí dữ liệu trong máy tính',
+      'hệ điều hành',
+      'phần mềm ứng dụng',
+      'quản lý tệp và thư mục',
+      'quản lí tệp và thư mục',
+    ],
+    suggestedRequirements: [
+      'Giải thích được sơ lược chức năng điều khiển, quản lí của hệ điều hành; phân biệt được hệ điều hành với phần mềm ứng dụng và nêu được ví dụ.',
+      'Giải thích được ý nghĩa phần mở rộng của tên tệp; thực hiện được các thao tác tạo, sao chép, di chuyển, đổi tên và xoá tệp, thư mục.',
+      'Nhận biết được tệp chương trình cũng là dữ liệu; nêu được một số biện pháp bảo vệ dữ liệu như sao lưu và phòng chống virus.',
+    ],
+    source: {
+      ...tinHoc7Source,
+      pageFrom: 32,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'TH7-C1',
+    subjectName: 'Tin học',
+    gradeLevel: 7,
+    topicCode: 'C',
+    topicName: 'Tổ chức lưu trữ, tìm kiếm và trao đổi thông tin',
+    contentName:
+      'Mạng xã hội và một số kênh trao đổi thông tin thông dụng trên Internet',
+    aliases: [
+      'mạng xã hội và một số kênh trao đổi thông tin trên internet',
+      'mạng xã hội',
+      'kênh trao đổi thông tin',
+      'trao đổi thông tin trên internet',
+    ],
+    suggestedRequirements: [
+      'Nêu được một số chức năng cơ bản của mạng xã hội và nhận biết được một số website mạng xã hội.',
+      'Sử dụng được một số chức năng cơ bản của mạng xã hội để giao lưu, chia sẻ thông tin; nêu được một số kênh trao đổi thông tin thông dụng trên Internet.',
+      'Nêu được ví dụ về hậu quả của việc sử dụng thông tin vào mục đích sai trái.',
+    ],
+    source: {
+      ...tinHoc7Source,
+      pageFrom: 32,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'TH7-D1',
+    subjectName: 'Tin học',
+    gradeLevel: 7,
+    topicCode: 'D',
+    topicName: 'Đạo đức, pháp luật và văn hoá trong môi trường số',
+    contentName: 'Văn hoá ứng xử qua phương tiện truyền thông số',
+    aliases: [
+      'ứng xử trên mạng',
+      'văn hóa ứng xử trên mạng',
+      'văn hoá ứng xử',
+      'giao tiếp trên mạng',
+      'bắt nạt trên mạng',
+      'nghiện internet',
+    ],
+    suggestedRequirements: [
+      'Nhận biết và nêu được ví dụ về việc truy cập không hợp lệ vào nguồn thông tin hoặc kênh truyền thông tin.',
+      'Thực hiện được giao tiếp qua mạng đúng quy tắc, sử dụng ngôn ngữ lịch sự và thể hiện ứng xử có văn hoá.',
+      'Nhận biết được tác hại của nghiện Internet và có ý thức phòng tránh; biết cách ứng xử phù hợp khi gặp nội dung xấu hoặc không phù hợp lứa tuổi.',
+      'Biết tìm kiếm sự giúp đỡ, tư vấn của người lớn khi gặp tình huống cần thiết, chẳng hạn bị bắt nạt trên mạng.',
+    ],
+    source: {
+      ...tinHoc7Source,
+      pageFrom: 33,
+      pageTo: 33,
+    },
+  },
+  {
+    id: 'TH7-E1',
+    subjectName: 'Tin học',
+    gradeLevel: 7,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Bảng tính điện tử cơ bản',
+    aliases: [
+      'làm quen với phần mềm bảng tính',
+      'tính toán tự động trên bảng tính',
+      'công cụ hỗ trợ tính toán',
+      'trình bày bảng tính',
+      'hoàn thiện bảng tính',
+      'phần mềm bảng tính',
+      'công thức bảng tính',
+      'hàm trong bảng tính',
+    ],
+    suggestedRequirements: [
+      'Nêu được một số chức năng cơ bản của phần mềm bảng tính và thực hiện được các thao tác định dạng đơn giản trên bảng tính.',
+      'Sử dụng được công thức, địa chỉ ô và một số hàm đơn giản như SUM, AVERAGE, MAX, MIN, COUNT để tính toán dữ liệu.',
+      'Tạo được bảng tính đơn giản có số liệu được tính toán bằng công thức và sử dụng được bảng tính để giải quyết một số công việc cụ thể đơn giản.',
+      'Giải thích được việc sử dụng công thức trong bảng tính là một cách điều khiển tính toán tự động trên dữ liệu.',
+    ],
+    source: {
+      ...tinHoc7Source,
+      pageFrom: 33,
+      pageTo: 33,
+    },
+  },
+  {
+    id: 'TH7-E2',
+    subjectName: 'Tin học',
+    gradeLevel: 7,
+    topicCode: 'E',
+    topicName: 'Ứng dụng tin học',
+    contentName: 'Phần mềm trình chiếu cơ bản',
+    aliases: [
+      'tạo bài trình chiếu',
+      'định dạng đối tượng trên trang chiếu',
+      'thực hành tổng hợp: hoàn thiện bài trình chiếu',
+      'bài trình chiếu',
+      'trình chiếu cơ bản',
+    ],
+    suggestedRequirements: [
+      'Nêu được một số chức năng cơ bản của phần mềm trình chiếu.',
+      'Tạo được bài trình chiếu có tiêu đề, cấu trúc phân cấp, ảnh minh hoạ và hiệu ứng; sử dụng định dạng và hiệu ứng hợp lí.',
+      'Sao chép được dữ liệu từ tệp văn bản sang trang trình chiếu.',
+    ],
+    source: {
+      ...tinHoc7Source,
+      pageFrom: 33,
+      pageTo: 33,
+    },
+  },
+  {
+    id: 'TH7-F1',
+    subjectName: 'Tin học',
+    gradeLevel: 7,
+    topicCode: 'F',
+    topicName: 'Giải quyết vấn đề với sự trợ giúp của máy tính',
+    contentName: 'Một số thuật toán sắp xếp và tìm kiếm cơ bản',
+    aliases: [
+      'thuật toán tìm kiếm tuần tự',
+      'thuật toán tìm kiếm nhị phân',
+      'thuật toán sắp xếp',
+      'sắp xếp và tìm kiếm',
+      'tìm kiếm tuần tự',
+      'tìm kiếm nhị phân',
+    ],
+    suggestedRequirements: [
+      'Giải thích được một số thuật toán sắp xếp và tìm kiếm cơ bản; mô phỏng được hoạt động của thuật toán bằng các bước thủ công trên bộ dữ liệu nhỏ.',
+      'Giải thích được mối liên quan giữa sắp xếp và tìm kiếm, nêu được ví dụ minh hoạ.',
+      'Nêu được ý nghĩa của việc chia một bài toán thành những bài toán nhỏ hơn.',
+    ],
+    source: {
+      ...tinHoc7Source,
+      pageFrom: 34,
+      pageTo: 34,
+    },
+  },
+] as const;
+
+const tinHocRequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  ...tinHoc6RequirementKnowledgeCards,
+  ...tinHoc7RequirementKnowledgeCards,
+] as const;
+
 function normalizeKnowledgeText(value: string): string {
   return value
     .normalize('NFD')
@@ -277,11 +475,19 @@ function getCardMatchTerms(
 
 export function findSubjectGroupPlanPl1RequirementKnowledgeCollisions(
   cards: readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] =
-    tinHoc6RequirementKnowledgeCards,
+    tinHocRequirementKnowledgeCards,
 ): readonly SubjectGroupPlanPl1RequirementKnowledgeCollision[] {
-  const ownersByKey = new Map<string, Set<string>>();
+  const ownersByScopeAndKey = new Map<
+    string,
+    {
+      readonly normalizedKey: string;
+      readonly owners: Set<string>;
+    }
+  >();
 
   for (const card of cards) {
+    const normalizedSubject = normalizeKnowledgeText(card.subjectName);
+
     for (const term of getCardMatchTerms(card)) {
       const normalizedKey = normalizeKnowledgeText(term.text);
 
@@ -289,20 +495,24 @@ export function findSubjectGroupPlanPl1RequirementKnowledgeCollisions(
         continue;
       }
 
-      const existingOwners = ownersByKey.get(normalizedKey);
+      const scopeKey = `${normalizedSubject}:${card.gradeLevel}:${normalizedKey}`;
+      const existing = ownersByScopeAndKey.get(scopeKey);
 
-      if (existingOwners === undefined) {
-        ownersByKey.set(normalizedKey, new Set([card.id]));
+      if (existing === undefined) {
+        ownersByScopeAndKey.set(scopeKey, {
+          normalizedKey,
+          owners: new Set([card.id]),
+        });
         continue;
       }
 
-      existingOwners.add(card.id);
+      existing.owners.add(card.id);
     }
   }
 
   const collisions: SubjectGroupPlanPl1RequirementKnowledgeCollision[] = [];
 
-  for (const [normalizedKey, owners] of ownersByKey.entries()) {
+  for (const { normalizedKey, owners } of ownersByScopeAndKey.values()) {
     if (owners.size <= 1) {
       continue;
     }
@@ -313,9 +523,17 @@ export function findSubjectGroupPlanPl1RequirementKnowledgeCollisions(
     });
   }
 
-  return collisions.sort((left, right) =>
-    left.normalizedKey.localeCompare(right.normalizedKey),
-  );
+  return collisions.sort((left, right) => {
+    const keyComparison = left.normalizedKey.localeCompare(
+      right.normalizedKey,
+    );
+
+    if (keyComparison !== 0) {
+      return keyComparison;
+    }
+
+    return left.cardIds.join('|').localeCompare(right.cardIds.join('|'));
+  });
 }
 
 export function matchSubjectGroupPlanPl1RequirementKnowledge(input: {
@@ -325,7 +543,7 @@ export function matchSubjectGroupPlanPl1RequirementKnowledge(input: {
 }): SubjectGroupPlanPl1RequirementKnowledgeMatch {
   const normalizedSubject = normalizeKnowledgeText(input.subjectName);
 
-  const eligibleCards = tinHoc6RequirementKnowledgeCards.filter(
+  const eligibleCards = tinHocRequirementKnowledgeCards.filter(
     (card) =>
       normalizeKnowledgeText(card.subjectName) === normalizedSubject &&
       card.gradeLevel === input.gradeLevel,
