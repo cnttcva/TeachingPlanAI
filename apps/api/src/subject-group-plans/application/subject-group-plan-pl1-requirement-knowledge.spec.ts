@@ -9,6 +9,10 @@ import {
 import {
   tinHoc8RequirementKnowledgeCards,
   tinHoc9RequirementKnowledgeCards,
+  nguVan6RequirementKnowledgeCards,
+  nguVan7RequirementKnowledgeCards,
+  nguVan8RequirementKnowledgeCards,
+  nguVan9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -990,6 +994,281 @@ describe('Toán 6-9 PL I requirement knowledge data pack', () => {
         subjectName: 'Toán',
         gradeLevel: 7,
         lessonName: 'Nội dung chưa có trong kho tri thức Toán',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+
+describe('Ngữ văn 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    {
+      gradeLevel: 6,
+      cards: nguVan6RequirementKnowledgeCards,
+      pageFrom: 40,
+      pageTo: 44,
+    },
+    {
+      gradeLevel: 7,
+      cards: nguVan7RequirementKnowledgeCards,
+      pageFrom: 45,
+      pageTo: 49,
+    },
+    {
+      gradeLevel: 8,
+      cards: nguVan8RequirementKnowledgeCards,
+      pageFrom: 49,
+      pageTo: 54,
+    },
+    {
+      gradeLevel: 9,
+      cards: nguVan9RequirementKnowledgeCards,
+      pageFrom: 54,
+      pageTo: 59,
+    },
+  ] as const;
+
+  const allNguVanCards = [
+    ...nguVan6RequirementKnowledgeCards,
+    ...nguVan7RequirementKnowledgeCards,
+    ...nguVan8RequirementKnowledgeCards,
+    ...nguVan9RequirementKnowledgeCards,
+  ];
+
+  it('contains exactly the 57 locked curriculum cards by grade', () => {
+    expect(nguVan6RequirementKnowledgeCards).toHaveLength(13);
+    expect(nguVan7RequirementKnowledgeCards).toHaveLength(14);
+    expect(nguVan8RequirementKnowledgeCards).toHaveLength(14);
+    expect(nguVan9RequirementKnowledgeCards).toHaveLength(16);
+
+    expect(nguVan6RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'NV6-R01',
+      'NV6-R02',
+      'NV6-R03',
+      'NV6-R04',
+      'NV6-R05',
+      'NV6-W01',
+      'NV6-W02',
+      'NV6-W03',
+      'NV6-W04',
+      'NV6-W05',
+      'NV6-SL01',
+      'NV6-SL02',
+      'NV6-SL03',
+    ],
+    );
+    expect(nguVan7RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'NV7-R01',
+      'NV7-R02',
+      'NV7-R03',
+      'NV7-R04',
+      'NV7-R05',
+      'NV7-R06',
+      'NV7-W01',
+      'NV7-W02',
+      'NV7-W03',
+      'NV7-W04',
+      'NV7-W05',
+      'NV7-SL01',
+      'NV7-SL02',
+      'NV7-SL03',
+    ],
+    );
+    expect(nguVan8RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'NV8-R01',
+      'NV8-R02',
+      'NV8-R03',
+      'NV8-R04',
+      'NV8-R05',
+      'NV8-W01',
+      'NV8-W02',
+      'NV8-W03',
+      'NV8-W04',
+      'NV8-W05',
+      'NV8-W06',
+      'NV8-SL01',
+      'NV8-SL02',
+      'NV8-SL03',
+    ],
+    );
+    expect(nguVan9RequirementKnowledgeCards.map((card) => card.id)).toEqual(
+    [
+      'NV9-R01',
+      'NV9-R02',
+      'NV9-R03',
+      'NV9-R04',
+      'NV9-R05',
+      'NV9-R06',
+      'NV9-W01',
+      'NV9-W02',
+      'NV9-W03',
+      'NV9-W04',
+      'NV9-W05',
+      'NV9-W06',
+      'NV9-SL01',
+      'NV9-SL02',
+      'NV9-SL03',
+      'NV9-SL04',
+    ],
+    );
+  });
+
+  it('keeps every Ngữ văn card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Ngữ văn');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['R', 'W', 'SL']).toContain(card.topicCode);
+        expect(['Đọc', 'Viết', 'Nói và nghe']).toContain(card.topicName);
+
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+
+        expect(card.source.title).toBe(
+          'Chương trình giáo dục phổ thông môn Ngữ văn',
+        );
+        expect(card.source.legalBasis).toBe(
+          'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+        );
+        expect(card.source.sourceFile).toBe('2. CT_Ngu van.pdf');
+        expect(card.source.pageFrom).toBeGreaterThanOrEqual(pack.pageFrom);
+        expect(card.source.pageTo).toBeLessThanOrEqual(pack.pageTo);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(
+          card.source.pageFrom,
+        );
+
+        for (const requirement of card.suggestedRequirements) {
+          expect(requirement.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps the locked 22/22/13 distribution across the three Ngữ văn strands', () => {
+    const strandCounts = {
+      Đọc: 0,
+      Viết: 0,
+      'Nói và nghe': 0,
+    };
+
+    for (const card of allNguVanCards) {
+      if (card.topicName === 'Đọc') {
+        strandCounts.Đọc += 1;
+      } else if (card.topicName === 'Viết') {
+        strandCounts.Viết += 1;
+      } else if (card.topicName === 'Nói và nghe') {
+        strandCounts['Nói và nghe'] += 1;
+      }
+    }
+
+    expect(strandCounts).toEqual({
+      Đọc: 22,
+      Viết: 22,
+      'Nói và nghe': 13,
+    });
+  });
+
+  it('has no normalized match-key collision within any Ngữ văn grade', () => {
+    for (const pack of gradePacks) {
+      expect(
+        findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards),
+      ).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Ngữ văn content name as an exact content key', () => {
+    for (const card of allNguVanCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Ngữ văn',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard-gating for Ngữ văn canonical content', () => {
+    const grade9Card = nguVan9RequirementKnowledgeCards.find(
+      (card) => card.id === 'NV9-R01',
+    );
+
+    if (grade9Card === undefined) {
+      throw new Error('Expected NV9-R01.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Toán',
+        gradeLevel: 9,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Ngữ văn',
+        gradeLevel: 8,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not infer an SGK lesson alias that is absent from the locked data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Ngữ văn',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Thánh Gióng',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Ngữ văn', () => {
+    const card = nguVan8RequirementKnowledgeCards.find(
+      (item) => item.id === 'NV8-R03',
+    );
+
+    if (card === undefined) {
+      throw new Error('Expected NV8-R03.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Ngữ văn',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for unknown Ngữ văn content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Ngữ văn',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Ngữ văn',
       }),
     ).toEqual({
       status: 'NO_MATCH',
