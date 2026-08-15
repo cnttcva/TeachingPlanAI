@@ -21,6 +21,10 @@ import {
   khoaHocTuNhien7RequirementKnowledgeCards,
   khoaHocTuNhien8RequirementKnowledgeCards,
   khoaHocTuNhien9RequirementKnowledgeCards,
+  giaoDucCongDan6RequirementKnowledgeCards,
+  giaoDucCongDan7RequirementKnowledgeCards,
+  giaoDucCongDan8RequirementKnowledgeCards,
+  giaoDucCongDan9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -1802,6 +1806,258 @@ describe('Khoa học tự nhiên 6-9 PL I requirement knowledge data pack', () =
         subjectName: 'Khoa học tự nhiên',
         gradeLevel: 7,
         lessonName: 'Nội dung chưa có trong kho tri thức Khoa học tự nhiên',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+describe('Giáo dục công dân 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    {
+      gradeLevel: 6,
+      cards: giaoDucCongDan6RequirementKnowledgeCards,
+      pageFrom: 28,
+      pageTo: 30,
+    },
+    {
+      gradeLevel: 7,
+      cards: giaoDucCongDan7RequirementKnowledgeCards,
+      pageFrom: 31,
+      pageTo: 33,
+    },
+    {
+      gradeLevel: 8,
+      cards: giaoDucCongDan8RequirementKnowledgeCards,
+      pageFrom: 34,
+      pageTo: 37,
+    },
+    {
+      gradeLevel: 9,
+      cards: giaoDucCongDan9RequirementKnowledgeCards,
+      pageFrom: 37,
+      pageTo: 39,
+    },
+  ] as const;
+
+  const allGiaoDucCongDanCards = [
+    ...giaoDucCongDan6RequirementKnowledgeCards,
+    ...giaoDucCongDan7RequirementKnowledgeCards,
+    ...giaoDucCongDan8RequirementKnowledgeCards,
+    ...giaoDucCongDan9RequirementKnowledgeCards,
+  ];
+
+  it('contains exactly the 40 locked curriculum cards by grade', () => {
+    expect(giaoDucCongDan6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDCD6-DD01',
+      'GDCD6-DD02',
+      'GDCD6-DD03',
+      'GDCD6-DD04',
+      'GDCD6-DD05',
+      'GDCD6-KS01',
+      'GDCD6-KS02',
+      'GDCD6-KT01',
+      'GDCD6-PL01',
+      'GDCD6-PL02',
+    ]);
+    expect(giaoDucCongDan7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDCD7-DD01',
+      'GDCD7-DD02',
+      'GDCD7-DD03',
+      'GDCD7-DD04',
+      'GDCD7-DD05',
+      'GDCD7-KS01',
+      'GDCD7-KS02',
+      'GDCD7-KT01',
+      'GDCD7-PL01',
+      'GDCD7-PL02',
+    ]);
+    expect(giaoDucCongDan8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDCD8-DD01',
+      'GDCD8-DD02',
+      'GDCD8-DD03',
+      'GDCD8-DD04',
+      'GDCD8-DD05',
+      'GDCD8-KS01',
+      'GDCD8-KS02',
+      'GDCD8-KT01',
+      'GDCD8-PL01',
+      'GDCD8-PL02',
+    ]);
+    expect(giaoDucCongDan9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDCD9-DD01',
+      'GDCD9-DD02',
+      'GDCD9-DD03',
+      'GDCD9-DD04',
+      'GDCD9-DD05',
+      'GDCD9-KS01',
+      'GDCD9-KS02',
+      'GDCD9-KT01',
+      'GDCD9-PL01',
+      'GDCD9-PL02',
+    ]);
+  });
+
+  it('keeps every Giáo dục công dân card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Giáo dục công dân');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['DD', 'KS', 'KT', 'PL']).toContain(card.topicCode);
+        expect([
+          'Giáo dục đạo đức',
+          'Giáo dục kĩ năng sống',
+          'Giáo dục kinh tế',
+          'Giáo dục pháp luật',
+        ]).toContain(card.topicName);
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+        expect(card.source.title).toBe(
+          'Chương trình giáo dục phổ thông môn Giáo dục công dân',
+        );
+        expect(card.source.legalBasis).toBe(
+          'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+        );
+        expect(card.source.sourceFile).toBe(
+          '4. CT_Giao duc cong dan (1).pdf',
+        );
+        expect(card.source.pageFrom).toBeGreaterThanOrEqual(pack.pageFrom);
+        expect(card.source.pageTo).toBeLessThanOrEqual(pack.pageTo);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(
+          card.source.pageFrom,
+        );
+
+        for (const requirement of card.suggestedRequirements) {
+          expect(requirement.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps the locked 20/8/4/8 distribution across the four Giáo dục công dân strands', () => {
+    const counts = {
+      DD: 0,
+      KS: 0,
+      KT: 0,
+      PL: 0,
+    };
+
+    for (const card of allGiaoDucCongDanCards) {
+      if (
+        card.topicCode === 'DD' ||
+        card.topicCode === 'KS' ||
+        card.topicCode === 'KT' ||
+        card.topicCode === 'PL'
+      ) {
+        counts[card.topicCode] += 1;
+      }
+    }
+
+    expect(counts).toEqual({
+      DD: 20,
+      KS: 8,
+      KT: 4,
+      PL: 8,
+    });
+  });
+
+  it('has no normalized match-key collision within any Giáo dục công dân grade', () => {
+    for (const pack of gradePacks) {
+      expect(
+        findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards),
+      ).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Giáo dục công dân content name as an exact content key', () => {
+    for (const card of allGiaoDucCongDanCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục công dân',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard-gating for Giáo dục công dân canonical content', () => {
+    const grade9Card = giaoDucCongDan9RequirementKnowledgeCards.find(
+      (card) => card.id === 'GDCD9-PL01',
+    );
+
+    if (grade9Card === undefined) {
+      throw new Error('Expected GDCD9-PL01.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục kinh tế và pháp luật',
+        gradeLevel: 9,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục công dân',
+        gradeLevel: 8,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not infer an SGK lesson alias that is absent from the locked data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục công dân',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Em tự hào về gia đình mình',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Giáo dục công dân', () => {
+    const card = giaoDucCongDan8RequirementKnowledgeCards.find(
+      (item) => item.id === 'GDCD8-DD05',
+    );
+
+    if (card === undefined) {
+      throw new Error('Expected GDCD8-DD05.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục công dân',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for unknown Giáo dục công dân content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục công dân',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Giáo dục công dân',
       }),
     ).toEqual({
       status: 'NO_MATCH',
