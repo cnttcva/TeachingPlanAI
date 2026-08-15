@@ -8300,6 +8300,499 @@ export const congNghe9RequirementKnowledgeCards:
   },
 ] as const;
 
+const giaoDucTheChat6Source = {
+  title: 'Chương trình giáo dục phổ thông môn Giáo dục thể chất',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '19-CT-Giao-duc-the-chat-pdf.pdf',
+} as const;
+
+const giaoDucTheChat7Source = {
+  title: 'Chương trình giáo dục phổ thông môn Giáo dục thể chất',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '19-CT-Giao-duc-the-chat-pdf.pdf',
+} as const;
+
+const giaoDucTheChat8Source = {
+  title: 'Chương trình giáo dục phổ thông môn Giáo dục thể chất',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '19-CT-Giao-duc-the-chat-pdf.pdf',
+} as const;
+
+const giaoDucTheChat9Source = {
+  title: 'Chương trình giáo dục phổ thông môn Giáo dục thể chất',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '19-CT-Giao-duc-the-chat-pdf.pdf',
+} as const;
+
+export const giaoDucTheChat6RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'GDTC6-KT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 6,
+    topicCode: 'KT',
+    topicName: 'Kiến thức chung về Giáo dục thể chất',
+    contentName: 'Chế độ dinh dưỡng trong tập luyện thể dục thể thao',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết được các yếu tố dinh dưỡng cơ bản có ảnh hưởng trong tập luyện và phát triển thể chất.',
+    ],
+    source: {
+      ...giaoDucTheChat6Source,
+      pageFrom: 13,
+      pageTo: 14,
+    },
+  },
+  {
+    id: 'GDTC6-VD01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 6,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li ngắn (60m)',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của chạy cự li ngắn.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật chạy và làm quen với các giai đoạn chạy cự li ngắn 60m.',
+      'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat6Source,
+      pageFrom: 13,
+      pageTo: 14,
+    },
+  },
+  {
+    id: 'GDTC6-VD02',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 6,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Ném bóng',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của nội dung ném bóng.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và kĩ thuật ném bóng.',
+      'Tham gia được một số trò chơi vận động phát triển sức mạnh tay – ngực phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat6Source,
+      pageFrom: 13,
+      pageTo: 14,
+    },
+  },
+  {
+    id: 'GDTC6-VD03',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 6,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li trung bình',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của chạy cự li trung bình.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và làm quen với các giai đoạn chạy cự li trung bình.',
+      'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat6Source,
+      pageFrom: 13,
+      pageTo: 14,
+    },
+  },
+  {
+    id: 'GDTC6-VD04',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 6,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Bài tập thể dục',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện đúng các động tác trong bài thể dục liên hoàn dành cho học sinh lớp 6.',
+      'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat6Source,
+      pageFrom: 13,
+      pageTo: 14,
+    },
+  },
+  {
+    id: 'GDTC6-TT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 6,
+    topicCode: 'TT',
+    topicName: 'Thể thao tự chọn',
+    contentName: 'Thể thao tự chọn',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của môn thể thao lựa chọn.',
+      'Thực hiện được các bài tập bổ trợ và động tác kĩ thuật cơ bản của môn thể thao lựa chọn.',
+      'Thực hiện được một số tình huống phối hợp vận động với đồng đội và tham gia trò chơi bổ trợ phù hợp.',
+      'Biết điều chỉnh, sửa sai động tác qua nghe, quan sát, tập luyện và vận dụng kiến thức, kĩ năng đã học để rèn luyện hằng ngày.',
+    ],
+    source: {
+      ...giaoDucTheChat6Source,
+      pageFrom: 13,
+      pageTo: 14,
+    },
+  },
+] as const;
+
+export const giaoDucTheChat7RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'GDTC7-KT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 7,
+    topicCode: 'KT',
+    topicName: 'Kiến thức chung về Giáo dục thể chất',
+    contentName: 'Lựa chọn và sử dụng các yếu tố của môi trường tự nhiên trong tập luyện',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết lựa chọn và sử dụng các yếu tố phù hợp của môi trường tự nhiên trong tập luyện thể dục thể thao.',
+    ],
+    source: {
+      ...giaoDucTheChat7Source,
+      pageFrom: 15,
+      pageTo: 16,
+    },
+  },
+  {
+    id: 'GDTC7-VD01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 7,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li ngắn (60m)',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của chạy cự li ngắn.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li ngắn 60m.',
+      'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat7Source,
+      pageFrom: 15,
+      pageTo: 16,
+    },
+  },
+  {
+    id: 'GDTC7-VD02',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 7,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Nhảy xa kiểu ngồi',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của nội dung nhảy xa.',
+      'Thực hiện được các động tác bổ trợ và các giai đoạn kĩ thuật nhảy xa kiểu ngồi.',
+      'Tham gia được một số trò chơi vận động phát triển sức mạnh phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat7Source,
+      pageFrom: 15,
+      pageTo: 16,
+    },
+  },
+  {
+    id: 'GDTC7-VD03',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 7,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li trung bình',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của chạy cự li trung bình.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li trung bình.',
+      'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat7Source,
+      pageFrom: 15,
+      pageTo: 16,
+    },
+  },
+  {
+    id: 'GDTC7-VD04',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 7,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Bài tập thể dục',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện được bài thể dục liên hoàn dành cho học sinh lớp 7.',
+      'Hô đúng nhịp động tác của bài thể dục liên hoàn.',
+      'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat7Source,
+      pageFrom: 15,
+      pageTo: 16,
+    },
+  },
+  {
+    id: 'GDTC7-TT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 7,
+    topicCode: 'TT',
+    topicName: 'Thể thao tự chọn',
+    contentName: 'Thể thao tự chọn',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện được các bài tập bổ trợ và động tác kĩ thuật cơ bản của môn thể thao lựa chọn.',
+      'Xử lí được một số tình huống khi phối hợp với đồng đội và tham gia trò chơi bổ trợ phù hợp.',
+      'Biết điều chỉnh, sửa sai động tác qua nghe, quan sát và tập luyện.',
+      'Tự giác, tích cực, đoàn kết, giúp đỡ bạn; biết điều khiển tổ, nhóm và nhận xét kết quả tập luyện.',
+    ],
+    source: {
+      ...giaoDucTheChat7Source,
+      pageFrom: 15,
+      pageTo: 16,
+    },
+  },
+] as const;
+
+export const giaoDucTheChat8RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'GDTC8-KT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 8,
+    topicCode: 'KT',
+    topicName: 'Kiến thức chung về Giáo dục thể chất',
+    contentName: 'Sử dụng chế độ dinh dưỡng thích hợp với bản thân trong tập luyện thể dục thể thao',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết lựa chọn và sử dụng chế độ dinh dưỡng thích hợp với bản thân trong tập luyện thể dục thể thao.',
+    ],
+    source: {
+      ...giaoDucTheChat8Source,
+      pageFrom: 16,
+      pageTo: 17,
+    },
+  },
+  {
+    id: 'GDTC8-VD01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 8,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li ngắn (100m)',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của chạy cự li ngắn.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li ngắn 100m.',
+      'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat8Source,
+      pageFrom: 16,
+      pageTo: 17,
+    },
+  },
+  {
+    id: 'GDTC8-VD02',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 8,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Nhảy cao kiểu bước qua',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của nội dung nhảy cao.',
+      'Thực hiện được các động tác bổ trợ và các giai đoạn kĩ thuật nhảy cao kiểu bước qua.',
+      'Tham gia được một số trò chơi vận động phát triển sức mạnh phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat8Source,
+      pageFrom: 16,
+      pageTo: 17,
+    },
+  },
+  {
+    id: 'GDTC8-VD03',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 8,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li trung bình',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết một số điều luật cơ bản của chạy cự li trung bình.',
+      'Khắc phục được hiện tượng “cực điểm” xảy ra khi chạy cự li trung bình.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li trung bình.',
+      'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat8Source,
+      pageFrom: 16,
+      pageTo: 17,
+    },
+  },
+  {
+    id: 'GDTC8-VD04',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 8,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Bài tập thể dục',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện được bài thể dục nhịp điệu dành cho học sinh lớp 8.',
+      'Hô đúng nhịp bài tập thể dục nhịp điệu lớp 8.',
+      'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat8Source,
+      pageFrom: 16,
+      pageTo: 17,
+    },
+  },
+  {
+    id: 'GDTC8-TT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 8,
+    topicCode: 'TT',
+    topicName: 'Thể thao tự chọn',
+    contentName: 'Thể thao tự chọn',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện được các bài tập bổ trợ và động tác kĩ thuật cơ bản của môn thể thao lựa chọn.',
+      'Xử lí linh hoạt một số tình huống khi phối hợp với đồng đội và tham gia trò chơi bổ trợ phù hợp.',
+      'Biết điều khiển tổ, nhóm, nhận xét kết quả tập luyện và vận dụng hiểu biết về môn thể thao ưa thích khi tham gia thi đấu.',
+      'Tham gia tập luyện có trách nhiệm, trung thực, đoàn kết và giúp đỡ bạn.',
+    ],
+    source: {
+      ...giaoDucTheChat8Source,
+      pageFrom: 16,
+      pageTo: 17,
+    },
+  },
+] as const;
+
+export const giaoDucTheChat9RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'GDTC9-KT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 9,
+    topicCode: 'KT',
+    topicName: 'Kiến thức chung về Giáo dục thể chất',
+    contentName: 'Sử dụng các yếu tố tự nhiên và dinh dưỡng để rèn luyện sức khoẻ, phát triển thể chất',
+    aliases: [],
+    suggestedRequirements: [
+      'Bước đầu biết sử dụng các yếu tố tự nhiên và dinh dưỡng để rèn luyện sức khoẻ, phát triển tố chất thể lực.',
+    ],
+    source: {
+      ...giaoDucTheChat9Source,
+      pageFrom: 18,
+      pageTo: 19,
+    },
+  },
+  {
+    id: 'GDTC9-VD01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 9,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li ngắn (100m)',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết những điều luật cơ bản của chạy cự li ngắn.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và hoàn thành các giai đoạn chạy cự li ngắn 100m.',
+      'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat9Source,
+      pageFrom: 18,
+      pageTo: 19,
+    },
+  },
+  {
+    id: 'GDTC9-VD02',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 9,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Nhảy cao kiểu nằm nghiêng',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết những điều luật cơ bản của nội dung nhảy cao.',
+      'Thực hiện được các động tác bổ trợ và hoàn thành các giai đoạn kĩ thuật nhảy cao kiểu nằm nghiêng.',
+      'Tham gia được một số trò chơi vận động phát triển sức mạnh phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat9Source,
+      pageFrom: 18,
+      pageTo: 19,
+    },
+  },
+  {
+    id: 'GDTC9-VD03',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 9,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Chạy cự li trung bình',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết những điều luật cơ bản của chạy cự li trung bình.',
+      'Khắc phục được hiện tượng “cực điểm” xảy ra khi chạy cự li trung bình.',
+      'Thực hiện được các động tác bổ trợ kĩ thuật và hoàn thành các giai đoạn chạy cự li trung bình.',
+      'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat9Source,
+      pageFrom: 18,
+      pageTo: 19,
+    },
+  },
+  {
+    id: 'GDTC9-VD04',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 9,
+    topicCode: 'VD',
+    topicName: 'Vận động cơ bản',
+    contentName: 'Bài tập thể dục',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện được bài thể dục nhịp điệu dành cho học sinh lớp 9.',
+      'Hô đúng nhịp động tác của bài thể dục nhịp điệu lớp 9.',
+      'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
+    ],
+    source: {
+      ...giaoDucTheChat9Source,
+      pageFrom: 18,
+      pageTo: 19,
+    },
+  },
+  {
+    id: 'GDTC9-TT01',
+    subjectName: 'Giáo dục thể chất',
+    gradeLevel: 9,
+    topicCode: 'TT',
+    topicName: 'Thể thao tự chọn',
+    contentName: 'Thể thao tự chọn',
+    aliases: [],
+    suggestedRequirements: [
+      'Thực hiện được các bài tập bổ trợ và động tác kĩ thuật cơ bản của môn thể thao lựa chọn.',
+      'Phán đoán, xử lí một số tình huống linh hoạt và phối hợp được với đồng đội trong tập luyện, thi đấu.',
+      'Biết điều chỉnh, sửa sai động tác; điều khiển tổ, nhóm và nhận xét kết quả tập luyện.',
+      'Vận dụng được hiểu biết về môn thể thao ưa thích để tập luyện hằng ngày và tham gia có trách nhiệm, hoà đồng với tập thể.',
+    ],
+    source: {
+      ...giaoDucTheChat9Source,
+      pageFrom: 18,
+      pageTo: 19,
+    },
+  },
+] as const;
+
 export const subjectGroupPlanPl1RequirementKnowledgeCards:
   readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
   ...tinHoc6RequirementKnowledgeCards,
@@ -8334,4 +8827,8 @@ export const subjectGroupPlanPl1RequirementKnowledgeCards:
   ...congNghe7RequirementKnowledgeCards,
   ...congNghe8RequirementKnowledgeCards,
   ...congNghe9RequirementKnowledgeCards,
+  ...giaoDucTheChat6RequirementKnowledgeCards,
+  ...giaoDucTheChat7RequirementKnowledgeCards,
+  ...giaoDucTheChat8RequirementKnowledgeCards,
+  ...giaoDucTheChat9RequirementKnowledgeCards,
 ] as const;

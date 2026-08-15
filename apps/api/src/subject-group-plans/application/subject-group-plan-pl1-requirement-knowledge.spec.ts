@@ -33,6 +33,10 @@ import {
   congNghe7RequirementKnowledgeCards,
   congNghe8RequirementKnowledgeCards,
   congNghe9RequirementKnowledgeCards,
+  giaoDucTheChat6RequirementKnowledgeCards,
+  giaoDucTheChat7RequirementKnowledgeCards,
+  giaoDucTheChat8RequirementKnowledgeCards,
+  giaoDucTheChat9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -2621,6 +2625,279 @@ describe('Công nghệ 6-9 PL I requirement knowledge data pack', () => {
         subjectName: 'Công nghệ',
         gradeLevel: 7,
         lessonName: 'Nội dung chưa có trong kho tri thức Công nghệ',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+describe('Giáo dục thể chất 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    {
+      gradeLevel: 6,
+      cards: giaoDucTheChat6RequirementKnowledgeCards,
+      pageFrom: 13,
+      pageTo: 14,
+    },
+    {
+      gradeLevel: 7,
+      cards: giaoDucTheChat7RequirementKnowledgeCards,
+      pageFrom: 15,
+      pageTo: 16,
+    },
+    {
+      gradeLevel: 8,
+      cards: giaoDucTheChat8RequirementKnowledgeCards,
+      pageFrom: 16,
+      pageTo: 17,
+    },
+    {
+      gradeLevel: 9,
+      cards: giaoDucTheChat9RequirementKnowledgeCards,
+      pageFrom: 18,
+      pageTo: 19,
+    },
+  ] as const;
+
+  const allGiaoDucTheChatCards = [
+    ...giaoDucTheChat6RequirementKnowledgeCards,
+    ...giaoDucTheChat7RequirementKnowledgeCards,
+    ...giaoDucTheChat8RequirementKnowledgeCards,
+    ...giaoDucTheChat9RequirementKnowledgeCards,
+  ];
+
+  it('contains exactly the 24 locked curriculum cards by grade', () => {
+    expect(giaoDucTheChat6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDTC6-KT01',
+      'GDTC6-VD01',
+      'GDTC6-VD02',
+      'GDTC6-VD03',
+      'GDTC6-VD04',
+      'GDTC6-TT01',
+    ]);
+    expect(giaoDucTheChat7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDTC7-KT01',
+      'GDTC7-VD01',
+      'GDTC7-VD02',
+      'GDTC7-VD03',
+      'GDTC7-VD04',
+      'GDTC7-TT01',
+    ]);
+    expect(giaoDucTheChat8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDTC8-KT01',
+      'GDTC8-VD01',
+      'GDTC8-VD02',
+      'GDTC8-VD03',
+      'GDTC8-VD04',
+      'GDTC8-TT01',
+    ]);
+    expect(giaoDucTheChat9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDTC9-KT01',
+      'GDTC9-VD01',
+      'GDTC9-VD02',
+      'GDTC9-VD03',
+      'GDTC9-VD04',
+      'GDTC9-TT01',
+    ]);
+  });
+
+  it('keeps every Giáo dục thể chất card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Giáo dục thể chất');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['KT', 'VD', 'TT']).toContain(card.topicCode);
+        expect([
+          'Kiến thức chung về Giáo dục thể chất',
+          'Vận động cơ bản',
+          'Thể thao tự chọn',
+        ]).toContain(card.topicName);
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+        expect(card.source.title).toBe(
+          'Chương trình giáo dục phổ thông môn Giáo dục thể chất',
+        );
+        expect(card.source.legalBasis).toBe(
+          'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+        );
+        expect(card.source.sourceFile).toBe(
+          '19-CT-Giao-duc-the-chat-pdf.pdf',
+        );
+        expect(card.source.pageFrom).toBeGreaterThanOrEqual(pack.pageFrom);
+        expect(card.source.pageTo).toBeLessThanOrEqual(pack.pageTo);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(
+          card.source.pageFrom,
+        );
+
+        for (const requirement of card.suggestedRequirements) {
+          expect(requirement.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps the locked 4/16/4 distribution across the three Giáo dục thể chất strands', () => {
+    const counts = {
+      KT: 0,
+      VD: 0,
+      TT: 0,
+    };
+
+    for (const card of allGiaoDucTheChatCards) {
+      if (
+        card.topicCode === 'KT' ||
+        card.topicCode === 'VD' ||
+        card.topicCode === 'TT'
+      ) {
+        counts[card.topicCode] += 1;
+      }
+    }
+
+    expect(counts).toEqual({
+      KT: 4,
+      VD: 16,
+      TT: 4,
+    });
+  });
+
+  it('keeps exactly one generic Thể thao tự chọn card per grade and no sport-specific canonical cards', () => {
+    const sportSpecificContentNames = [
+      'Điền kinh',
+      'Bơi',
+      'Bóng đá',
+      'Bóng chuyền',
+      'Bóng rổ',
+      'Cầu lông',
+      'Đá cầu',
+      'Bóng bàn',
+      'Võ',
+      'Khiêu vũ thể thao',
+      'Thể dục nhịp điệu',
+    ];
+
+    for (const pack of gradePacks) {
+      const optionalSportCards = pack.cards.filter(
+        (card) => card.topicCode === 'TT',
+      );
+
+      expect(optionalSportCards).toHaveLength(1);
+      expect(optionalSportCards[0]?.contentName).toBe('Thể thao tự chọn');
+    }
+
+    expect(
+      allGiaoDucTheChatCards.some((card) =>
+        sportSpecificContentNames.includes(card.contentName),
+      ),
+    ).toBe(false);
+  });
+
+  it('has no normalized match-key collision within any Giáo dục thể chất grade', () => {
+    for (const pack of gradePacks) {
+      expect(
+        findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards),
+      ).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Giáo dục thể chất content name as an exact content key', () => {
+    for (const card of allGiaoDucTheChatCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục thể chất',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard-gating for Giáo dục thể chất canonical content', () => {
+    const grade9Card = giaoDucTheChat9RequirementKnowledgeCards.find(
+      (card) => card.id === 'GDTC9-VD02',
+    );
+
+    if (grade9Card === undefined) {
+      throw new Error('Expected GDTC9-VD02.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Thể dục',
+        gradeLevel: 9,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục thể chất',
+        gradeLevel: 8,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not infer an SGK lesson alias or a sport choice that is absent from the locked data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục thể chất',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Kĩ thuật xuất phát thấp',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục thể chất',
+        gradeLevel: 8,
+        lessonName: 'Bóng đá',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Giáo dục thể chất', () => {
+    const card = giaoDucTheChat8RequirementKnowledgeCards.find(
+      (item) => item.id === 'GDTC8-VD02',
+    );
+
+    if (card === undefined) {
+      throw new Error('Expected GDTC8-VD02.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục thể chất',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for unknown Giáo dục thể chất content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Giáo dục thể chất',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Giáo dục thể chất',
       }),
     ).toEqual({
       status: 'NO_MATCH',
