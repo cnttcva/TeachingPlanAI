@@ -25,6 +25,10 @@ import {
   giaoDucCongDan7RequirementKnowledgeCards,
   giaoDucCongDan8RequirementKnowledgeCards,
   giaoDucCongDan9RequirementKnowledgeCards,
+  lichSuVaDiaLi6RequirementKnowledgeCards,
+  lichSuVaDiaLi7RequirementKnowledgeCards,
+  lichSuVaDiaLi8RequirementKnowledgeCards,
+  lichSuVaDiaLi9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -2058,6 +2062,295 @@ describe('Giáo dục công dân 6-9 PL I requirement knowledge data pack', () =
         subjectName: 'Giáo dục công dân',
         gradeLevel: 7,
         lessonName: 'Nội dung chưa có trong kho tri thức Giáo dục công dân',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+describe('Lịch sử và Địa lí 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    {
+      gradeLevel: 6,
+      cards: lichSuVaDiaLi6RequirementKnowledgeCards,
+      pageFrom: 10,
+      pageTo: 20,
+    },
+    {
+      gradeLevel: 7,
+      cards: lichSuVaDiaLi7RequirementKnowledgeCards,
+      pageFrom: 20,
+      pageTo: 30,
+    },
+    {
+      gradeLevel: 8,
+      cards: lichSuVaDiaLi8RequirementKnowledgeCards,
+      pageFrom: 30,
+      pageTo: 39,
+    },
+    {
+      gradeLevel: 9,
+      cards: lichSuVaDiaLi9RequirementKnowledgeCards,
+      pageFrom: 39,
+      pageTo: 51,
+    },
+  ] as const;
+
+  const allLichSuVaDiaLiCards = [
+    ...lichSuVaDiaLi6RequirementKnowledgeCards,
+    ...lichSuVaDiaLi7RequirementKnowledgeCards,
+    ...lichSuVaDiaLi8RequirementKnowledgeCards,
+    ...lichSuVaDiaLi9RequirementKnowledgeCards,
+  ];
+
+  it('contains exactly the 70 locked curriculum cards by grade', () => {
+    expect(lichSuVaDiaLi6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'LSDL6-DL01',
+      'LSDL6-DL02',
+      'LSDL6-DL03',
+      'LSDL6-DL04',
+      'LSDL6-DL05',
+      'LSDL6-DL06',
+      'LSDL6-DL07',
+      'LSDL6-DL08',
+      'LSDL6-LS01',
+      'LSDL6-LS02',
+      'LSDL6-LS03',
+      'LSDL6-LS04',
+      'LSDL6-LS05',
+      'LSDL6-LS06',
+      'LSDL6-LS07',
+      'LSDL6-LS08',
+      'LSDL6-LS09',
+    ]);
+    expect(lichSuVaDiaLi7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'LSDL7-DL01',
+      'LSDL7-DL02',
+      'LSDL7-DL03',
+      'LSDL7-DL04',
+      'LSDL7-DL05',
+      'LSDL7-DL06',
+      'LSDL7-LS01',
+      'LSDL7-LS02',
+      'LSDL7-LS03',
+      'LSDL7-LS04',
+      'LSDL7-LS05',
+      'LSDL7-LS06',
+      'LSDL7-LS07',
+      'LSDL7-LS08',
+      'LSDL7-CD01',
+      'LSDL7-CD02',
+    ]);
+    expect(lichSuVaDiaLi8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'LSDL8-DL01',
+      'LSDL8-DL02',
+      'LSDL8-DL03',
+      'LSDL8-DL04',
+      'LSDL8-DL05',
+      'LSDL8-LS01',
+      'LSDL8-LS02',
+      'LSDL8-LS03',
+      'LSDL8-LS04',
+      'LSDL8-LS05',
+      'LSDL8-LS06',
+      'LSDL8-LS07',
+      'LSDL8-CD01',
+      'LSDL8-CD02',
+    ]);
+    expect(lichSuVaDiaLi9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'LSDL9-DL01',
+      'LSDL9-DL02',
+      'LSDL9-DL03',
+      'LSDL9-DL04',
+      'LSDL9-DL05',
+      'LSDL9-DL06',
+      'LSDL9-DL07',
+      'LSDL9-DL08',
+      'LSDL9-DL09',
+      'LSDL9-DL10',
+      'LSDL9-DL11',
+      'LSDL9-DL12',
+      'LSDL9-LS01',
+      'LSDL9-LS02',
+      'LSDL9-LS03',
+      'LSDL9-LS04',
+      'LSDL9-LS05',
+      'LSDL9-LS06',
+      'LSDL9-LS07',
+      'LSDL9-LS08',
+      'LSDL9-CD01',
+      'LSDL9-CD02',
+      'LSDL9-CD03',
+    ]);
+  });
+
+  it('keeps every Lịch sử và Địa lí card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Lịch sử và Địa lí');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['DL', 'LS', 'CD']).toContain(card.topicCode);
+        expect(['Địa lí', 'Lịch sử', 'Chủ đề chung']).toContain(
+          card.topicName,
+        );
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+        expect(card.source.title).toBe(
+          'Chương trình giáo dục phổ thông môn Lịch sử và Địa lí (cấp trung học cơ sở)',
+        );
+        expect(card.source.legalBasis).toBe(
+          'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018, được sửa đổi, bổ sung bởi Thông tư số 17/2025/TT-BGDĐT ngày 12/09/2025',
+        );
+        expect(card.source.sourceFile).toBe(
+          '7. CT_Lich su va Dia li THCS.pdf',
+        );
+        expect(card.source.pageFrom).toBeGreaterThanOrEqual(pack.pageFrom);
+        expect(card.source.pageTo).toBeLessThanOrEqual(pack.pageTo);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(
+          card.source.pageFrom,
+        );
+      }
+    }
+  });
+
+  it('keeps the locked 31/32/7 distribution across Geography, History and common topics', () => {
+    const counts = {
+      DL: 0,
+      LS: 0,
+      CD: 0,
+    };
+
+    for (const card of allLichSuVaDiaLiCards) {
+      if (
+        card.topicCode === 'DL' ||
+        card.topicCode === 'LS' ||
+        card.topicCode === 'CD'
+      ) {
+        counts[card.topicCode] += 1;
+      }
+    }
+
+    expect(counts).toEqual({
+      DL: 31,
+      LS: 32,
+      CD: 7,
+    });
+  });
+
+  it('has no normalized match-key collision within any Lịch sử và Địa lí grade', () => {
+    for (const pack of gradePacks) {
+      expect(
+        findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards),
+      ).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Lịch sử và Địa lí content name as an exact content key', () => {
+    for (const card of allLichSuVaDiaLiCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Lịch sử và Địa lí',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard-gating for Lịch sử và Địa lí canonical content', () => {
+    const grade9Card = lichSuVaDiaLi9RequirementKnowledgeCards.find(
+      (card) => card.id === 'LSDL9-DL09',
+    );
+
+    if (grade9Card === undefined) {
+      throw new Error('Expected LSDL9-DL09.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Địa lí',
+        gradeLevel: 9,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Lịch sử và Địa lí',
+        gradeLevel: 8,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('locks representative TT17/2025 consolidated content and excludes removed grade-9 region keys', () => {
+    const grade9Names = lichSuVaDiaLi9RequirementKnowledgeCards.map(
+      (card) => card.contentName,
+    );
+
+    expect(grade9Names).toContain(
+      'Vùng Nam Trung Bộ – Duyên hải Nam Trung Bộ và Tây Nguyên',
+    );
+    expect(grade9Names).toContain('Vùng Trung du và miền núi phía Bắc');
+    expect(grade9Names).toContain('Việt Nam từ năm 1976 đến nay');
+
+    expect(grade9Names).not.toContain('Vùng Duyên hải Nam Trung Bộ');
+    expect(grade9Names).not.toContain('Vùng Tây Nguyên');
+    expect(grade9Names).not.toContain('Vùng kinh tế trọng điểm Bắc Bộ');
+    expect(grade9Names).not.toContain('Vùng kinh tế trọng điểm phía Nam');
+  });
+
+  it('does not infer an SGK lesson alias that is absent from the locked data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Lịch sử và Địa lí',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Lịch sử quanh ta',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Lịch sử và Địa lí', () => {
+    const card = lichSuVaDiaLi8RequirementKnowledgeCards.find(
+      (item) => item.id === 'LSDL8-CD02',
+    );
+
+    if (card === undefined) {
+      throw new Error('Expected LSDL8-CD02.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Lịch sử và Địa lí',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for unknown Lịch sử và Địa lí content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Lịch sử và Địa lí',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Lịch sử và Địa lí',
       }),
     ).toEqual({
       status: 'NO_MATCH',
