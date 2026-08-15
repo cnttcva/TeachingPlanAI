@@ -8793,6 +8793,730 @@ export const giaoDucTheChat9RequirementKnowledgeCards:
   },
 ] as const;
 
+const ngheThuatAmNhac6Source = {
+  title: 'Chương trình giáo dục phổ thông môn Âm nhạc',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '17-CT-Am-nhac-pdf.pdf',
+} as const;
+
+const ngheThuatAmNhac7Source = {
+  title: 'Chương trình giáo dục phổ thông môn Âm nhạc',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '17-CT-Am-nhac-pdf.pdf',
+} as const;
+
+const ngheThuatAmNhac8Source = {
+  title: 'Chương trình giáo dục phổ thông môn Âm nhạc',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '17-CT-Am-nhac-pdf.pdf',
+} as const;
+
+const ngheThuatAmNhac9Source = {
+  title: 'Chương trình giáo dục phổ thông môn Âm nhạc',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '17-CT-Am-nhac-pdf.pdf',
+} as const;
+
+const ngheThuatMiThuat6Source = {
+  title: 'Chương trình giáo dục phổ thông môn Mĩ thuật',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '18-CT-Mi-thuat-pdf.pdf',
+} as const;
+
+const ngheThuatMiThuat7Source = {
+  title: 'Chương trình giáo dục phổ thông môn Mĩ thuật',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '18-CT-Mi-thuat-pdf.pdf',
+} as const;
+
+const ngheThuatMiThuat8Source = {
+  title: 'Chương trình giáo dục phổ thông môn Mĩ thuật',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '18-CT-Mi-thuat-pdf.pdf',
+} as const;
+
+const ngheThuatMiThuat9Source = {
+  title: 'Chương trình giáo dục phổ thông môn Mĩ thuật',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '18-CT-Mi-thuat-pdf.pdf',
+} as const;
+
+export const ngheThuat6RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'NT6-AN-H01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'AN-H',
+    topicName: 'Âm nhạc — Hát',
+    contentName: 'Âm nhạc – Hát',
+    aliases: [],
+    suggestedRequirements: [
+      'Hát đúng cao độ, trường độ, sắc thái; hát rõ lời, thuộc lời, biết chủ động lấy hơi và duy trì tốc độ ổn định.',
+      'Biết hát đơn ca, song ca; hát tốp ca, đồng ca với 2 bè đơn giản.',
+      'Cảm nhận được sắc thái, tình cảm của bài hát; biết điều chỉnh giọng hát để tạo sự hài hoà và nhận biết câu, đoạn trong bài hát.',
+      'Biết nhận xét việc trình diễn; hát kết hợp gõ đệm, vận động hoặc đánh nhịp và biểu diễn bài hát với hình thức phù hợp.',
+    ],
+    source: {
+      ...ngheThuatAmNhac6Source,
+      pageFrom: 21,
+      pageTo: 22,
+    },
+  },
+  {
+    id: 'NT6-AN-NG01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'AN-NG',
+    topicName: 'Âm nhạc — Nghe nhạc',
+    contentName: 'Âm nhạc – Nghe nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết lắng nghe, biểu lộ cảm xúc; vận động cơ thể hoặc gõ đệm phù hợp với nhịp điệu.',
+      'Cảm nhận được vẻ đẹp của tác phẩm âm nhạc và biết tưởng tượng khi nghe nhạc.',
+      'Nêu hoặc nhận ra được tên bản nhạc, tên tác giả theo nội dung đã học.',
+    ],
+    source: {
+      ...ngheThuatAmNhac6Source,
+      pageFrom: 21,
+      pageTo: 22,
+    },
+  },
+  {
+    id: 'NT6-AN-DN01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'AN-DN',
+    topicName: 'Âm nhạc — Đọc nhạc',
+    contentName: 'Âm nhạc – Đọc nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc đúng tên nốt, cao độ và trường độ của bài đọc nhạc phù hợp với lớp 6.',
+      'Duy trì được tốc độ ổn định và thể hiện được tính chất âm nhạc ở mức độ phù hợp.',
+      'Biết vận dụng kiến thức đọc nhạc vào hoạt động hát, gõ đệm hoặc thực hành âm nhạc.',
+    ],
+    source: {
+      ...ngheThuatAmNhac6Source,
+      pageFrom: 21,
+      pageTo: 22,
+    },
+  },
+  {
+    id: 'NT6-AN-NC01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'AN-NC',
+    topicName: 'Âm nhạc — Nhạc cụ',
+    contentName: 'Âm nhạc – Nhạc cụ',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết chơi nhạc cụ đúng tư thế, đúng cách và thể hiện được mẫu tiết tấu, giai điệu phù hợp.',
+      'Biết sử dụng nhạc cụ để đệm cho bài hát hoặc tham gia hoà tấu đơn giản.',
+      'Biết nhận xét, điều chỉnh cách chơi nhạc cụ của bản thân qua nghe và quan sát.',
+    ],
+    source: {
+      ...ngheThuatAmNhac6Source,
+      pageFrom: 21,
+      pageTo: 22,
+    },
+  },
+  {
+    id: 'NT6-AN-LT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'AN-LT',
+    topicName: 'Âm nhạc — Lí thuyết âm nhạc',
+    contentName: 'Âm nhạc – Lí thuyết âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết và giải thích được một số kí hiệu, thuật ngữ và loại nhịp thuộc nội dung lí thuyết âm nhạc lớp 6.',
+      'Biết vận dụng kiến thức lí thuyết vào hát, đọc nhạc và chơi nhạc cụ.',
+    ],
+    source: {
+      ...ngheThuatAmNhac6Source,
+      pageFrom: 21,
+      pageTo: 22,
+    },
+  },
+  {
+    id: 'NT6-AN-TT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'AN-TT',
+    topicName: 'Âm nhạc — Thường thức âm nhạc',
+    contentName: 'Âm nhạc – Thường thức âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nêu được một số đặc điểm của nhạc cụ, tác giả, tác phẩm, hình thức biểu diễn hoặc nội dung âm nhạc và đời sống đã học.',
+      'Nhận biết được nhạc cụ, hình thức biểu diễn hoặc tác phẩm qua nghe, xem và tư liệu phù hợp.',
+      'Cảm nhận được vẻ đẹp, giá trị của âm nhạc và chia sẻ được hiểu biết, cảm xúc với người khác.',
+      'Biết vận dụng kiến thức thường thức âm nhạc vào hoạt động âm nhạc và có ý thức trân trọng giá trị âm nhạc truyền thống.',
+    ],
+    source: {
+      ...ngheThuatAmNhac6Source,
+      pageFrom: 21,
+      pageTo: 22,
+    },
+  },
+  {
+    id: 'NT6-MT-TH01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'MT-TH',
+    topicName: 'Mĩ thuật — Mĩ thuật tạo hình',
+    contentName: 'Mĩ thuật – Mĩ thuật tạo hình',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết, mô tả được một số yếu tố và nguyên lí tạo hình, giá trị thẩm mĩ trong sản phẩm, tác phẩm và đối tượng quan sát.',
+      'Lựa chọn, kết hợp được vật liệu, hình thức thực hành và yếu tố tạo hình để thể hiện ý tưởng sáng tạo phù hợp.',
+      'Biết trưng bày, giới thiệu sản phẩm; vận dụng sản phẩm, tác phẩm mĩ thuật vào học tập và đời sống.',
+      'Chia sẻ, phân tích và nhận xét được sản phẩm, tác phẩm ở mức độ phù hợp; biết liên hệ với văn hoá, nghệ thuật Tiền sử và Cổ đại.',
+    ],
+    source: {
+      ...ngheThuatMiThuat6Source,
+      pageFrom: 25,
+      pageTo: 27,
+    },
+  },
+  {
+    id: 'NT6-MT-UD01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 6,
+    topicCode: 'MT-UD',
+    topicName: 'Mĩ thuật — Mĩ thuật ứng dụng',
+    contentName: 'Mĩ thuật – Mĩ thuật ứng dụng',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết được mục đích, công năng và một số yếu tố, nguyên lí tạo hình trong sản phẩm thiết kế.',
+      'Lựa chọn vật liệu, hình thức và thực hành thiết kế, trang trí sản phẩm theo ý tưởng phù hợp.',
+      'Thể hiện và giải thích được tính ứng dụng của sản phẩm thiết kế trong học tập hoặc đời sống.',
+      'Trưng bày, giới thiệu, nhận xét được sản phẩm của bản thân và người khác; biết điều chỉnh sản phẩm khi cần.',
+    ],
+    source: {
+      ...ngheThuatMiThuat6Source,
+      pageFrom: 25,
+      pageTo: 27,
+    },
+  },
+] as const;
+
+export const ngheThuat7RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'NT7-AN-H01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'AN-H',
+    topicName: 'Âm nhạc — Hát',
+    contentName: 'Âm nhạc – Hát',
+    aliases: [],
+    suggestedRequirements: [
+      'Hát đúng cao độ, trường độ, sắc thái; hát rõ lời, thuộc lời, chủ động lấy hơi và duy trì tốc độ ổn định.',
+      'Biết hát đơn ca, song ca; hát tốp ca, đồng ca và thực hiện bè đơn giản phù hợp.',
+      'Cảm nhận, biểu lộ được sắc thái và tình cảm của bài hát; biết điều chỉnh giọng hát để tạo sự hài hoà.',
+      'Biết nhận xét việc trình diễn; kết hợp gõ đệm, vận động hoặc đánh nhịp và biểu diễn bài hát với hình thức phù hợp.',
+    ],
+    source: {
+      ...ngheThuatAmNhac7Source,
+      pageFrom: 23,
+      pageTo: 25,
+    },
+  },
+  {
+    id: 'NT7-AN-NG01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'AN-NG',
+    topicName: 'Âm nhạc — Nghe nhạc',
+    contentName: 'Âm nhạc – Nghe nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết lắng nghe, biểu lộ cảm xúc và vận động cơ thể hoặc gõ đệm phù hợp với nhịp điệu, tính chất âm nhạc.',
+      'Cảm nhận được vẻ đẹp của tác phẩm, biết tưởng tượng và chia sẻ cảm xúc khi nghe nhạc.',
+      'Nhận ra được tên bản nhạc, tên tác giả hoặc một số nét đặc trưng theo nội dung đã học.',
+    ],
+    source: {
+      ...ngheThuatAmNhac7Source,
+      pageFrom: 23,
+      pageTo: 25,
+    },
+  },
+  {
+    id: 'NT7-AN-DN01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'AN-DN',
+    topicName: 'Âm nhạc — Đọc nhạc',
+    contentName: 'Âm nhạc – Đọc nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc đúng tên nốt, cao độ, trường độ của bài đọc nhạc phù hợp với lớp 7.',
+      'Duy trì được tốc độ ổn định, thể hiện được tính chất âm nhạc và thực hiện cách đánh nhịp phù hợp.',
+      'Biết vận dụng kiến thức đọc nhạc vào các hoạt động thực hành âm nhạc.',
+    ],
+    source: {
+      ...ngheThuatAmNhac7Source,
+      pageFrom: 23,
+      pageTo: 25,
+    },
+  },
+  {
+    id: 'NT7-AN-NC01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'AN-NC',
+    topicName: 'Âm nhạc — Nhạc cụ',
+    contentName: 'Âm nhạc – Nhạc cụ',
+    aliases: [],
+    suggestedRequirements: [
+      'Chơi nhạc cụ đúng tư thế, đúng kĩ thuật cơ bản; thể hiện được tiết tấu và giai điệu phù hợp.',
+      'Biết đệm cho bài hát, độc tấu hoặc hoà tấu ở mức độ phù hợp.',
+      'Biết điều chỉnh, phối hợp và nhận xét phần trình diễn nhạc cụ của bản thân hoặc nhóm.',
+    ],
+    source: {
+      ...ngheThuatAmNhac7Source,
+      pageFrom: 23,
+      pageTo: 25,
+    },
+  },
+  {
+    id: 'NT7-AN-LT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'AN-LT',
+    topicName: 'Âm nhạc — Lí thuyết âm nhạc',
+    contentName: 'Âm nhạc – Lí thuyết âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết, giải thích được một số kí hiệu, thuật ngữ, loại nhịp và kiến thức lí thuyết âm nhạc theo yêu cầu lớp 7.',
+      'Vận dụng được kiến thức lí thuyết trong hát, đọc nhạc, nghe nhạc và chơi nhạc cụ.',
+    ],
+    source: {
+      ...ngheThuatAmNhac7Source,
+      pageFrom: 23,
+      pageTo: 25,
+    },
+  },
+  {
+    id: 'NT7-AN-TT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'AN-TT',
+    topicName: 'Âm nhạc — Thường thức âm nhạc',
+    contentName: 'Âm nhạc – Thường thức âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nêu được đặc điểm cơ bản của một số nhạc cụ, tác giả, tác phẩm, hình thức hoặc thể loại âm nhạc đã học.',
+      'Nhận biết được nhạc cụ, tác phẩm, hình thức hoặc thể loại âm nhạc qua nghe, xem và tư liệu.',
+      'Cảm nhận, chia sẻ được vẻ đẹp và giá trị của âm nhạc trong mối liên hệ với văn hoá, lịch sử và đời sống.',
+      'Biết vận dụng hiểu biết âm nhạc vào hoạt động thực hành và có ý thức giữ gìn, phổ biến giá trị âm nhạc truyền thống.',
+    ],
+    source: {
+      ...ngheThuatAmNhac7Source,
+      pageFrom: 23,
+      pageTo: 25,
+    },
+  },
+  {
+    id: 'NT7-MT-TH01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'MT-TH',
+    topicName: 'Mĩ thuật — Mĩ thuật tạo hình',
+    contentName: 'Mĩ thuật – Mĩ thuật tạo hình',
+    aliases: [],
+    suggestedRequirements: [
+      'Xác định được mục đích sáng tạo, nhận biết giá trị thẩm mĩ của một số trường phái nghệ thuật và phân biệt mô phỏng với lặp lại.',
+      'Xây dựng được kế hoạch thực hành; xác định, diễn tả nguồn sáng và mô phỏng đối tượng nghệ thuật theo trình tự phù hợp.',
+      'Vận dụng được yếu tố, nguyên lí tạo hình, vật liệu và kĩ thuật để phát triển ý tưởng, hoàn thiện sản phẩm.',
+      'Phân tích, so sánh và trình bày được cảm nhận, quan điểm về sản phẩm, tác phẩm và quá trình thực hành.',
+    ],
+    source: {
+      ...ngheThuatMiThuat7Source,
+      pageFrom: 28,
+      pageTo: 29,
+    },
+  },
+  {
+    id: 'NT7-MT-UD01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 7,
+    topicCode: 'MT-UD',
+    topicName: 'Mĩ thuật — Mĩ thuật ứng dụng',
+    contentName: 'Mĩ thuật – Mĩ thuật ứng dụng',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết được mục đích sử dụng, đặc điểm thẩm mĩ và cách tổ chức yếu tố tạo hình trong một số sản phẩm thiết kế.',
+      'Xây dựng được ý tưởng, lựa chọn vật liệu và vận dụng nguyên lí tạo hình để thiết kế, trang trí sản phẩm.',
+      'Thể hiện được tính ứng dụng, biết trưng bày và giới thiệu sản phẩm trong bối cảnh phù hợp.',
+      'Phân tích, đánh giá được hiệu quả thẩm mĩ và công năng; biết điều chỉnh, hoàn thiện sản phẩm.',
+    ],
+    source: {
+      ...ngheThuatMiThuat7Source,
+      pageFrom: 28,
+      pageTo: 29,
+    },
+  },
+] as const;
+
+export const ngheThuat8RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'NT8-AN-H01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'AN-H',
+    topicName: 'Âm nhạc — Hát',
+    contentName: 'Âm nhạc – Hát',
+    aliases: [],
+    suggestedRequirements: [
+      'Hát đúng cao độ, trường độ, sắc thái; hát rõ lời, thuộc lời, chủ động lấy hơi và duy trì tốc độ ổn định.',
+      'Biết hát đơn ca, song ca; hát tốp ca, đồng ca với 2 hoặc 3 bè đơn giản.',
+      'Cảm nhận và biểu lộ được sắc thái, tình cảm; biết điều chỉnh giọng hát để tạo sự hài hoà và nhận biết cấu trúc câu, đoạn.',
+      'Biết nhận xét, dàn dựng và biểu diễn bài hát trong, ngoài nhà trường với hình thức phù hợp.',
+    ],
+    source: {
+      ...ngheThuatAmNhac8Source,
+      pageFrom: 26,
+      pageTo: 29,
+    },
+  },
+  {
+    id: 'NT8-AN-NG01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'AN-NG',
+    topicName: 'Âm nhạc — Nghe nhạc',
+    contentName: 'Âm nhạc – Nghe nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết lắng nghe, biểu lộ cảm xúc; vận động cơ thể hoặc gõ đệm phù hợp với nhịp điệu.',
+      'Cảm nhận được vẻ đẹp của tác phẩm âm nhạc và biết tưởng tượng khi nghe nhạc.',
+      'Nhận ra được tên bản nhạc và tên tác giả từ một vài nét nhạc điển hình.',
+    ],
+    source: {
+      ...ngheThuatAmNhac8Source,
+      pageFrom: 26,
+      pageTo: 29,
+    },
+  },
+  {
+    id: 'NT8-AN-DN01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'AN-DN',
+    topicName: 'Âm nhạc — Đọc nhạc',
+    contentName: 'Âm nhạc – Đọc nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc đúng cao độ, trường độ các bài đọc nhạc trong phạm vi giọng và nội dung được học ở lớp 8.',
+      'Duy trì được tốc độ ổn định, thể hiện được tính chất âm nhạc và đánh nhịp phù hợp.',
+      'Nhận biết, vận dụng được một số quãng, mẫu tiết tấu và kiến thức đọc nhạc trong thực hành.',
+    ],
+    source: {
+      ...ngheThuatAmNhac8Source,
+      pageFrom: 26,
+      pageTo: 29,
+    },
+  },
+  {
+    id: 'NT8-AN-NC01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'AN-NC',
+    topicName: 'Âm nhạc — Nhạc cụ',
+    contentName: 'Âm nhạc – Nhạc cụ',
+    aliases: [],
+    suggestedRequirements: [
+      'Chơi nhạc cụ đúng tư thế, kĩ thuật; thể hiện đúng tiết tấu, giai điệu và phần hoà âm đơn giản theo yêu cầu.',
+      'Biết đệm cho bài hát, độc tấu hoặc hoà tấu với hình thức phù hợp.',
+      'Biết ứng tác hoặc thay đổi mẫu tiết tấu, giai điệu đơn giản và điều chỉnh phần trình diễn.',
+    ],
+    source: {
+      ...ngheThuatAmNhac8Source,
+      pageFrom: 26,
+      pageTo: 29,
+    },
+  },
+  {
+    id: 'NT8-AN-LT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'AN-LT',
+    topicName: 'Âm nhạc — Lí thuyết âm nhạc',
+    contentName: 'Âm nhạc – Lí thuyết âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết, giải thích được các kí hiệu, thuật ngữ, loại nhịp và kiến thức lí thuyết âm nhạc thuộc nội dung lớp 8.',
+      'Vận dụng được kiến thức lí thuyết để phân tích, đọc, hát và thực hành nhạc cụ ở mức độ phù hợp.',
+    ],
+    source: {
+      ...ngheThuatAmNhac8Source,
+      pageFrom: 26,
+      pageTo: 29,
+    },
+  },
+  {
+    id: 'NT8-AN-TT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'AN-TT',
+    topicName: 'Âm nhạc — Thường thức âm nhạc',
+    contentName: 'Âm nhạc – Thường thức âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nêu được những nét chính về nhạc cụ, nhạc sĩ, tác phẩm, hình thức hoặc thể loại âm nhạc trong nội dung đã học.',
+      'Nhận biết, phân biệt được một số nhạc cụ, hình thức hoặc thể loại âm nhạc qua nghe, xem và tư liệu.',
+      'Cảm nhận được vẻ đẹp của tác phẩm; biết trình bày hiểu biết và quan điểm cá nhân về nội dung âm nhạc.',
+      'Biết vận dụng kiến thức vào hoạt động âm nhạc, trân trọng và giới thiệu giá trị âm nhạc, di sản phù hợp.',
+    ],
+    source: {
+      ...ngheThuatAmNhac8Source,
+      pageFrom: 26,
+      pageTo: 29,
+    },
+  },
+  {
+    id: 'NT8-MT-TH01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'MT-TH',
+    topicName: 'Mĩ thuật — Mĩ thuật tạo hình',
+    contentName: 'Mĩ thuật – Mĩ thuật tạo hình',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết, phân tích được một số đặc điểm, giá trị của nghệ thuật hiện đại và các yếu tố, nguyên lí tạo hình trong sản phẩm, tác phẩm.',
+      'Phát triển được ý tưởng và vận dụng yếu tố, nguyên lí tạo hình, vật liệu, kĩ thuật để thực hành sáng tạo.',
+      'Biết lựa chọn, tổ chức hình ảnh, không gian và hình thức thể hiện phù hợp với mục đích sáng tạo.',
+      'Phân tích, so sánh được sản phẩm, tác phẩm; trình bày được quan điểm cá nhân và vận dụng hiểu biết vào thực hành.',
+    ],
+    source: {
+      ...ngheThuatMiThuat8Source,
+      pageFrom: 30,
+      pageTo: 34,
+    },
+  },
+  {
+    id: 'NT8-MT-UD01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'MT-UD',
+    topicName: 'Mĩ thuật — Mĩ thuật ứng dụng',
+    contentName: 'Mĩ thuật – Mĩ thuật ứng dụng',
+    aliases: [],
+    suggestedRequirements: [
+      'Xác định được ý tưởng phù hợp với mục đích sử dụng; nhận biết tính tượng trưng, biểu tượng và tác động của khoa học kĩ thuật đối với thiết kế.',
+      'Nêu được ý tưởng cải tiến; vận dụng chi tiết hình ảnh, chuyển động, màu sắc và vật liệu để thiết kế, trang trí sản phẩm.',
+      'Thể hiện được tính ứng dụng, biết sử dụng công cụ, thiết bị phù hợp và giới thiệu sản phẩm thiết kế.',
+      'Phân tích, đánh giá được hiệu quả thẩm mĩ, công năng và khả năng cải tiến của sản phẩm.',
+    ],
+    source: {
+      ...ngheThuatMiThuat8Source,
+      pageFrom: 30,
+      pageTo: 34,
+    },
+  },
+  {
+    id: 'NT8-MT-HN01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 8,
+    topicCode: 'MT-HN',
+    topicName: 'Mĩ thuật — Chủ đề hướng nghiệp',
+    contentName: 'Mĩ thuật – Chủ đề hướng nghiệp: Mĩ thuật tạo hình và ngành nghề',
+    aliases: [],
+    suggestedRequirements: [
+      'Liệt kê, tìm hiểu được một số ngành nghề liên quan đến mĩ thuật tạo hình và nêu được đặc trưng cơ bản của lĩnh vực nghề.',
+      'Thể hiện được đặc trưng của lĩnh vực nghề qua sản phẩm thực hành hoặc hình thức giới thiệu phù hợp.',
+      'Hiểu được vai trò của mĩ thuật trong đời sống văn hoá, xã hội và bước đầu phân tích nhu cầu nghề nghiệp liên quan.',
+      'Nhận định được lĩnh vực chuyên ngành phù hợp với sở thích cá nhân và bước đầu định hướng nghề nghiệp.',
+    ],
+    source: {
+      ...ngheThuatMiThuat8Source,
+      pageFrom: 30,
+      pageTo: 34,
+    },
+  },
+] as const;
+
+export const ngheThuat9RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'NT9-AN-H01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'AN-H',
+    topicName: 'Âm nhạc — Hát',
+    contentName: 'Âm nhạc – Hát',
+    aliases: [],
+    suggestedRequirements: [
+      'Hát đúng cao độ, trường độ, sắc thái; hát rõ lời, thuộc lời, chủ động lấy hơi và duy trì tốc độ ổn định.',
+      'Biết hát đơn ca, song ca; hát tốp ca, đồng ca với 2 hoặc 3 bè đơn giản.',
+      'Cảm nhận và biểu lộ được sắc thái, tình cảm; biết điều chỉnh giọng hát để tạo sự hài hoà và nêu được nội dung hoặc giá trị nghệ thuật của bài hát.',
+      'Biết nhận xét, dàn dựng và biểu diễn bài hát với hình thức phù hợp.',
+    ],
+    source: {
+      ...ngheThuatAmNhac9Source,
+      pageFrom: 29,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'NT9-AN-NG01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'AN-NG',
+    topicName: 'Âm nhạc — Nghe nhạc',
+    contentName: 'Âm nhạc – Nghe nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Biết lắng nghe, biểu lộ cảm xúc và vận động hoặc gõ đệm phù hợp với nhịp điệu, tính chất âm nhạc.',
+      'Cảm nhận, nhận xét được vẻ đẹp của tác phẩm và biết tưởng tượng khi nghe nhạc.',
+      'Nhận ra được tên bản nhạc, tên tác giả hoặc đặc điểm nổi bật từ những nét nhạc điển hình.',
+    ],
+    source: {
+      ...ngheThuatAmNhac9Source,
+      pageFrom: 29,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'NT9-AN-DN01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'AN-DN',
+    topicName: 'Âm nhạc — Đọc nhạc',
+    contentName: 'Âm nhạc – Đọc nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc đúng tên nốt, cao độ, trường độ và thể hiện được tính chất của bài đọc nhạc theo yêu cầu lớp 9.',
+      'Duy trì được tốc độ ổn định, đánh nhịp phù hợp và vận dụng kiến thức về giọng, quãng, tiết tấu đã học.',
+      'Biết nhận xét, điều chỉnh phần đọc nhạc của bản thân hoặc nhóm.',
+    ],
+    source: {
+      ...ngheThuatAmNhac9Source,
+      pageFrom: 29,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'NT9-AN-NC01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'AN-NC',
+    topicName: 'Âm nhạc — Nhạc cụ',
+    contentName: 'Âm nhạc – Nhạc cụ',
+    aliases: [],
+    suggestedRequirements: [
+      'Chơi nhạc cụ đúng tư thế, kĩ thuật; thể hiện được tiết tấu, giai điệu và hoà âm đơn giản phù hợp.',
+      'Biết độc tấu, hoà tấu hoặc đệm cho bài hát; phối hợp được với người khác trong trình diễn.',
+      'Biết ứng tác hoặc biến tấu đơn giản và vận dụng kĩ năng nhạc cụ vào hoạt động âm nhạc.',
+    ],
+    source: {
+      ...ngheThuatAmNhac9Source,
+      pageFrom: 29,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'NT9-AN-LT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'AN-LT',
+    topicName: 'Âm nhạc — Lí thuyết âm nhạc',
+    contentName: 'Âm nhạc – Lí thuyết âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết, giải thích được các kí hiệu, thuật ngữ, loại nhịp và kiến thức lí thuyết âm nhạc thuộc nội dung lớp 9.',
+      'Vận dụng được kiến thức lí thuyết để đọc, hát, chơi nhạc cụ, nghe và nhận xét âm nhạc.',
+    ],
+    source: {
+      ...ngheThuatAmNhac9Source,
+      pageFrom: 29,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'NT9-AN-TT01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'AN-TT',
+    topicName: 'Âm nhạc — Thường thức âm nhạc',
+    contentName: 'Âm nhạc – Thường thức âm nhạc',
+    aliases: [],
+    suggestedRequirements: [
+      'Nêu được những nét chính về nhạc cụ, nhạc sĩ, tác phẩm và một số thể loại âm nhạc trong nội dung đã học.',
+      'Nhận biết, phân biệt được một số thể loại, hình thức âm nhạc và vận dụng kiến thức vào hoạt động âm nhạc.',
+      'Nhận biết, nêu được vài nét và giới thiệu được một số di sản văn hoá phi vật thể liên quan đến âm nhạc đã học.',
+      'Biết chia sẻ, phổ biến kiến thức âm nhạc; trân trọng giá trị truyền thống và bước đầu nhận ra khả năng, thị hiếu âm nhạc của bản thân.',
+    ],
+    source: {
+      ...ngheThuatAmNhac9Source,
+      pageFrom: 29,
+      pageTo: 32,
+    },
+  },
+  {
+    id: 'NT9-MT-TH01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'MT-TH',
+    topicName: 'Mĩ thuật — Mĩ thuật tạo hình',
+    contentName: 'Mĩ thuật – Mĩ thuật tạo hình',
+    aliases: [],
+    suggestedRequirements: [
+      'Tiếp cận, cập nhật được một số trào lưu nghệ thuật đương đại; nhận biết sự hài hoà về tỉ lệ và bố cục khuôn hình.',
+      'Biết liên tưởng cảm hứng cá nhân với ý tưởng; vận dụng hình ảnh từ đời sống và mô phỏng đối tượng với tỉ lệ phù hợp.',
+      'Vận dụng được yếu tố, nguyên lí tạo hình, vật liệu và kĩ thuật để tạo sản phẩm có ý tưởng, hình thức phù hợp.',
+      'Phân tích, đánh giá và trình bày được quan điểm cá nhân về sản phẩm, tác phẩm mĩ thuật trong bối cảnh văn hoá, xã hội.',
+    ],
+    source: {
+      ...ngheThuatMiThuat9Source,
+      pageFrom: 34,
+      pageTo: 37,
+    },
+  },
+  {
+    id: 'NT9-MT-UD01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'MT-UD',
+    topicName: 'Mĩ thuật — Mĩ thuật ứng dụng',
+    contentName: 'Mĩ thuật – Mĩ thuật ứng dụng',
+    aliases: [],
+    suggestedRequirements: [
+      'Nhận biết, phân tích được đặc điểm thẩm mĩ, công năng và ý nghĩa của sản phẩm thiết kế trong đời sống.',
+      'Phát triển được ý tưởng; lựa chọn, kết hợp yếu tố tạo hình, vật liệu, công cụ và công nghệ để tạo sản phẩm ứng dụng.',
+      'Thể hiện được tính ứng dụng, khả năng truyền đạt thông tin và giá trị thẩm mĩ của sản phẩm thiết kế.',
+      'Phân tích, đánh giá, giới thiệu được sản phẩm và đề xuất điều chỉnh, cải tiến phù hợp với mục đích sử dụng.',
+    ],
+    source: {
+      ...ngheThuatMiThuat9Source,
+      pageFrom: 34,
+      pageTo: 37,
+    },
+  },
+  {
+    id: 'NT9-MT-HN01',
+    subjectName: 'Nghệ thuật',
+    gradeLevel: 9,
+    topicCode: 'MT-HN',
+    topicName: 'Mĩ thuật — Chủ đề hướng nghiệp',
+    contentName: 'Mĩ thuật – Chủ đề hướng nghiệp: Mĩ thuật ứng dụng và ngành nghề',
+    aliases: [],
+    suggestedRequirements: [
+      'Liệt kê được một số ngành nghề liên quan đến mĩ thuật ứng dụng và nêu được yếu tố đặc trưng của một số ngành nghề thiết kế.',
+      'Thể hiện được đặc trưng nghề qua sản phẩm cụ thể; viết bài luận hoặc thực hiện video ngắn giới thiệu ngành nghề liên quan.',
+      'Phân tích được nhu cầu xã hội đối với các ngành nghề mĩ thuật ứng dụng.',
+      'Định hướng được nghề nghiệp trong tương lai trên cơ sở hiểu biết, sở thích và khả năng của bản thân.',
+    ],
+    source: {
+      ...ngheThuatMiThuat9Source,
+      pageFrom: 34,
+      pageTo: 37,
+    },
+  },
+] as const;
+
 export const subjectGroupPlanPl1RequirementKnowledgeCards:
   readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
   ...tinHoc6RequirementKnowledgeCards,
@@ -8831,4 +9555,8 @@ export const subjectGroupPlanPl1RequirementKnowledgeCards:
   ...giaoDucTheChat7RequirementKnowledgeCards,
   ...giaoDucTheChat8RequirementKnowledgeCards,
   ...giaoDucTheChat9RequirementKnowledgeCards,
+  ...ngheThuat6RequirementKnowledgeCards,
+  ...ngheThuat7RequirementKnowledgeCards,
+  ...ngheThuat8RequirementKnowledgeCards,
+  ...ngheThuat9RequirementKnowledgeCards,
 ] as const;

@@ -37,6 +37,10 @@ import {
   giaoDucTheChat7RequirementKnowledgeCards,
   giaoDucTheChat8RequirementKnowledgeCards,
   giaoDucTheChat9RequirementKnowledgeCards,
+  ngheThuat6RequirementKnowledgeCards,
+  ngheThuat7RequirementKnowledgeCards,
+  ngheThuat8RequirementKnowledgeCards,
+  ngheThuat9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -2902,6 +2906,233 @@ describe('Giáo dục thể chất 6-9 PL I requirement knowledge data pack', ()
     ).toEqual({
       status: 'NO_MATCH',
     });
+  });
+});
+
+describe('Nghệ thuật (Âm nhạc, Mĩ thuật) 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    { gradeLevel: 6, cards: ngheThuat6RequirementKnowledgeCards },
+    { gradeLevel: 7, cards: ngheThuat7RequirementKnowledgeCards },
+    { gradeLevel: 8, cards: ngheThuat8RequirementKnowledgeCards },
+    { gradeLevel: 9, cards: ngheThuat9RequirementKnowledgeCards },
+  ] as const;
+
+  const allNgheThuatCards = gradePacks.flatMap((pack) => [...pack.cards]);
+
+  it('contains exactly 34 locked cards with the 8/8/9/9 grade distribution', () => {
+    expect(ngheThuat6RequirementKnowledgeCards).toHaveLength(8);
+    expect(ngheThuat7RequirementKnowledgeCards).toHaveLength(8);
+    expect(ngheThuat8RequirementKnowledgeCards).toHaveLength(9);
+    expect(ngheThuat9RequirementKnowledgeCards).toHaveLength(9);
+    expect(allNgheThuatCards).toHaveLength(34);
+    expect(ngheThuat6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'NT6-AN-H01',
+      'NT6-AN-NG01',
+      'NT6-AN-DN01',
+      'NT6-AN-NC01',
+      'NT6-AN-LT01',
+      'NT6-AN-TT01',
+      'NT6-MT-TH01',
+      'NT6-MT-UD01',
+    ]);
+    expect(ngheThuat7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'NT7-AN-H01',
+      'NT7-AN-NG01',
+      'NT7-AN-DN01',
+      'NT7-AN-NC01',
+      'NT7-AN-LT01',
+      'NT7-AN-TT01',
+      'NT7-MT-TH01',
+      'NT7-MT-UD01',
+    ]);
+    expect(ngheThuat8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'NT8-AN-H01',
+      'NT8-AN-NG01',
+      'NT8-AN-DN01',
+      'NT8-AN-NC01',
+      'NT8-AN-LT01',
+      'NT8-AN-TT01',
+      'NT8-MT-TH01',
+      'NT8-MT-UD01',
+      'NT8-MT-HN01',
+    ]);
+    expect(ngheThuat9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'NT9-AN-H01',
+      'NT9-AN-NG01',
+      'NT9-AN-DN01',
+      'NT9-AN-NC01',
+      'NT9-AN-LT01',
+      'NT9-AN-TT01',
+      'NT9-MT-TH01',
+      'NT9-MT-UD01',
+      'NT9-MT-HN01',
+    ]);
+  });
+
+  it('keeps every Nghệ thuật card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Nghệ thuật');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['AN-H', 'AN-NG', 'AN-DN', 'AN-NC', 'AN-LT', 'AN-TT', 'MT-TH', 'MT-UD', 'MT-HN']).toContain(card.topicCode);
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+        expect([
+          'Chương trình giáo dục phổ thông môn Âm nhạc',
+          'Chương trình giáo dục phổ thông môn Mĩ thuật',
+        ]).toContain(card.source.title);
+        expect(card.source.legalBasis).toBe('Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018');
+        expect([
+          '17-CT-Am-nhac-pdf.pdf',
+          '18-CT-Mi-thuat-pdf.pdf',
+        ]).toContain(card.source.sourceFile);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(card.source.pageFrom);
+        for (const requirement of card.suggestedRequirements) {
+          expect(requirement.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps the locked 24 Music / 10 Fine Arts distribution and exact strand counts', () => {
+    const counts = {
+      'AN-H': 0,
+      'AN-NG': 0,
+      'AN-DN': 0,
+      'AN-NC': 0,
+      'AN-LT': 0,
+      'AN-TT': 0,
+      'MT-TH': 0,
+      'MT-UD': 0,
+      'MT-HN': 0,
+    };
+    for (const card of allNgheThuatCards) {
+      if (card.topicCode in counts) {
+        counts[card.topicCode as keyof typeof counts] += 1;
+      }
+    }
+    expect(counts).toEqual({
+      'AN-H': 4,
+      'AN-NG': 4,
+      'AN-DN': 4,
+      'AN-NC': 4,
+      'AN-LT': 4,
+      'AN-TT': 4,
+      'MT-TH': 4,
+      'MT-UD': 4,
+      'MT-HN': 2,
+    });
+    expect(allNgheThuatCards.filter((card) => card.topicCode.startsWith('AN-'))).toHaveLength(24);
+    expect(allNgheThuatCards.filter((card) => card.topicCode.startsWith('MT-'))).toHaveLength(10);
+  });
+
+  it('locks exactly six Music content groups in every grade', () => {
+    for (const pack of gradePacks) {
+      expect(pack.cards.filter((card) => card.topicCode.startsWith('AN-')).map((card) => card.topicCode)).toEqual([
+        'AN-H',
+        'AN-NG',
+        'AN-DN',
+        'AN-NC',
+        'AN-LT',
+        'AN-TT',
+      ]);
+    }
+  });
+
+  it('locks Fine Arts as 2/2/3/3 cards and career themes only in grades 8-9', () => {
+    expect(ngheThuat6RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('MT-'))).toHaveLength(2);
+    expect(ngheThuat7RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('MT-'))).toHaveLength(2);
+    expect(ngheThuat8RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('MT-'))).toHaveLength(3);
+    expect(ngheThuat9RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('MT-'))).toHaveLength(3);
+    expect(ngheThuat6RequirementKnowledgeCards.some((card) => card.topicCode === 'MT-HN')).toBe(false);
+    expect(ngheThuat7RequirementKnowledgeCards.some((card) => card.topicCode === 'MT-HN')).toBe(false);
+    expect(ngheThuat8RequirementKnowledgeCards.find((card) => card.topicCode === 'MT-HN')?.contentName).toBe('Mĩ thuật – Chủ đề hướng nghiệp: Mĩ thuật tạo hình và ngành nghề');
+    expect(ngheThuat9RequirementKnowledgeCards.find((card) => card.topicCode === 'MT-HN')?.contentName).toBe('Mĩ thuật – Chủ đề hướng nghiệp: Mĩ thuật ứng dụng và ngành nghề');
+  });
+
+  it('has no normalized match-key collision within any Nghệ thuật grade', () => {
+    for (const pack of gradePacks) {
+      expect(findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards)).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Nghệ thuật content name as an exact content key', () => {
+    for (const card of allNgheThuatCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Nghệ thuật',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+      expect(result.status).toBe('MATCHED');
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps the combined subject and grade hard gates', () => {
+    const card = ngheThuat9RequirementKnowledgeCards.find((item) => item.id === 'NT9-MT-HN01');
+    if (card === undefined) {
+      throw new Error('Expected NT9-MT-HN01.');
+    }
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Âm nhạc',
+        gradeLevel: 9,
+        lessonName: card.contentName,
+      }),
+    ).toEqual({ status: 'NO_MATCH' });
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Mĩ thuật',
+        gradeLevel: 9,
+        lessonName: card.contentName,
+      }),
+    ).toEqual({ status: 'NO_MATCH' });
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Nghệ thuật',
+        gradeLevel: 8,
+        lessonName: card.contentName,
+      }),
+    ).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('does not infer SGK lesson names that are absent from the locked data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Nghệ thuật',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Hát một bài hát trong sách giáo khoa',
+      }),
+    ).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('does not perform fuzzy or contains matching for Nghệ thuật', () => {
+    const card = ngheThuat8RequirementKnowledgeCards.find((item) => item.id === 'NT8-AN-H01');
+    if (card === undefined) {
+      throw new Error('Expected NT8-AN-H01.');
+    }
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Nghệ thuật',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('fails closed for unknown Nghệ thuật content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Nghệ thuật',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Nghệ thuật',
+      }),
+    ).toEqual({ status: 'NO_MATCH' });
   });
 });
 
