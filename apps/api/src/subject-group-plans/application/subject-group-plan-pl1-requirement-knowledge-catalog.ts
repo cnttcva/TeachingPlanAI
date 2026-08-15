@@ -3391,6 +3391,348 @@ export const nguVan9RequirementKnowledgeCards:
   },
 ] as const;
 
+const tiengAnh6Source = {
+  title: 'Chương trình giáo dục phổ thông môn Tiếng Anh',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '22-CT-Tieng-Anh-3-12-pdf.pdf',
+} as const;
+
+const tiengAnh7Source = {
+  title: 'Chương trình giáo dục phổ thông môn Tiếng Anh',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '22-CT-Tieng-Anh-3-12-pdf.pdf',
+} as const;
+
+const tiengAnh8Source = {
+  title: 'Chương trình giáo dục phổ thông môn Tiếng Anh',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '22-CT-Tieng-Anh-3-12-pdf.pdf',
+} as const;
+
+const tiengAnh9Source = {
+  title: 'Chương trình giáo dục phổ thông môn Tiếng Anh',
+  legalBasis: 'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+  sourceFile: '22-CT-Tieng-Anh-3-12-pdf.pdf',
+} as const;
+
+export const tiengAnh6RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'TA6-L01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 6,
+    topicCode: 'L',
+    topicName: 'Nghe',
+    contentName: 'Nghe – câu ngắn, chỉ dẫn, hội thoại và câu chuyện đơn giản',
+    aliases: [],
+    suggestedRequirements: [
+      'Nghe và nhận biết được âm, trọng âm, ngữ điệu và nhịp điệu trong các câu ngắn, đơn giản.',
+      'Nghe hiểu được các chỉ dẫn ngắn, đơn giản sử dụng trong hoạt động học tập trong lớp học.',
+      'Nghe hiểu được nội dung chính, nội dung tương đối chi tiết của hội thoại, độc thoại đơn giản khoảng 80–100 từ và nội dung chính của câu chuyện đơn giản về chủ đề quen thuộc.',
+    ],
+    source: {
+      ...tiengAnh6Source,
+      pageFrom: 32,
+      pageTo: 33,
+    },
+  },
+  {
+    id: 'TA6-S01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 6,
+    topicCode: 'S',
+    topicName: 'Nói',
+    contentName: 'Nói – chỉ dẫn, hỏi đáp và trình bày về chủ đề quen thuộc',
+    aliases: [],
+    suggestedRequirements: [
+      'Phát âm được âm, trọng âm, ngữ điệu và nhịp điệu trong các câu ngắn, đơn giản.',
+      'Nói được các chỉ dẫn ngắn, đơn giản trong lớp học và các câu đơn giản, liền ý về chủ đề quen thuộc khi có gợi ý.',
+      'Hỏi và trả lời ngắn gọn về các chủ đề trong Chương trình như nhà trường, bạn bè, lễ hội, danh lam thắng cảnh.',
+      'Trình bày được dự án về chủ đề trong Chương trình khi có chuẩn bị trước và gợi ý.',
+    ],
+    source: {
+      ...tiengAnh6Source,
+      pageFrom: 33,
+      pageTo: 33,
+    },
+  },
+  {
+    id: 'TA6-R01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 6,
+    topicCode: 'R',
+    topicName: 'Đọc',
+    contentName: 'Đọc – hội thoại, thư, thông báo và đoạn văn ngắn',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc hiểu được nội dung chính, nội dung tương đối chi tiết của các đoạn hội thoại, độc thoại đơn giản về chủ đề trong Chương trình.',
+      'Đọc hiểu được nội dung chính của thư cá nhân, thông báo và đoạn văn ngắn, đơn giản khoảng 100–120 từ thuộc phạm vi chủ đề quen thuộc.',
+    ],
+    source: {
+      ...tiengAnh6Source,
+      pageFrom: 33,
+      pageTo: 34,
+    },
+  },
+  {
+    id: 'TA6-W01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 6,
+    topicCode: 'W',
+    topicName: 'Viết',
+    contentName: 'Viết – đoạn văn, thư, bưu thiếp, tin nhắn và ghi chép cá nhân',
+    aliases: [],
+    suggestedRequirements: [
+      'Viết được, có hướng dẫn, một đoạn văn ngắn, đơn giản khoảng 40–60 từ về chủ đề trong Chương trình.',
+      'Viết được thư, bưu thiếp, tin nhắn hoặc ghi chép cá nhân ngắn, đơn giản phục vụ nhu cầu giao tiếp hằng ngày trong phạm vi chủ đề trong Chương trình.',
+    ],
+    source: {
+      ...tiengAnh6Source,
+      pageFrom: 34,
+      pageTo: 34,
+    },
+  },
+] as const;
+
+export const tiengAnh7RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'TA7-L01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 7,
+    topicCode: 'L',
+    topicName: 'Nghe',
+    contentName: 'Nghe – chỉ dẫn, hội thoại và độc thoại đơn giản',
+    aliases: [],
+    suggestedRequirements: [
+      'Nghe và nhận biết được âm, trọng âm, ngữ điệu và nhịp điệu trong các câu đơn giản.',
+      'Nghe hiểu được các chỉ dẫn ngắn, đơn giản sử dụng trong hoạt động học tập trong và ngoài lớp học.',
+      'Nghe hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 120–140 từ về chủ đề trong Chương trình.',
+    ],
+    source: {
+      ...tiengAnh7Source,
+      pageFrom: 35,
+      pageTo: 35,
+    },
+  },
+  {
+    id: 'TA7-S01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 7,
+    topicCode: 'S',
+    topicName: 'Nói',
+    contentName: 'Nói – chỉ dẫn, trao đổi thông tin và trình bày dự án',
+    aliases: [],
+    suggestedRequirements: [
+      'Phát âm được âm, trọng âm, ngữ điệu và nhịp điệu trong các câu đơn giản.',
+      'Nói được các chỉ dẫn ngắn sử dụng trong hoạt động trong và ngoài lớp học.',
+      'Trao đổi được các thông tin cơ bản về chủ đề quen thuộc.',
+      'Trình bày được dự án về chủ đề trong Chương trình khi có chuẩn bị trước và gợi ý.',
+    ],
+    source: {
+      ...tiengAnh7Source,
+      pageFrom: 35,
+      pageTo: 35,
+    },
+  },
+  {
+    id: 'TA7-R01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 7,
+    topicCode: 'R',
+    topicName: 'Đọc',
+    contentName: 'Đọc – hội thoại, độc thoại, mẩu tin, thực đơn và quảng cáo',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 120–150 từ về chủ đề trong Chương trình.',
+      'Đọc hiểu được nội dung chính của mẩu tin, thực đơn, quảng cáo ngắn, đơn giản thuộc phạm vi chủ đề quen thuộc.',
+    ],
+    source: {
+      ...tiengAnh7Source,
+      pageFrom: 35,
+      pageTo: 36,
+    },
+  },
+  {
+    id: 'TA7-W01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 7,
+    topicCode: 'W',
+    topicName: 'Viết',
+    contentName: 'Viết – mô tả sự kiện, hoạt động cá nhân và thư từ ngắn',
+    aliases: [],
+    suggestedRequirements: [
+      'Viết được một đoạn văn ngắn, đơn giản, có gợi ý khoảng 60–80 từ để mô tả sự kiện, hoạt động cá nhân liên quan đến chủ đề trong Chương trình.',
+      'Viết được thư, bưu thiếp, tin nhắn hoặc ghi chép cá nhân ngắn, đơn giản phục vụ nhu cầu giao tiếp hằng ngày trong phạm vi chủ đề trong Chương trình.',
+    ],
+    source: {
+      ...tiengAnh7Source,
+      pageFrom: 36,
+      pageTo: 36,
+    },
+  },
+] as const;
+
+export const tiengAnh8RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'TA8-L01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 8,
+    topicCode: 'L',
+    topicName: 'Nghe',
+    contentName: 'Nghe – câu ghép, hội thoại, độc thoại và thông báo',
+    aliases: [],
+    suggestedRequirements: [
+      'Nghe và nhận biết được âm, trọng âm, ngữ điệu và nhịp điệu trong các câu ghép cơ bản.',
+      'Nghe hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 140–160 từ về chủ đề trong Chương trình.',
+      'Nghe hiểu được nội dung chính của các thông báo đơn giản, được nói rõ ràng liên quan đến chủ đề trong Chương trình.',
+    ],
+    source: {
+      ...tiengAnh8Source,
+      pageFrom: 37,
+      pageTo: 37,
+    },
+  },
+  {
+    id: 'TA8-S01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 8,
+    topicCode: 'S',
+    topicName: 'Nói',
+    contentName: 'Nói – chỉ dẫn, hội thoại và trình bày dự án',
+    aliases: [],
+    suggestedRequirements: [
+      'Phát âm được âm, trọng âm, ngữ điệu và nhịp điệu trong các câu ghép cơ bản.',
+      'Nói được các chỉ dẫn đơn giản sử dụng trong giao tiếp hằng ngày liên quan đến chủ điểm đã học.',
+      'Tham gia được các hội thoại ngắn, đơn giản về chủ điểm quen thuộc.',
+      'Trình bày ngắn gọn được dự án về chủ điểm quen thuộc khi có chuẩn bị trước.',
+    ],
+    source: {
+      ...tiengAnh8Source,
+      pageFrom: 37,
+      pageTo: 37,
+    },
+  },
+  {
+    id: 'TA8-R01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 8,
+    topicCode: 'R',
+    topicName: 'Đọc',
+    contentName: 'Đọc – hội thoại, chỉ dẫn, thông báo, biển báo và suy đoán nghĩa từ',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 150–180 từ về chủ đề quen thuộc.',
+      'Đọc hiểu được nội dung chính, nội dung chi tiết của chỉ dẫn, thông báo, biển báo ngắn, đơn giản về chủ đề quen thuộc trong cuộc sống hằng ngày.',
+      'Đoán được nghĩa của từ mới dựa vào ngữ cảnh.',
+    ],
+    source: {
+      ...tiengAnh8Source,
+      pageFrom: 37,
+      pageTo: 38,
+    },
+  },
+  {
+    id: 'TA8-W01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 8,
+    topicCode: 'W',
+    topicName: 'Viết',
+    contentName: 'Viết – đoạn văn, hướng dẫn, chỉ dẫn và thông báo',
+    aliases: [],
+    suggestedRequirements: [
+      'Viết được, có hướng dẫn, một đoạn văn ngắn, đơn giản về chủ đề quen thuộc trong cuộc sống hằng ngày.',
+      'Viết được hướng dẫn, chỉ dẫn hoặc thông báo ngắn, đơn giản khoảng 80–100 từ liên quan đến chủ đề quen thuộc.',
+    ],
+    source: {
+      ...tiengAnh8Source,
+      pageFrom: 38,
+      pageTo: 38,
+    },
+  },
+] as const;
+
+export const tiengAnh9RequirementKnowledgeCards:
+  readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
+  {
+    id: 'TA9-L01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 9,
+    topicCode: 'L',
+    topicName: 'Nghe',
+    contentName: 'Nghe – giao tiếp hằng ngày, hội thoại, độc thoại, thông báo và bản tin',
+    aliases: [],
+    suggestedRequirements: [
+      'Nghe hiểu được các cụm từ, chỉ dẫn và cách diễn đạt đơn giản liên quan đến nhu cầu giao tiếp hằng ngày.',
+      'Nghe hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 160–180 từ về chủ đề trong Chương trình.',
+      'Nghe hiểu và xác định được ý chính trong các giao dịch quen thuộc hằng ngày, thông báo và bản tin ngắn, rõ ràng, đơn giản.',
+    ],
+    source: {
+      ...tiengAnh9Source,
+      pageFrom: 39,
+      pageTo: 39,
+    },
+  },
+  {
+    id: 'TA9-S01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 9,
+    topicCode: 'S',
+    topicName: 'Nói',
+    contentName: 'Nói – hội thoại, trình bày dự án và trao đổi ý kiến',
+    aliases: [],
+    suggestedRequirements: [
+      'Phát âm rõ ràng, tương đối chính xác âm, trọng âm, ngữ điệu và nhịp điệu của các cụm từ và câu.',
+      'Tham gia được các hội thoại ngắn, đơn giản về vấn đề quen thuộc liên quan đến công việc và cuộc sống hằng ngày.',
+      'Trình bày ngắn gọn được dự án về chủ đề quen thuộc khi có chuẩn bị trước; nêu được lí do và giải thích ngắn gọn quan điểm cá nhân.',
+      'Trao đổi được ý kiến, thông tin về chủ đề quen thuộc bằng diễn ngôn đơn giản.',
+    ],
+    source: {
+      ...tiengAnh9Source,
+      pageFrom: 39,
+      pageTo: 40,
+    },
+  },
+  {
+    id: 'TA9-R01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 9,
+    topicCode: 'R',
+    topicName: 'Đọc',
+    contentName: 'Đọc – văn bản đời sống, quảng cáo, biển báo, thông báo và bài báo ngắn',
+    aliases: [],
+    suggestedRequirements: [
+      'Đọc hiểu được các văn bản khoảng 180–200 từ về chủ đề quen thuộc, cụ thể, sử dụng những từ thường gặp trong đời sống hằng ngày.',
+      'Đọc hiểu và xác định được thông tin cụ thể trong quảng cáo, biển báo, thông báo và bài báo ngắn mô tả sự kiện.',
+      'Đoán được nghĩa của từ mới dựa vào văn cảnh và suy luận; nhận biết được tổ chức của đoạn văn ngắn, đơn giản.',
+    ],
+    source: {
+      ...tiengAnh9Source,
+      pageFrom: 40,
+      pageTo: 40,
+    },
+  },
+  {
+    id: 'TA9-W01',
+    subjectName: 'Tiếng Anh',
+    gradeLevel: 9,
+    topicCode: 'W',
+    topicName: 'Viết',
+    contentName: 'Viết – đoạn văn, thư cá nhân, tin nhắn và tóm tắt thông tin',
+    aliases: [],
+    suggestedRequirements: [
+      'Viết được, có hướng dẫn, một đoạn văn ngắn khoảng 100–120 từ về gia đình; viết được thư cá nhân hoặc tin nhắn ngắn, đơn giản liên quan đến vấn đề thuộc lĩnh vực quan tâm.',
+      'Viết tóm tắt được thông tin và viết được đoạn văn theo lối đơn giản, sử dụng cách hành văn và trình tự như trong văn bản gốc.',
+    ],
+    source: {
+      ...tiengAnh9Source,
+      pageFrom: 40,
+      pageTo: 40,
+    },
+  },
+] as const;
+
 export const subjectGroupPlanPl1RequirementKnowledgeCards:
   readonly SubjectGroupPlanPl1RequirementKnowledgeCard[] = [
   ...tinHoc6RequirementKnowledgeCards,
@@ -3405,4 +3747,8 @@ export const subjectGroupPlanPl1RequirementKnowledgeCards:
   ...nguVan7RequirementKnowledgeCards,
   ...nguVan8RequirementKnowledgeCards,
   ...nguVan9RequirementKnowledgeCards,
+  ...tiengAnh6RequirementKnowledgeCards,
+  ...tiengAnh7RequirementKnowledgeCards,
+  ...tiengAnh8RequirementKnowledgeCards,
+  ...tiengAnh9RequirementKnowledgeCards,
 ] as const;
