@@ -144,6 +144,33 @@ export interface SubjectGroupPlanPl1RequirementSuggestionsSnapshot {
   readonly documents: readonly SubjectGroupPlanPl1DocumentRequirementSuggestions[];
 }
 
+export interface SubjectGroupPlanPl1RequirementTaxonomyContent {
+  readonly knowledgeCardId: string;
+  readonly contentName: string;
+  readonly suggestedRequirements: readonly string[];
+  readonly source: SubjectGroupPlanPl1RequirementSuggestionSource;
+}
+
+export interface SubjectGroupPlanPl1RequirementTaxonomyTopic {
+  readonly topicCode: string;
+  readonly topicName: string;
+  readonly contents: readonly SubjectGroupPlanPl1RequirementTaxonomyContent[];
+}
+
+export interface SubjectGroupPlanPl1RequirementTaxonomyDocument {
+  readonly documentIndex: number;
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly topics: readonly SubjectGroupPlanPl1RequirementTaxonomyTopic[];
+}
+
+export interface SubjectGroupPlanPl1RequirementTaxonomySnapshot {
+  readonly subjectGroupPlanId: string;
+  readonly planRevision: number;
+  readonly planStatus: SubjectGroupPlanStatus;
+  readonly documents: readonly SubjectGroupPlanPl1RequirementTaxonomyDocument[];
+}
+
 export type UpdateSubjectGroupPlanStructuredContentRequest = SubjectGroupPlanPl1StructuredContent;
 
 export interface SubjectGroup {
