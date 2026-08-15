@@ -17,6 +17,10 @@ import {
   tiengAnh7RequirementKnowledgeCards,
   tiengAnh8RequirementKnowledgeCards,
   tiengAnh9RequirementKnowledgeCards,
+  khoaHocTuNhien6RequirementKnowledgeCards,
+  khoaHocTuNhien7RequirementKnowledgeCards,
+  khoaHocTuNhien8RequirementKnowledgeCards,
+  khoaHocTuNhien9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -1497,6 +1501,307 @@ describe('Tiếng Anh 6-9 PL I requirement knowledge data pack', () => {
         subjectName: 'Tiếng Anh',
         gradeLevel: 7,
         lessonName: 'Nội dung chưa có trong kho tri thức Tiếng Anh',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+describe('Khoa học tự nhiên 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    {
+      gradeLevel: 6,
+      cards: khoaHocTuNhien6RequirementKnowledgeCards,
+      pageFrom: 22,
+      pageTo: 33,
+    },
+    {
+      gradeLevel: 7,
+      cards: khoaHocTuNhien7RequirementKnowledgeCards,
+      pageFrom: 33,
+      pageTo: 42,
+    },
+    {
+      gradeLevel: 8,
+      cards: khoaHocTuNhien8RequirementKnowledgeCards,
+      pageFrom: 43,
+      pageTo: 58,
+    },
+    {
+      gradeLevel: 9,
+      cards: khoaHocTuNhien9RequirementKnowledgeCards,
+      pageFrom: 59,
+      pageTo: 75,
+    },
+  ] as const;
+
+  const allKhoaHocTuNhienCards = [
+    ...khoaHocTuNhien6RequirementKnowledgeCards,
+    ...khoaHocTuNhien7RequirementKnowledgeCards,
+    ...khoaHocTuNhien8RequirementKnowledgeCards,
+    ...khoaHocTuNhien9RequirementKnowledgeCards,
+  ];
+
+  it('contains exactly the 85 locked curriculum cards by grade', () => {
+    expect(khoaHocTuNhien6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'KHTN6-M01',
+      'KHTN6-C01',
+      'KHTN6-C02',
+      'KHTN6-C03',
+      'KHTN6-C04',
+      'KHTN6-C05',
+      'KHTN6-V01',
+      'KHTN6-V02',
+      'KHTN6-V03',
+      'KHTN6-V04',
+      'KHTN6-V05',
+      'KHTN6-V06',
+      'KHTN6-V07',
+      'KHTN6-E01',
+      'KHTN6-E02',
+      'KHTN6-E03',
+      'KHTN6-T01',
+      'KHTN6-T02',
+    ]);
+    expect(khoaHocTuNhien7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'KHTN7-M01',
+      'KHTN7-C01',
+      'KHTN7-C02',
+      'KHTN7-C03',
+      'KHTN7-C04',
+      'KHTN7-C05',
+      'KHTN7-V01',
+      'KHTN7-V02',
+      'KHTN7-V03',
+      'KHTN7-V04',
+      'KHTN7-V05',
+      'KHTN7-V06',
+      'KHTN7-V07',
+      'KHTN7-E01',
+      'KHTN7-E02',
+      'KHTN7-E03',
+      'KHTN7-E04',
+    ]);
+    expect(khoaHocTuNhien8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'KHTN8-M01',
+      'KHTN8-C01',
+      'KHTN8-C02',
+      'KHTN8-C03',
+      'KHTN8-C04',
+      'KHTN8-C05',
+      'KHTN8-C06',
+      'KHTN8-C07',
+      'KHTN8-C08',
+      'KHTN8-V01',
+      'KHTN8-V02',
+      'KHTN8-V03',
+      'KHTN8-V04',
+      'KHTN8-V05',
+      'KHTN8-V06',
+      'KHTN8-V07',
+      'KHTN8-V08',
+      'KHTN8-E01',
+      'KHTN8-E02',
+      'KHTN8-E03',
+      'KHTN8-E04',
+      'KHTN8-T01',
+    ]);
+    expect(khoaHocTuNhien9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'KHTN9-M01',
+      'KHTN9-C01',
+      'KHTN9-C02',
+      'KHTN9-C03',
+      'KHTN9-C04',
+      'KHTN9-C05',
+      'KHTN9-C06',
+      'KHTN9-C07',
+      'KHTN9-V01',
+      'KHTN9-V02',
+      'KHTN9-V03',
+      'KHTN9-V04',
+      'KHTN9-V05',
+      'KHTN9-V06',
+      'KHTN9-V07',
+      'KHTN9-V08',
+      'KHTN9-V09',
+      'KHTN9-V10',
+      'KHTN9-V11',
+      'KHTN9-V12',
+      'KHTN9-E01',
+      'KHTN9-E02',
+      'KHTN9-E03',
+      'KHTN9-E04',
+      'KHTN9-E05',
+      'KHTN9-E06',
+      'KHTN9-T01',
+      'KHTN9-T02',
+    ]);
+  });
+
+  it('keeps every Khoa học tự nhiên card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Khoa học tự nhiên');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['M', 'C', 'V', 'E', 'T']).toContain(card.topicCode);
+        expect([
+          'Mở đầu',
+          'Chất và sự biến đổi của chất',
+          'Vật sống',
+          'Năng lượng và sự biến đổi',
+          'Trái Đất và bầu trời',
+        ]).toContain(card.topicName);
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+        expect(card.source.title).toBe(
+          'Chương trình giáo dục phổ thông môn Khoa học tự nhiên',
+        );
+        expect(card.source.legalBasis).toBe(
+          'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+        );
+        expect(card.source.sourceFile).toBe(
+          '11. CT_Khoa hoc tu nhien (1).pdf',
+        );
+        expect(card.source.pageFrom).toBeGreaterThanOrEqual(pack.pageFrom);
+        expect(card.source.pageTo).toBeLessThanOrEqual(pack.pageTo);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(
+          card.source.pageFrom,
+        );
+
+        for (const requirement of card.suggestedRequirements) {
+          expect(requirement.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps the locked distribution across the five Khoa học tự nhiên strands', () => {
+    const counts = {
+      M: 0,
+      C: 0,
+      V: 0,
+      E: 0,
+      T: 0,
+    };
+
+    for (const card of allKhoaHocTuNhienCards) {
+      if (
+        card.topicCode === 'M' ||
+        card.topicCode === 'C' ||
+        card.topicCode === 'V' ||
+        card.topicCode === 'E' ||
+        card.topicCode === 'T'
+      ) {
+        counts[card.topicCode] += 1;
+      }
+    }
+
+    expect(counts).toEqual({
+      M: 4,
+      C: 25,
+      V: 34,
+      E: 17,
+      T: 5,
+    });
+  });
+
+  it('has no normalized match-key collision within any Khoa học tự nhiên grade', () => {
+    for (const pack of gradePacks) {
+      expect(
+        findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards),
+      ).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Khoa học tự nhiên content name as an exact content key', () => {
+    for (const card of allKhoaHocTuNhienCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Khoa học tự nhiên',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard-gating for Khoa học tự nhiên canonical content', () => {
+    const grade9Card = khoaHocTuNhien9RequirementKnowledgeCards.find(
+      (card) => card.id === 'KHTN9-V06',
+    );
+
+    if (grade9Card === undefined) {
+      throw new Error('Expected KHTN9-V06.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Sinh học',
+        gradeLevel: 9,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Khoa học tự nhiên',
+        gradeLevel: 8,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not infer an SGK lesson alias that is absent from the locked data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Khoa học tự nhiên',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Thế giới tự nhiên quanh em',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Khoa học tự nhiên', () => {
+    const card = khoaHocTuNhien8RequirementKnowledgeCards.find(
+      (item) => item.id === 'KHTN8-C07',
+    );
+
+    if (card === undefined) {
+      throw new Error('Expected KHTN8-C07.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Khoa học tự nhiên',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for unknown Khoa học tự nhiên content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Khoa học tự nhiên',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Khoa học tự nhiên',
       }),
     ).toEqual({
       status: 'NO_MATCH',
