@@ -29,6 +29,10 @@ import {
   lichSuVaDiaLi7RequirementKnowledgeCards,
   lichSuVaDiaLi8RequirementKnowledgeCards,
   lichSuVaDiaLi9RequirementKnowledgeCards,
+  congNghe6RequirementKnowledgeCards,
+  congNghe7RequirementKnowledgeCards,
+  congNghe8RequirementKnowledgeCards,
+  congNghe9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -2351,6 +2355,272 @@ describe('Lịch sử và Địa lí 6-9 PL I requirement knowledge data pack', 
         subjectName: 'Lịch sử và Địa lí',
         gradeLevel: 7,
         lessonName: 'Nội dung chưa có trong kho tri thức Lịch sử và Địa lí',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+});
+
+describe('Công nghệ 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    {
+      gradeLevel: 6,
+      cards: congNghe6RequirementKnowledgeCards,
+      pageFrom: 17,
+      pageTo: 18,
+    },
+    {
+      gradeLevel: 7,
+      cards: congNghe7RequirementKnowledgeCards,
+      pageFrom: 18,
+      pageTo: 20,
+    },
+    {
+      gradeLevel: 8,
+      cards: congNghe8RequirementKnowledgeCards,
+      pageFrom: 20,
+      pageTo: 21,
+    },
+    {
+      gradeLevel: 9,
+      cards: congNghe9RequirementKnowledgeCards,
+      pageFrom: 22,
+      pageTo: 29,
+    },
+  ] as const;
+
+  const allCongNgheCards = [
+    ...congNghe6RequirementKnowledgeCards,
+    ...congNghe7RequirementKnowledgeCards,
+    ...congNghe8RequirementKnowledgeCards,
+    ...congNghe9RequirementKnowledgeCards,
+  ];
+
+  it('contains exactly the 34 locked curriculum cards by grade', () => {
+    expect(congNghe6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'CN6-DS01',
+      'CN6-DS02',
+      'CN6-DS03',
+      'CN6-DS04',
+    ]);
+    expect(congNghe7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'CN7-SX01',
+      'CN7-SX02',
+      'CN7-SX03',
+      'CN7-SX04',
+      'CN7-SX05',
+      'CN7-SX06',
+    ]);
+    expect(congNghe8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'CN8-TK01',
+      'CN8-SX01',
+      'CN8-DS01',
+      'CN8-SX02',
+      'CN8-TK02',
+    ]);
+    expect(congNghe9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'CN9-HN01',
+      'CN9-HN02',
+      'CN9-HN03',
+      'CN9-HN04',
+      'CN9-HN05',
+      'CN9-HN06',
+      'CN9-HN07',
+      'CN9-HN08',
+      'CN9-HN09',
+      'CN9-HN10',
+      'CN9-HN11',
+      'CN9-HN12',
+      'CN9-HN13',
+      'CN9-HN14',
+      'CN9-HN15',
+      'CN9-HN16',
+      'CN9-HN17',
+      'CN9-HN18',
+      'CN9-HN19',
+    ]);
+  });
+
+  it('keeps every Công nghệ card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Công nghệ');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['DS', 'SX', 'TK', 'HN']).toContain(card.topicCode);
+        expect([
+          'Công nghệ và đời sống',
+          'Lĩnh vực sản xuất chủ yếu',
+          'Thiết kế và đổi mới công nghệ',
+          'Công nghệ và hướng nghiệp',
+        ]).toContain(card.topicName);
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+        expect(card.source.title).toBe(
+          'Chương trình giáo dục phổ thông môn Công nghệ',
+        );
+        expect(card.source.legalBasis).toBe(
+          'Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018',
+        );
+        expect(card.source.sourceFile).toBe('15-CT-Cong-nghe-pdf.pdf');
+        expect(card.source.pageFrom).toBeGreaterThanOrEqual(pack.pageFrom);
+        expect(card.source.pageTo).toBeLessThanOrEqual(pack.pageTo);
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(
+          card.source.pageFrom,
+        );
+
+        for (const requirement of card.suggestedRequirements) {
+          expect(requirement.trim().length).toBeGreaterThan(0);
+        }
+      }
+    }
+  });
+
+  it('keeps the locked 5/8/2/19 distribution across the four Công nghệ strands', () => {
+    const counts = {
+      DS: 0,
+      SX: 0,
+      TK: 0,
+      HN: 0,
+    };
+
+    for (const card of allCongNgheCards) {
+      if (
+        card.topicCode === 'DS' ||
+        card.topicCode === 'SX' ||
+        card.topicCode === 'TK' ||
+        card.topicCode === 'HN'
+      ) {
+        counts[card.topicCode] += 1;
+      }
+    }
+
+    expect(counts).toEqual({
+      DS: 5,
+      SX: 8,
+      TK: 2,
+      HN: 19,
+    });
+  });
+
+  it('locks grade 9 as four career-orientation cards plus exactly fifteen elective experiential modules', () => {
+    expect(congNghe9RequirementKnowledgeCards.slice(0, 4).map((card) => card.id)).toEqual([
+      'CN9-HN01',
+      'CN9-HN02',
+      'CN9-HN03',
+      'CN9-HN04',
+    ]);
+
+    expect(congNghe9RequirementKnowledgeCards.slice(4)).toHaveLength(15);
+    expect(congNghe9RequirementKnowledgeCards.map((card) => card.contentName)).toEqual(
+      expect.arrayContaining([
+        'Lắp đặt mạng điện trong nhà',
+        'Gia công gỗ',
+        'Trồng cây ăn quả',
+        'Nông nghiệp 4.0',
+        'Cắt may',
+        'Chế biến thực phẩm',
+        'Cắm hoa nghệ thuật',
+      ]),
+    );
+  });
+
+  it('has no normalized match-key collision within any Công nghệ grade', () => {
+    for (const pack of gradePacks) {
+      expect(
+        findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards),
+      ).toEqual([]);
+    }
+  });
+
+  it('registers every canonical Công nghệ content name as an exact content key', () => {
+    for (const card of allCongNgheCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Công nghệ',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+
+      expect(result.status).toBe('MATCHED');
+
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard-gating for Công nghệ canonical content', () => {
+    const grade9Card = congNghe9RequirementKnowledgeCards.find(
+      (card) => card.id === 'CN9-HN15',
+    );
+
+    if (grade9Card === undefined) {
+      throw new Error('Expected CN9-HN15.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Tin học',
+        gradeLevel: 9,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Công nghệ',
+        gradeLevel: 8,
+        lessonName: grade9Card.contentName,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not infer an SGK lesson alias that is absent from the locked Công nghệ data pack', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Công nghệ',
+        gradeLevel: 6,
+        lessonName: 'Bài 1. Nhà ở đối với con người',
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('does not perform fuzzy or contains matching for Công nghệ', () => {
+    const card = congNghe8RequirementKnowledgeCards.find(
+      (item) => item.id === 'CN8-TK02',
+    );
+
+    if (card === undefined) {
+      throw new Error('Expected CN8-TK02.');
+    }
+
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Công nghệ',
+        gradeLevel: 8,
+        lessonName: `${card.contentName} nâng cao`,
+      }),
+    ).toEqual({
+      status: 'NO_MATCH',
+    });
+  });
+
+  it('fails closed for unknown Công nghệ content', () => {
+    expect(
+      matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Công nghệ',
+        gradeLevel: 7,
+        lessonName: 'Nội dung chưa có trong kho tri thức Công nghệ',
       }),
     ).toEqual({
       status: 'NO_MATCH',
