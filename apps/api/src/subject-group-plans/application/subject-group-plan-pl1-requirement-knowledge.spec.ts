@@ -45,6 +45,10 @@ import {
   giaoDucDiaPhuong7RequirementKnowledgeCards,
   giaoDucDiaPhuong8RequirementKnowledgeCards,
   giaoDucDiaPhuong9RequirementKnowledgeCards,
+  hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards,
+  hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards,
+  hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards,
+  hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -3315,6 +3319,186 @@ describe('Nội dung giáo dục của địa phương Đắk Lắk - Phú Yên 
       subjectName: 'Nội dung giáo dục của địa phương',
       gradeLevel: 7,
       lessonName: 'Nội dung chưa có trong Phụ lục II',
+    })).toEqual({ status: 'NO_MATCH' });
+  });
+});
+
+describe('Hoạt động trải nghiệm, hướng nghiệp 6-9 PL I requirement knowledge data pack', () => {
+  const gradePacks = [
+    { gradeLevel: 6, cards: hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards },
+    { gradeLevel: 7, cards: hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards },
+    { gradeLevel: 8, cards: hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards },
+    { gradeLevel: 9, cards: hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards },
+  ] as const;
+
+  const allHDTNHNCards = gradePacks.flatMap((pack) => [...pack.cards]);
+
+  it('contains exactly 36 locked cards with the 8/8/10/10 grade distribution', () => {
+    expect(hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards).toHaveLength(8);
+    expect(hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards).toHaveLength(8);
+    expect(hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards).toHaveLength(10);
+    expect(hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards).toHaveLength(10);
+    expect(allHDTNHNCards).toHaveLength(36);
+    expect(hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'HDTN6-BT-KP01',
+      'HDTN6-BT-RL01',
+      'HDTN6-XH-GD01',
+      'HDTN6-XH-NT01',
+      'HDTN6-XH-CD01',
+      'HDTN6-TN-CQ01',
+      'HDTN6-TN-MT01',
+      'HDTN6-HN-TN01',
+    ]);
+    expect(hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'HDTN7-BT-KP01',
+      'HDTN7-BT-RL01',
+      'HDTN7-XH-GD01',
+      'HDTN7-XH-NT01',
+      'HDTN7-XH-CD01',
+      'HDTN7-TN-CQ01',
+      'HDTN7-TN-MT01',
+      'HDTN7-HN-TN01',
+    ]);
+    expect(hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'HDTN8-BT-KP01',
+      'HDTN8-BT-RL01',
+      'HDTN8-XH-GD01',
+      'HDTN8-XH-NT01',
+      'HDTN8-XH-CD01',
+      'HDTN8-TN-CQ01',
+      'HDTN8-TN-MT01',
+      'HDTN8-HN-TN01',
+      'HDTN8-HN-RL01',
+      'HDTN8-HN-LC01',
+    ]);
+    expect(hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'HDTN9-BT-KP01',
+      'HDTN9-BT-RL01',
+      'HDTN9-XH-GD01',
+      'HDTN9-XH-NT01',
+      'HDTN9-XH-CD01',
+      'HDTN9-TN-CQ01',
+      'HDTN9-TN-MT01',
+      'HDTN9-HN-TN01',
+      'HDTN9-HN-RL01',
+      'HDTN9-HN-LC01',
+    ]);
+  });
+
+  it('keeps every HĐTN,HN card concise, provenance-backed, and free of SGK aliases', () => {
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Hoạt động trải nghiệm, hướng nghiệp');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['BT-KP', 'BT-RL', 'XH-GD', 'XH-NT', 'XH-CD', 'TN-CQ', 'TN-MT', 'HN-TN', 'HN-RL', 'HN-LC']).toContain(card.topicCode);
+        expect(card.aliases).toEqual([]);
+        expect(card.suggestedRequirements.length).toBeGreaterThanOrEqual(1);
+        expect(card.suggestedRequirements.length).toBeLessThanOrEqual(4);
+        expect(card.source.title).toBe('Chương trình giáo dục phổ thông Hoạt động trải nghiệm và Hoạt động trải nghiệm, hướng nghiệp');
+        expect(card.source.legalBasis).toBe('Thông tư số 32/2018/TT-BGDĐT ngày 26/12/2018');
+        expect(card.source.sourceFile).toBe('20-CT-Hoat-dong-trai-nghiem-pdf.pdf');
+        expect(card.source.pageTo).toBeGreaterThanOrEqual(card.source.pageFrom);
+      }
+    }
+  });
+
+  it('locks the 8/12/8/8 distribution across the four curriculum strands', () => {
+    expect(allHDTNHNCards.filter((card) => card.topicCode.startsWith('BT-'))).toHaveLength(8);
+    expect(allHDTNHNCards.filter((card) => card.topicCode.startsWith('XH-'))).toHaveLength(12);
+    expect(allHDTNHNCards.filter((card) => card.topicCode.startsWith('TN-'))).toHaveLength(8);
+    expect(allHDTNHNCards.filter((card) => card.topicCode.startsWith('HN-'))).toHaveLength(8);
+  });
+
+  it('keeps career exploration only in grades 6-7 and the full three-branch career structure in grades 8-9', () => {
+    expect(hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('HN-')).map((card) => card.topicCode)).toEqual(['HN-TN']);
+    expect(hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('HN-')).map((card) => card.topicCode)).toEqual(['HN-TN']);
+    expect(hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('HN-')).map((card) => card.topicCode)).toEqual(['HN-TN', 'HN-RL', 'HN-LC']);
+    expect(hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards.filter((card) => card.topicCode.startsWith('HN-')).map((card) => card.topicCode)).toEqual(['HN-TN', 'HN-RL', 'HN-LC']);
+  });
+
+  it('has no normalized match-key collision within any grade', () => {
+    for (const pack of gradePacks) {
+      expect(findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards)).toEqual([]);
+    }
+  });
+
+  it('registers every canonical curriculum activity name as exact CONTENT_NAME', () => {
+    for (const card of allHDTNHNCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+      expect(result.status).toBe('MATCHED');
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe('CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard gates without rejecting valid cross-grade canonical names', () => {
+    const grade9CareerDecisionCard =
+      hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards[9];
+
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Hoạt động trải nghiệm',
+      gradeLevel: 9,
+      lessonName: grade9CareerDecisionCard.contentName,
+    })).toEqual({ status: 'NO_MATCH' });
+
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
+      gradeLevel: 7,
+      lessonName: grade9CareerDecisionCard.contentName,
+    })).toEqual({ status: 'NO_MATCH' });
+
+    const sharedGrade8Result = matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
+      gradeLevel: 8,
+      lessonName: 'Hoạt động khám phá bản thân',
+    });
+
+    expect(sharedGrade8Result.status).toBe('MATCHED');
+    if (sharedGrade8Result.status !== 'MATCHED') {
+      throw new Error('Expected grade 8 shared canonical activity to MATCH.');
+    }
+    expect(sharedGrade8Result.card.id).toBe('HDTN8-BT-KP01');
+  });
+
+  it('does not register textbook-specific topic names as canonical aliases', () => {
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
+      gradeLevel: 6,
+      lessonName: 'Em với nhà trường',
+    })).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('does not treat organization types as parallel requirement cards', () => {
+    for (const lessonName of ['Sinh hoạt dưới cờ', 'Sinh hoạt lớp', 'Hoạt động giáo dục theo chủ đề', 'Hoạt động câu lạc bộ']) {
+      expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
+        gradeLevel: 7,
+        lessonName,
+      })).toEqual({ status: 'NO_MATCH' });
+    }
+  });
+
+  it('does not perform fuzzy or contains matching', () => {
+    const card = hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards[0];
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
+      gradeLevel: 8,
+      lessonName: `${card.contentName} mở rộng`,
+    })).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('fails closed for unknown HĐTN,HN content', () => {
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
+      gradeLevel: 9,
+      lessonName: 'Nội dung chưa có trong kho tri thức HĐTN,HN',
     })).toEqual({ status: 'NO_MATCH' });
   });
 });
