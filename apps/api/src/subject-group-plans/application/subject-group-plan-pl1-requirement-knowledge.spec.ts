@@ -41,6 +41,10 @@ import {
   ngheThuat7RequirementKnowledgeCards,
   ngheThuat8RequirementKnowledgeCards,
   ngheThuat9RequirementKnowledgeCards,
+  giaoDucDiaPhuong6RequirementKnowledgeCards,
+  giaoDucDiaPhuong7RequirementKnowledgeCards,
+  giaoDucDiaPhuong8RequirementKnowledgeCards,
+  giaoDucDiaPhuong9RequirementKnowledgeCards,
   toan6RequirementKnowledgeCards,
   toan7RequirementKnowledgeCards,
   toan8RequirementKnowledgeCards,
@@ -3133,6 +3137,185 @@ describe('Nghệ thuật (Âm nhạc, Mĩ thuật) 6-9 PL I requirement knowledg
         lessonName: 'Nội dung chưa có trong kho tri thức Nghệ thuật',
       }),
     ).toEqual({ status: 'NO_MATCH' });
+  });
+});
+
+describe('Nội dung giáo dục của địa phương Đắk Lắk - Phú Yên 6-9 data pack', () => {
+  const gradePacks = [
+    { gradeLevel: 6, cards: giaoDucDiaPhuong6RequirementKnowledgeCards },
+    { gradeLevel: 7, cards: giaoDucDiaPhuong7RequirementKnowledgeCards },
+    { gradeLevel: 8, cards: giaoDucDiaPhuong8RequirementKnowledgeCards },
+    { gradeLevel: 9, cards: giaoDucDiaPhuong9RequirementKnowledgeCards },
+  ] as const;
+
+  const allLocalCards = gradePacks.flatMap((pack) => [...pack.cards]);
+
+  it('contains exactly 45 selected cards with the locked 11/12/11/11 distribution', () => {
+    expect(giaoDucDiaPhuong6RequirementKnowledgeCards).toHaveLength(11);
+    expect(giaoDucDiaPhuong7RequirementKnowledgeCards).toHaveLength(12);
+    expect(giaoDucDiaPhuong8RequirementKnowledgeCards).toHaveLength(11);
+    expect(giaoDucDiaPhuong9RequirementKnowledgeCards).toHaveLength(11);
+    expect(allLocalCards).toHaveLength(45);
+    expect(giaoDucDiaPhuong6RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDDP6-DL-VH01',
+      'GDDP6-DL-VH02',
+      'GDDP6-DL-VH03',
+      'GDDP6-PY-VH01',
+      'GDDP6-PY-VH02',
+      'GDDP6-PY-VH03',
+      'GDDP6-PY-VH04',
+      'GDDP6-DL-DK01',
+      'GDDP6-DL-DK02',
+      'GDDP6-PY-DK01',
+      'GDDP6-DL-XM01',
+    ]);
+    expect(giaoDucDiaPhuong7RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDDP7-DL-VH01',
+      'GDDP7-DL-VH02',
+      'GDDP7-DL-VH03',
+      'GDDP7-PY-VH01',
+      'GDDP7-PY-VH02',
+      'GDDP7-PY-VH03',
+      'GDDP7-PY-VH04',
+      'GDDP7-DL-DK01',
+      'GDDP7-DL-DK02',
+      'GDDP7-PY-DK01',
+      'GDDP7-DL-XM01',
+      'GDDP7-DL-XM02',
+    ]);
+    expect(giaoDucDiaPhuong8RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDDP8-DL-VH01',
+      'GDDP8-DL-VH02',
+      'GDDP8-DL-VH03',
+      'GDDP8-DL-VH04',
+      'GDDP8-PY-VH01',
+      'GDDP8-PY-VH02',
+      'GDDP8-PY-VH03',
+      'GDDP8-DL-DK01',
+      'GDDP8-DL-DK02',
+      'GDDP8-PY-DK01',
+      'GDDP8-DL-XM01',
+    ]);
+    expect(giaoDucDiaPhuong9RequirementKnowledgeCards.map((card) => card.id)).toEqual([
+      'GDDP9-DL-VH01',
+      'GDDP9-DL-VH02',
+      'GDDP9-DL-VH03',
+      'GDDP9-DL-VH04',
+      'GDDP9-PY-VH01',
+      'GDDP9-PY-VH02',
+      'GDDP9-PY-VH03',
+      'GDDP9-DL-DK01',
+      'GDDP9-DL-DK02',
+      'GDDP9-PY-DK01',
+      'GDDP9-DL-XM01',
+    ]);
+  });
+
+  it('keeps every selected card concise and provenance-backed with only deterministic Bài-prefix compatibility aliases', () => {
+    const dakLakCards = allLocalCards.filter((card) => card.id.includes('-DL-'));
+    const phuYenCards = allLocalCards.filter((card) => card.id.includes('-PY-'));
+
+    expect(dakLakCards).toHaveLength(27);
+    expect(phuYenCards).toHaveLength(18);
+
+    for (const pack of gradePacks) {
+      for (const card of pack.cards) {
+        expect(card.subjectName).toBe('Nội dung giáo dục của địa phương');
+        expect(card.gradeLevel).toBe(pack.gradeLevel);
+        expect(['VHLS', 'DLKH', 'CTXHMT']).toContain(card.topicCode);
+        expect(card.suggestedRequirements).toHaveLength(3);
+        expect(card.source.title).toBe('Phụ lục II. Cấp trung học cơ sở — nội dung giáo dục địa phương tỉnh Đắk Lắk sau hợp nhất');
+        expect(card.source.sourceFile).toBe('THCS.pdf');
+
+        if (card.id.includes('-DL-')) {
+          const compatibilityAlias = card.contentName
+            .replace(/^Bài\s+\d+\s*:\s*/u, '')
+            .trim();
+
+          expect(card.aliases).toEqual([compatibilityAlias]);
+        } else {
+          expect(card.aliases).toEqual([]);
+        }
+      }
+    }
+
+    expect(allLocalCards.reduce((total, card) => total + card.aliases.length, 0)).toBe(27);
+  });
+
+  it('locks the selected 27 Đắk Lắk / 18 Phú Yên and 28/12/5 field distribution', () => {
+    const dakLak = allLocalCards.filter((card) => card.id.includes('-DL-'));
+    const phuYen = allLocalCards.filter((card) => card.id.includes('-PY-'));
+    expect(dakLak).toHaveLength(27);
+    expect(phuYen).toHaveLength(18);
+    expect(allLocalCards.filter((card) => card.topicCode === 'VHLS')).toHaveLength(28);
+    expect(allLocalCards.filter((card) => card.topicCode === 'DLKH')).toHaveLength(12);
+    expect(allLocalCards.filter((card) => card.topicCode === 'CTXHMT')).toHaveLength(5);
+  });
+
+  it('has no normalized match-key collision within any grade', () => {
+    for (const pack of gradePacks) {
+      expect(findSubjectGroupPlanPl1RequirementKnowledgeCollisions(pack.cards)).toEqual([]);
+    }
+  });
+
+  it('matches every selected canonical bài/chủ đề under the existing lesson-name normalization contract', () => {
+    for (const card of allLocalCards) {
+      const result = matchSubjectGroupPlanPl1RequirementKnowledge({
+        subjectName: 'Nội dung giáo dục của địa phương',
+        gradeLevel: card.gradeLevel,
+        lessonName: card.contentName,
+      });
+      expect(result.status).toBe('MATCHED');
+      if (result.status !== 'MATCHED') {
+        throw new Error(`Expected MATCHED for ${card.id}.`);
+      }
+      expect(result.card.id).toBe(card.id);
+      expect(result.matchedBy).toBe(card.id.includes('-DL-') ? 'ALIAS' : 'CONTENT_NAME');
+    }
+  });
+
+  it('keeps subject and grade hard gates', () => {
+    const card = giaoDucDiaPhuong9RequirementKnowledgeCards[0];
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Giáo dục địa phương',
+      gradeLevel: 9,
+      lessonName: card.contentName,
+    })).toEqual({ status: 'NO_MATCH' });
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Nội dung giáo dục của địa phương',
+      gradeLevel: 8,
+      lessonName: card.contentName,
+    })).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('does not register topics excluded by the post-merger Appendix II selection', () => {
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Nội dung giáo dục của địa phương',
+      gradeLevel: 6,
+      lessonName: 'Bài 2: Nhà sàn dài của người Êđê và nhà trệt dài của người Mnông ở Đắk Lắk',
+    })).toEqual({ status: 'NO_MATCH' });
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Nội dung giáo dục của địa phương',
+      gradeLevel: 6,
+      lessonName: 'Chủ đề 4: Phong tục đón Tết cổ truyền ở Phú Yên',
+    })).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('does not perform fuzzy or contains matching', () => {
+    const card = giaoDucDiaPhuong8RequirementKnowledgeCards[0];
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Nội dung giáo dục của địa phương',
+      gradeLevel: 8,
+      lessonName: `${card.contentName} mở rộng`,
+    })).toEqual({ status: 'NO_MATCH' });
+  });
+
+  it('fails closed for unknown local content', () => {
+    expect(matchSubjectGroupPlanPl1RequirementKnowledge({
+      subjectName: 'Nội dung giáo dục của địa phương',
+      gradeLevel: 7,
+      lessonName: 'Nội dung chưa có trong Phụ lục II',
+    })).toEqual({ status: 'NO_MATCH' });
   });
 });
 
