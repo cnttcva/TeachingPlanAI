@@ -162,6 +162,8 @@ const navigationItems: readonly NavigationItem[] = [
     label: 'Quản trị hệ thống',
     description: 'Đơn vị và phân quyền',
     icon: 'settings',
+    href: '/admin',
+    requiredRole: 'SCHOOL_SYSTEM_ADMIN',
   },
 ];
 
