@@ -7,6 +7,7 @@ import type {
 import {
   addSubjectGroupPlanSource,
   createSubjectGroupPlanDraft,
+  finalizeSubjectGroupPlan,
   readSubjectGroupPlanDetail,
   readSubjectGroupPlanStructuredContent,
   updateSubjectGroupPlanStructuredContent,
@@ -18,6 +19,8 @@ import type {
   AddSubjectGroupPlanSourceRepositoryResult,
   CreateSubjectGroupPlanRecord,
   CreateSubjectGroupPlanRepositoryResult,
+  FinalizeSubjectGroupPlanRecord,
+  FinalizeSubjectGroupPlanRepositoryResult,
   ReadSubjectGroupPlanDetailRecord,
   ReadSubjectGroupPlanStructuredContentRecord,
   SubjectGroupPlanRepository,
@@ -150,6 +153,20 @@ export class DrizzleSubjectGroupPlanRepository implements SubjectGroupPlanReposi
     return {
       status: 'UPDATED',
       snapshot: toStructuredContentSnapshot(result.snapshot),
+    };
+  }
+  async finalize(
+    input: FinalizeSubjectGroupPlanRecord,
+  ): Promise<FinalizeSubjectGroupPlanRepositoryResult> {
+    const result = await finalizeSubjectGroupPlan(this.databaseService.database, input);
+
+    if (result.status !== 'FINALIZED') {
+      return result;
+    }
+
+    return {
+      status: 'FINALIZED',
+      plan: toPlanContract(result.plan),
     };
   }
 }

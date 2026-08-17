@@ -636,9 +636,9 @@ export default function SubjectGroupPlansPage() {
                     </div>
                   )}
 
-                  <div className="mt-6 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-700">
-                    Chức năng chốt Phụ lục I và xuất Word sẽ được thực hiện ở gói tiếp theo sau khi
-                    luồng tổng hợp trên Web được kiểm thử thành công.
+                  <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-700">
+                    Sau khi hoàn thiện nội dung, Tổ trưởng có thể chốt Phụ lục I tại cuối trình chỉnh sửa.
+                    Chức năng xuất Word sẽ được bổ sung ở gói tiếp theo.
                   </div>
                 </section>
               )}
@@ -647,6 +647,7 @@ export default function SubjectGroupPlansPage() {
                 <SubjectGroupPlanPl1Editor
                   plan={data.context.plan}
                   aggregation={data.aggregation}
+                  onFinalized={refreshCurrentWorkspace}
                 />
               )}
             </>

@@ -808,3 +808,24 @@ export async function resolveSubjectGroupPlanConflict(
 
   return payload;
 }
+export async function finalizeSubjectGroupPlan(id: string): Promise<SubjectGroupPlan> {
+  const payload = await requestJson(
+    `/api/subject-group-plans/${encodeURIComponent(id)}/finalize`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+      },
+    },
+  );
+
+  if (!isSubjectGroupPlan(payload)) {
+    throw new SubjectGroupPlanRequestError(
+      502,
+      'SUBJECT_GROUP_PLAN_FINALIZATION_INVALID_RESPONSE',
+      'Phụ lục I sau khi chốt có dữ liệu không hợp lệ.',
+    );
+  }
+
+  return payload;
+}

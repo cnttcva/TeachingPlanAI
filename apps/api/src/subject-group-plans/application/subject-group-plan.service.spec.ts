@@ -71,12 +71,22 @@ function createHarness(
     >()
     .mockResolvedValue(null);
 
+  const finalize = jest
+    .fn<
+      ReturnType<SubjectGroupPlanRepository['finalize']>,
+      Parameters<SubjectGroupPlanRepository['finalize']>
+    >()
+    .mockResolvedValue({
+      status: 'PLAN_INCOMPLETE',
+    });
+
   const repository: SubjectGroupPlanRepository = {
     createDraft,
     addSource,
     readDetail,
     readStructuredContent: jest.fn(),
     updateStructuredContent: jest.fn(),
+    finalize,
   };
 
   const requireAnyActiveRoleForIdentity = jest.fn().mockResolvedValue({});
@@ -85,11 +95,15 @@ function createHarness(
     requireAnyActiveRoleForIdentity,
   } as unknown as CurrentContextService;
 
+  const now = new Date('2026-08-17T00:00:00.000Z');
+
   return {
-    service: new SubjectGroupPlanService(repository, currentContextService),
+    service: new SubjectGroupPlanService(repository, currentContextService, () => now),
     createDraft,
     addSource,
+    finalize,
     requireAnyActiveRoleForIdentity,
+    now,
   };
 }
 
@@ -199,5 +213,92 @@ describe('SubjectGroupPlanService', () => {
 
     expect(harness.createDraft).not.toHaveBeenCalled();
     expect(harness.addSource).not.toHaveBeenCalled();
+  });
+  it('finalizes a complete DRAFT through authenticated leader scope', async () => {
+    const harness = createHarness();
+
+    harness.finalize.mockResolvedValue({
+      status: 'FINALIZED',
+      plan: {
+        id: subjectGroupPlanId,
+        subjectGroupId,
+        academicYear: '2026-2027',
+        status: 'FINALIZED',
+        revision: 8,
+        createdAt: '2026-08-12T10:00:00.000Z',
+        updatedAt: harness.now.toISOString(),
+        finalizedAt: harness.now.toISOString(),
+      },
+    });
+
+    await expect(
+      harness.service.finalize(principal, subjectGroupPlanId),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        id: subjectGroupPlanId,
+        status: 'FINALIZED',
+        finalizedAt: harness.now.toISOString(),
+      }),
+    );
+
+    expect(harness.finalize).toHaveBeenCalledWith({
+      schoolUnitId: principal.schoolUnitId,
+      actorMembershipId: principal.schoolUnitMembershipId,
+      subjectGroupPlanId,
+      finalizedAt: harness.now,
+    });
+  });
+
+  it('fails closed when finalization prerequisites are incomplete', async () => {
+    const harness = createHarness();
+
+    harness.finalize.mockResolvedValue({
+      status: 'PLAN_INCOMPLETE',
+    });
+
+    await expect(
+      harness.service.finalize(principal, subjectGroupPlanId),
+    ).rejects.toMatchObject({
+      reason: 'PLAN_INCOMPLETE',
+    });
+  });
+
+  it('maps an optimistic finalization race to PLAN_CHANGED', async () => {
+    const harness = createHarness();
+
+    harness.finalize.mockResolvedValue({
+      status: 'PLAN_CHANGED',
+    });
+
+    await expect(
+      harness.service.finalize(principal, subjectGroupPlanId),
+    ).rejects.toMatchObject({
+      reason: 'PLAN_CHANGED',
+    });
+  });
+
+  it('requires the active subject-group leader role before finalization repository access', async () => {
+    const harness = createHarness();
+
+    harness.requireAnyActiveRoleForIdentity.mockRejectedValue(
+      new CurrentContextRoleForbiddenError(),
+    );
+
+    await expect(
+      harness.service.finalize(principal, subjectGroupPlanId),
+    ).rejects.toBeInstanceOf(SubjectGroupPlanForbiddenError);
+
+    expect(harness.finalize).not.toHaveBeenCalled();
+  });
+
+  it('rejects a malformed finalization id before authorization', async () => {
+    const harness = createHarness();
+
+    await expect(
+      harness.service.finalize(principal, 'not-a-uuid'),
+    ).rejects.toBeInstanceOf(SubjectGroupPlanValidationError);
+
+    expect(harness.requireAnyActiveRoleForIdentity).not.toHaveBeenCalled();
+    expect(harness.finalize).not.toHaveBeenCalled();
   });
 });

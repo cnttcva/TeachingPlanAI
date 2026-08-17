@@ -79,6 +79,30 @@ export type UpdateSubjectGroupPlanStructuredContentRepositoryResult =
       readonly status: 'PLAN_NOT_DRAFT';
     };
 
+export interface FinalizeSubjectGroupPlanRecord {
+  readonly schoolUnitId: string;
+  readonly actorMembershipId: string;
+  readonly subjectGroupPlanId: string;
+  readonly finalizedAt: Date;
+}
+
+export type FinalizeSubjectGroupPlanRepositoryResult =
+  | {
+      readonly status: 'FINALIZED';
+      readonly plan: SubjectGroupPlan;
+    }
+  | {
+      readonly status: 'FORBIDDEN';
+    }
+  | {
+      readonly status: 'PLAN_NOT_DRAFT';
+    }
+  | {
+      readonly status: 'PLAN_INCOMPLETE';
+    }
+  | {
+      readonly status: 'PLAN_CHANGED';
+    };
 export interface SubjectGroupPlanRepository {
   createDraft(input: CreateSubjectGroupPlanRecord): Promise<CreateSubjectGroupPlanRepositoryResult>;
 
@@ -95,4 +119,8 @@ export interface SubjectGroupPlanRepository {
   updateStructuredContent(
     input: UpdateSubjectGroupPlanStructuredContentRecord,
   ): Promise<UpdateSubjectGroupPlanStructuredContentRepositoryResult>;
+
+  finalize(
+    input: FinalizeSubjectGroupPlanRecord,
+  ): Promise<FinalizeSubjectGroupPlanRepositoryResult>;
 }

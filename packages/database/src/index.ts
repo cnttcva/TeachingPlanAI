@@ -30,6 +30,7 @@ export * from './queries/planning/add-subject-group-plan-source.js';
 export * from './queries/planning/read-subject-group-plan.js';
 export * from './queries/planning/read-subject-group-plan-structured-content.js';
 export * from './queries/planning/update-subject-group-plan-structured-content.js';
+export * from './queries/planning/finalize-subject-group-plan.js';
 export * from './queries/planning/read-subject-group-plan-aggregation.js';
 export * from './queries/planning/resolve-subject-group-plan-conflict.js';
 

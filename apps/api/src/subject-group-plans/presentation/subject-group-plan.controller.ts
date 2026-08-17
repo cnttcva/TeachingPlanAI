@@ -15,6 +15,8 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Post,
@@ -42,25 +44,37 @@ function mapConflict(error: SubjectGroupPlanConflictError): ConflictException {
     case 'PLAN_ALREADY_EXISTS':
       return new ConflictException({
         code: 'SUBJECT_GROUP_PLAN_ALREADY_EXISTS',
-        message: 'Tổ chuyên môn đã có Phụ lục II cho năm học này.',
+        message: 'Tổ chuyên môn đã có Phụ lục I cho năm học này.',
       });
 
     case 'PLAN_NOT_DRAFT':
       return new ConflictException({
         code: 'SUBJECT_GROUP_PLAN_NOT_DRAFT',
-        message: 'Chỉ Phụ lục II ở trạng thái DRAFT mới được cập nhật nguồn.',
+        message: 'Chỉ Phụ lục I ở trạng thái DRAFT mới được cập nhật nguồn.',
       });
 
     case 'SOURCE_NOT_ELIGIBLE':
       return new ConflictException({
         code: 'SUBJECT_GROUP_PLAN_SOURCE_NOT_ELIGIBLE',
-        message: 'Phụ lục III không còn đủ điều kiện làm nguồn cho Phụ lục II này.',
+        message: 'Phụ lục II không còn đủ điều kiện làm nguồn cho Phụ lục I này.',
       });
 
     case 'SOURCE_ALREADY_ADDED':
       return new ConflictException({
         code: 'SUBJECT_GROUP_PLAN_SOURCE_ALREADY_ADDED',
-        message: 'Phụ lục III này đã được thêm vào Phụ lục II.',
+        message: 'Phụ lục II này đã được thêm vào Phụ lục I.',
+      });
+    case 'PLAN_INCOMPLETE':
+      return new ConflictException({
+        code: 'SUBJECT_GROUP_PLAN_FINALIZATION_INCOMPLETE',
+        message:
+          'Phụ lục I cần có ít nhất một nguồn Phụ lục III và nội dung đã lưu trước khi chốt.',
+      });
+
+    case 'PLAN_CHANGED':
+      return new ConflictException({
+        code: 'SUBJECT_GROUP_PLAN_CHANGED',
+        message: 'Phụ lục I đã thay đổi trong lúc chốt. Hãy tải lại dữ liệu trước khi thử lại.',
       });
   }
 }
@@ -85,14 +99,14 @@ export class SubjectGroupPlanController {
       if (error instanceof SubjectGroupPlanValidationError) {
         throw new BadRequestException({
           code: 'SUBJECT_GROUP_PLAN_REQUEST_INVALID',
-          message: 'Thông tin Phụ lục II chưa hợp lệ.',
+          message: 'Thông tin Phụ lục I chưa hợp lệ.',
         });
       }
 
       if (error instanceof SubjectGroupPlanForbiddenError) {
         throw new ForbiddenException({
           code: 'SUBJECT_GROUP_PLAN_FORBIDDEN',
-          message: 'Không có quyền truy cập Phụ lục II của tổ chuyên môn này.',
+          message: 'Không có quyền truy cập Phụ lục I của tổ chuyên môn này.',
         });
       }
 
@@ -227,14 +241,14 @@ export class SubjectGroupPlanController {
       if (error instanceof SubjectGroupPlanValidationError) {
         throw new BadRequestException({
           code: 'SUBJECT_GROUP_PLAN_REQUEST_INVALID',
-          message: 'Thông tin tạo Phụ lục II chưa hợp lệ.',
+          message: 'Thông tin tạo Phụ lục I chưa hợp lệ.',
         });
       }
 
       if (error instanceof SubjectGroupPlanForbiddenError) {
         throw new ForbiddenException({
           code: 'SUBJECT_GROUP_PLAN_FORBIDDEN',
-          message: 'Không có quyền quản lý Phụ lục II của tổ chuyên môn này.',
+          message: 'Không có quyền quản lý Phụ lục I của tổ chuyên môn này.',
         });
       }
 
@@ -257,7 +271,7 @@ export class SubjectGroupPlanController {
     if (body === undefined || typeof body.educationPlanId !== 'string') {
       throw new BadRequestException({
         code: 'SUBJECT_GROUP_PLAN_SOURCE_REQUEST_INVALID',
-        message: 'Thiếu hoặc sai thông tin Phụ lục III nguồn.',
+        message: 'Thiếu hoặc sai thông tin Phụ lục II nguồn.',
       });
     }
 
@@ -271,14 +285,48 @@ export class SubjectGroupPlanController {
       if (error instanceof SubjectGroupPlanValidationError) {
         throw new BadRequestException({
           code: 'SUBJECT_GROUP_PLAN_SOURCE_REQUEST_INVALID',
-          message: 'Thông tin nguồn Phụ lục III chưa hợp lệ.',
+          message: 'Thông tin nguồn Phụ lục II chưa hợp lệ.',
         });
       }
 
       if (error instanceof SubjectGroupPlanForbiddenError) {
         throw new ForbiddenException({
           code: 'SUBJECT_GROUP_PLAN_FORBIDDEN',
-          message: 'Không có quyền quản lý Phụ lục II của tổ chuyên môn này.',
+          message: 'Không có quyền quản lý Phụ lục I của tổ chuyên môn này.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanConflictError) {
+        throw mapConflict(error);
+      }
+
+      throw error;
+    }
+  }
+  @Post(':subjectGroupPlanId/finalize')
+  @HttpCode(HttpStatus.OK)
+  async finalize(
+    @Req() request: AuthenticatedRequest,
+    @Param('subjectGroupPlanId')
+    subjectGroupPlanId: string,
+  ): Promise<SubjectGroupPlan> {
+    try {
+      return await this.subjectGroupPlanService.finalize(
+        request.authenticatedPrincipal,
+        subjectGroupPlanId,
+      );
+    } catch (error: unknown) {
+      if (error instanceof SubjectGroupPlanValidationError) {
+        throw new BadRequestException({
+          code: 'SUBJECT_GROUP_PLAN_FINALIZATION_REQUEST_INVALID',
+          message: 'Thông tin chốt Phụ lục I chưa hợp lệ.',
+        });
+      }
+
+      if (error instanceof SubjectGroupPlanForbiddenError) {
+        throw new ForbiddenException({
+          code: 'SUBJECT_GROUP_PLAN_FINALIZATION_FORBIDDEN',
+          message: 'Không có quyền chốt Phụ lục I của tổ chuyên môn này.',
         });
       }
 

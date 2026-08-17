@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import {
+  finalizeSubjectGroupPlan,
   getSubjectGroupPlanPl1RequirementSuggestions,
   getSubjectGroupPlanStructuredContent,
   SubjectGroupPlanRequestError,
@@ -21,6 +22,7 @@ import {
 interface SubjectGroupPlanPl1EditorProps {
   readonly plan: SubjectGroupPlan;
   readonly aggregation: SubjectGroupPlanAggregationPreview;
+  readonly onFinalized: () => void | Promise<void>;
 }
 
 type Pl1Document = SubjectGroupPlanStructuredContent['documents'][number];
@@ -59,6 +61,20 @@ type SaveState =
       readonly message: string;
     };
 
+type FinalizeState =
+  | {
+      readonly status: 'idle';
+    }
+  | {
+      readonly status: 'finalizing';
+    }
+  | {
+      readonly status: 'finalized';
+    }
+  | {
+      readonly status: 'error';
+      readonly message: string;
+    };
 type RequirementSuggestionState =
   | {
       readonly status: 'loading';
@@ -410,12 +426,14 @@ function resolveRequirementSuggestion(
 export function SubjectGroupPlanPl1Editor({
   plan,
   aggregation,
+  onFinalized,
 }: SubjectGroupPlanPl1EditorProps) {
   return (
     <SubjectGroupPlanPl1EditorStateful
       key={plan.id}
       plan={plan}
       aggregation={aggregation}
+      onFinalized={onFinalized}
     />
   );
 }
@@ -423,6 +441,7 @@ export function SubjectGroupPlanPl1Editor({
 function SubjectGroupPlanPl1EditorStateful({
   plan,
   aggregation,
+  onFinalized,
 }: SubjectGroupPlanPl1EditorProps) {
   const router = useRouter();
 
@@ -431,6 +450,10 @@ function SubjectGroupPlanPl1EditorStateful({
   });
 
   const [saveState, setSaveState] = useState<SaveState>({
+    status: 'idle',
+  });
+
+  const [finalizeState, setFinalizeState] = useState<FinalizeState>({
     status: 'idle',
   });
 
@@ -450,7 +473,10 @@ function SubjectGroupPlanPl1EditorStateful({
   const [requirementReviewStates, setRequirementReviewStates] =
     useState<RequirementReviewStates>({});
 
-  const editable = plan.status === 'DRAFT';
+  const editable =
+    plan.status === 'DRAFT' &&
+    finalizeState.status !== 'finalizing' &&
+    finalizeState.status !== 'finalized';
 
   const projection =
     aggregation.status === 'READY'
@@ -888,6 +914,84 @@ function SubjectGroupPlanPl1EditorStateful({
     }
   }
 
+  async function handleFinalize() {
+    if (
+      !editable ||
+      loadState.status !== 'ready' ||
+      saveState.status === 'saving' ||
+      content.documents.length === 0
+    ) {
+      return;
+    }
+
+    if (hasInvalidContent(content)) {
+      setFinalizeState({
+        status: 'error',
+        message:
+          'Phụ lục I còn dữ liệu chưa hợp lệ. Kiểm tra nội dung trước khi chốt.',
+      });
+      return;
+    }
+
+    const confirmed = window.confirm(
+      'Chốt Phụ lục I? Nội dung hiện tại sẽ được lưu trước khi khóa chỉnh sửa. Sau khi chốt, không thể tiếp tục chỉnh sửa.',
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    setFinalizeState({
+      status: 'finalizing',
+    });
+
+    try {
+      const snapshot = await updateSubjectGroupPlanStructuredContent(
+        plan.id,
+        content,
+      );
+
+      setContent(
+        snapshot.structuredContent ?? createEmptyContent(),
+      );
+
+      setHasPersistedContent(
+        snapshot.structuredContent !== null,
+      );
+
+      setPersistedPlanRevision(snapshot.planRevision);
+      setRequirementReviewStates({});
+
+      setSaveState({
+        status: 'saved',
+      });
+
+      const finalizedPlan = await finalizeSubjectGroupPlan(plan.id);
+
+      if (finalizedPlan.status !== 'FINALIZED') {
+        throw new Error('Subject Group Plan finalize response did not become FINALIZED.');
+      }
+
+      setFinalizeState({
+        status: 'finalized',
+      });
+
+      void onFinalized();
+    } catch (error: unknown) {
+      if (
+        error instanceof SubjectGroupPlanRequestError &&
+        error.status === 401
+      ) {
+        router.replace('/login');
+        return;
+      }
+
+      setFinalizeState({
+        status: 'error',
+        message: getErrorMessage(error),
+      });
+    }
+  }
   if (loadState.status === 'loading') {
     return (
       <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm">
@@ -2422,7 +2526,24 @@ function SubjectGroupPlanPl1EditorStateful({
         </p>
       )}
 
-      {!editable && (
+      {finalizeState.status === 'error' && (
+        <p
+          role="alert"
+          className="mt-5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {finalizeState.message}
+        </p>
+      )}
+
+      {finalizeState.status === 'finalized' && (
+        <p
+          role="status"
+          className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700"
+        >
+          Đã chốt Phụ lục I. Nội dung đã chuyển sang chế độ chỉ đọc.
+        </p>
+      )}
+      {(plan.status === 'FINALIZED' || finalizeState.status === 'finalized') && (
         <p className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-700">
           Phụ lục I đã chốt nên chỉ được xem.
         </p>
@@ -2435,22 +2556,43 @@ function SubjectGroupPlanPl1EditorStateful({
           trình duyệt; PostgreSQL chỉ cập nhật khi bấm “Lưu Phụ lục I”.
         </p>
 
-        <button
-          type="button"
-          disabled={
-            !editable ||
-            saveState.status === 'saving' ||
-            content.documents.length === 0
-          }
-          onClick={() => {
-            void handleSave();
-          }}
-          className="flex h-11 items-center justify-center rounded-2xl bg-indigo-700 px-6 text-sm font-bold text-white shadow-lg shadow-indigo-700/20 transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {saveState.status === 'saving'
-            ? 'Đang lưu Phụ lục I...'
-            : 'Lưu Phụ lục I'}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            disabled={
+              !editable ||
+              saveState.status === 'saving' ||
+              content.documents.length === 0
+            }
+            onClick={() => {
+              void handleSave();
+            }}
+            className="flex h-11 items-center justify-center rounded-2xl bg-indigo-700 px-6 text-sm font-bold text-white shadow-lg shadow-indigo-700/20 transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {saveState.status === 'saving'
+              ? 'Đang lưu Phụ lục I...'
+              : 'Lưu Phụ lục I'}
+          </button>
+
+          <button
+            type="button"
+            disabled={
+              !editable ||
+              saveState.status === 'saving' ||
+              content.documents.length === 0
+            }
+            onClick={() => {
+              void handleFinalize();
+            }}
+            className="flex h-11 items-center justify-center rounded-2xl bg-emerald-700 px-6 text-sm font-bold text-white shadow-lg shadow-emerald-700/20 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {plan.status === 'FINALIZED' || finalizeState.status === 'finalized'
+              ? 'Đã chốt Phụ lục I'
+              : finalizeState.status === 'finalizing'
+                ? 'Đang chốt Phụ lục I...'
+                : 'Chốt Phụ lục I'}
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -20,7 +20,12 @@ import { matchSubjectGroupPlanPl1RequirementKnowledge } from './subject-group-pl
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type SubjectGroupPlanConflictReason =
-  'PLAN_ALREADY_EXISTS' | 'PLAN_NOT_DRAFT' | 'SOURCE_NOT_ELIGIBLE' | 'SOURCE_ALREADY_ADDED';
+  | 'PLAN_ALREADY_EXISTS'
+  | 'PLAN_NOT_DRAFT'
+  | 'SOURCE_NOT_ELIGIBLE'
+  | 'SOURCE_ALREADY_ADDED'
+  | 'PLAN_INCOMPLETE'
+  | 'PLAN_CHANGED';
 
 export class SubjectGroupPlanValidationError extends Error {
   constructor() {
@@ -664,6 +669,38 @@ export class SubjectGroupPlanService {
 
       case 'PLAN_NOT_DRAFT':
         throw new SubjectGroupPlanConflictError('PLAN_NOT_DRAFT');
+    }
+  }
+  async finalize(
+    principal: AuthenticatedPrincipal,
+    subjectGroupPlanId: string,
+  ): Promise<SubjectGroupPlan> {
+    const validatedSubjectGroupPlanId = validateUuid(subjectGroupPlanId);
+
+    await this.requireSubjectGroupLeader(principal);
+
+    const result = await this.repository.finalize({
+      schoolUnitId: principal.schoolUnitId,
+      actorMembershipId: principal.schoolUnitMembershipId,
+      subjectGroupPlanId: validatedSubjectGroupPlanId,
+      finalizedAt: this.now(),
+    });
+
+    switch (result.status) {
+      case 'FINALIZED':
+        return result.plan;
+
+      case 'FORBIDDEN':
+        throw new SubjectGroupPlanForbiddenError();
+
+      case 'PLAN_NOT_DRAFT':
+        throw new SubjectGroupPlanConflictError('PLAN_NOT_DRAFT');
+
+      case 'PLAN_INCOMPLETE':
+        throw new SubjectGroupPlanConflictError('PLAN_INCOMPLETE');
+
+      case 'PLAN_CHANGED':
+        throw new SubjectGroupPlanConflictError('PLAN_CHANGED');
     }
   }
 }

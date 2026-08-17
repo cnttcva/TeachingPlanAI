@@ -70,7 +70,7 @@ function isSupportedRequest(method: SupportedMethod, path: readonly string[]): b
     return true;
   }
 
-  if (method === 'POST' && action === 'sources') {
+  if (method === 'POST' && (action === 'sources' || action === 'finalize')) {
     return true;
   }
 
@@ -127,7 +127,15 @@ async function forward(
     cache: 'no-store',
   };
 
-  if (method === 'POST' || method === 'PUT' || method === 'PATCH') {
+  const isBodylessFinalize =
+    method === 'POST' &&
+    path.length === 2 &&
+    path[1] === 'finalize';
+
+  if (
+    (method === 'POST' || method === 'PUT' || method === 'PATCH') &&
+    !isBodylessFinalize
+  ) {
     const body = await request.text();
 
     if (body.trim().length === 0) {
