@@ -315,9 +315,9 @@ export default function SubjectGroupPlansPage() {
             <h1 className="text-3xl font-black tracking-[-0.035em] text-slate-950">Phụ lục I</h1>
 
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">
-              Tổng hợp các Phụ lục III đã chốt của giáo viên trong tổ chuyên môn; phát hiện
-              deterministic các trường hợp trùng khớp hoặc xung đột và để Tổ trưởng chọn phương án
-              phân phối chương trình làm cơ sở khi cần.
+              Tổng hợp các Phụ lục III đã chốt của giáo viên trong tổ chuyên môn; đối chiếu các
+              phương án phân phối chương trình và để Tổ trưởng xử lý những trường hợp khác biệt
+              trước khi hoàn thiện Phụ lục I.
             </p>
           </div>
 
@@ -393,6 +393,12 @@ export default function SubjectGroupPlansPage() {
                     : 'Đã chốt'}
               </p>
             </article>
+          </section>
+
+          <section className="rounded-2xl border border-blue-100 bg-blue-50/70 px-4 py-4 text-sm leading-6 text-slate-600">
+            <span className="font-bold text-blue-800">Quy trình thực hiện: </span>
+            Chọn Phụ lục III nguồn → xử lý khác biệt nếu có → nạp dữ liệu vào bản nháp → rà soát
+            Yêu cầu cần đạt → lưu → chốt Phụ lục I → xuất Word.
           </section>
 
           {data.context.plan === null && (
@@ -485,8 +491,7 @@ export default function SubjectGroupPlansPage() {
                             </p>
 
                             <p className="mt-1 text-xs text-slate-400">
-                              Đã chốt: {formatDateTime(candidate.sourceFinalizedAt)} · revision{' '}
-                              {candidate.sourceRevision}
+                              Đã chốt: {formatDateTime(candidate.sourceFinalizedAt)}
                             </p>
                           </div>
 
@@ -520,7 +525,7 @@ export default function SubjectGroupPlansPage() {
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                     <div>
                       <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-700">
-                        Tổng hợp deterministic
+                        Tổng hợp Phụ lục I
                       </p>
 
                       <h2 className="mt-2 text-xl font-black text-slate-950">
@@ -602,8 +607,7 @@ export default function SubjectGroupPlansPage() {
                                   <div className="min-w-0">
                                     <p className="font-bold text-slate-900">{source.title}</p>
                                     <p className="mt-1 text-xs text-slate-500">
-                                      Revision {source.sourceRevision} · Chốt{' '}
-                                      {formatDateTime(source.sourceFinalizedAt)}
+                                      Đã chốt {formatDateTime(source.sourceFinalizedAt)}
                                     </p>
                                   </div>
 

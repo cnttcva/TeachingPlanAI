@@ -1010,7 +1010,7 @@ function SubjectGroupPlanPl1EditorStateful({
 
     const confirmationMessage =
       emptyRequirementCount > 0
-        ? `Còn ${emptyRequirementCount} bài học đang để trống Yêu cầu cần đạt. Hệ thống vẫn cho phép chốt vì Tổ trưởng có thể chủ động để trống hoặc bỏ qua gợi ý YCCD. Nội dung hiện tại sẽ được lưu và khóa chỉnh sửa. Vẫn chốt Phụ lục I?`
+        ? `Còn ${emptyRequirementCount} bài học đang để trống Yêu cầu cần đạt. Hệ thống vẫn cho phép chốt vì Tổ trưởng có thể chủ động để trống hoặc bỏ qua gợi ý. Nội dung hiện tại sẽ được lưu và khóa chỉnh sửa. Vẫn chốt Phụ lục I?`
         : 'Chốt Phụ lục I? Nội dung hiện tại sẽ được lưu trước khi khóa chỉnh sửa. Sau khi chốt, không thể tiếp tục chỉnh sửa.';
 
     const confirmed = window.confirm(confirmationMessage);
@@ -1122,8 +1122,8 @@ function SubjectGroupPlanPl1EditorStateful({
           ].join(' ')}
         >
           {hasPersistedContent
-            ? 'Đã có bản PL I đã lưu'
-            : 'Chưa lưu bản PL I'}
+            ? 'Đã lưu Phụ lục I'
+            : 'Chưa lưu Phụ lục I'}
         </span>
       </div>
 
@@ -1135,9 +1135,8 @@ function SubjectGroupPlanPl1EditorStateful({
             </p>
 
             <p className="mt-1 text-xs leading-5 text-slate-500">
-              Nạp projection chỉ thay dữ liệu đang hiển thị trong
-              trình duyệt. PostgreSQL chỉ được cập nhật khi bấm
-              “Lưu Phụ lục I”.
+              Nạp kết quả tổng hợp sẽ đưa dữ liệu vào bản nháp đang mở.
+              Các thay đổi chỉ được lưu khi bấm “Lưu Phụ lục I”.
             </p>
           </div>
 
@@ -1151,13 +1150,13 @@ function SubjectGroupPlanPl1EditorStateful({
             onClick={handleLoadProjection}
             className="h-11 shrink-0 rounded-xl bg-violet-700 px-5 text-sm font-bold text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            Nạp kết quả tổng hợp vào bản nháp
+            Nạp dữ liệu từ Phụ lục III
           </button>
         </div>
 
         {projection === null && (
           <p className="mt-3 text-xs font-semibold text-red-700">
-            Chưa thể nạp projection. Cần xử lý hết xung đột nguồn
+            Chưa thể nạp dữ liệu. Cần xử lý hết xung đột nguồn
             Phụ lục III trước.
           </p>
         )}
@@ -1168,8 +1167,8 @@ function SubjectGroupPlanPl1EditorStateful({
           role="status"
           className="mt-4 rounded-2xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700"
         >
-          Đã nạp kết quả tổng hợp vào trình chỉnh sửa. Dữ liệu chưa
-          được ghi vào PostgreSQL.
+          Đã nạp dữ liệu tổng hợp vào bản nháp. Các thay đổi chưa
+          được lưu.
         </p>
       )}
 
@@ -1774,9 +1773,7 @@ function SubjectGroupPlanPl1EditorStateful({
                   {requirementSuggestionState.status === 'ready' && (
                     <div className="space-y-1 text-xs leading-5">
                       <p className="font-bold text-indigo-800">
-                        Đã tạo gợi ý Yêu cầu cần đạt từ nội dung đang hiển thị
-                        cho revision{' '}
-                        {requirementSuggestionState.snapshot.planRevision}.
+                        Đã tạo gợi ý Yêu cầu cần đạt cho bản nháp đang hiển thị.
                       </p>
 
                       {requirementSuggestionState.snapshot.subjectGroupPlanId ===
@@ -1789,7 +1786,7 @@ function SubjectGroupPlanPl1EditorStateful({
                         </p>
                       ) : (
                         <p className="font-semibold text-amber-700">
-                          Gợi ý không còn khớp với revision hiện tại của Phụ lục I.
+                          Phụ lục I đã thay đổi nên gợi ý cần được làm mới.
                           Chưa áp dụng bất kỳ nội dung nào.
                         </p>
                       )}
@@ -2640,9 +2637,9 @@ function SubjectGroupPlanPl1EditorStateful({
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-3xl text-xs leading-5 text-slate-400">
           Gợi ý Yêu cầu cần đạt chỉ hỗ trợ Tổ trưởng rà soát.
-          Chấp nhận hoặc chỉnh sửa thay YCCD trong bản nháp; “Bỏ qua”
-          chỉ áp dụng cho phiên rà soát hiện tại và không lưu một trạng
-          thái riêng. YCCD thực tế trong Phụ lục I mới là dữ liệu được lưu.
+          Chấp nhận hoặc chỉnh sửa sẽ thay nội dung Yêu cầu cần đạt trong bản nháp;
+          “Bỏ qua” chỉ áp dụng cho phiên rà soát hiện tại. Chỉ nội dung thực tế
+          trong Phụ lục I mới được lưu.
         </p>
 
         <div className="flex flex-wrap gap-3">
