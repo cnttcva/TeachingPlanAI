@@ -636,10 +636,24 @@ export default function SubjectGroupPlansPage() {
                     </div>
                   )}
 
-                  <div className="mt-6 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-xs leading-5 text-emerald-700">
-                    Sau khi hoàn thiện nội dung, Tổ trưởng có thể chốt Phụ lục I tại cuối trình chỉnh sửa.
-                    Chức năng xuất Word sẽ được bổ sung ở gói tiếp theo.
-                  </div>
+                  {data.context.plan.status === 'FINALIZED' ? (
+                    <div className="mt-6 flex flex-col justify-between gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 sm:flex-row sm:items-center">
+                      <p className="text-xs leading-5 text-emerald-700">
+                        Tệp Word được tạo trực tiếp từ nội dung Phụ lục I đã chốt và đã lưu trên hệ thống.
+                      </p>
+
+                      <a
+                        href={`/api/subject-group-plans/${encodeURIComponent(data.context.plan.id)}/exports/pl1.docx`}
+                        className="w-fit rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-emerald-800"
+                      >
+                        Xuất Word Phụ lục I
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="mt-6 rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-700">
+                      Hoàn thiện và chốt Phụ lục I trước khi xuất Word.
+                    </div>
+                  )}
                 </section>
               )}
 
