@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AdministrationModule } from './administration/administration.module';
 import { AuthenticationModule } from './authentication/authentication.module';
 import { CurrentContextModule } from './current-context/current-context.module';
 import { EducationPlanExportsModule } from './education-plan-exports/education-plan-exports.module';
@@ -12,6 +13,7 @@ import { SubjectGroupPlansModule } from './subject-group-plans/subject-group-pla
 
 @Module({
   imports: [
+    AdministrationModule,
     AuthenticationModule,
     CurrentContextModule,
     EducationPlansModule,
