@@ -710,14 +710,17 @@ export async function getSubjectGroupPlanStructuredContent(
 
 export async function getSubjectGroupPlanPl1RequirementSuggestions(
   id: string,
+  input: SubjectGroupPlanStructuredContent,
 ): Promise<SubjectGroupPlanPl1RequirementSuggestionsSnapshot> {
   const payload = await requestJson(
     `/api/subject-group-plans/${encodeURIComponent(id)}/pl1-requirement-suggestions`,
     {
-      method: 'GET',
+      method: 'POST',
       headers: {
         Accept: 'application/json',
+        'Content-Type': 'application/json',
       },
+      body: JSON.stringify(input),
     },
   );
 
@@ -731,7 +734,6 @@ export async function getSubjectGroupPlanPl1RequirementSuggestions(
 
   return payload;
 }
-
 export async function updateSubjectGroupPlanStructuredContent(
   id: string,
   input: UpdateSubjectGroupPlanStructuredContentRequest,

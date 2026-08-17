@@ -187,13 +187,17 @@ function isSupportedRequest(method: SupportedMethod, path: readonly string[]): b
     method === 'GET' &&
     (action === 'detail' ||
       action === 'aggregation' ||
-      action === 'structured-content' ||
-      action === 'pl1-requirement-suggestions')
+      action === 'structured-content')
   ) {
     return true;
   }
 
-  if (method === 'POST' && (action === 'sources' || action === 'finalize')) {
+  if (
+    method === 'POST' &&
+    (action === 'sources' ||
+      action === 'finalize' ||
+      action === 'pl1-requirement-suggestions')
+  ) {
     return true;
   }
 

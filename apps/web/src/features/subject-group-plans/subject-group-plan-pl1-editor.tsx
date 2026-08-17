@@ -492,9 +492,10 @@ function SubjectGroupPlanPl1EditorStateful({
           return;
         }
 
-        setContent(
-          snapshot.structuredContent ?? createEmptyContent(),
-        );
+        const loadedContent =
+          snapshot.structuredContent ?? createEmptyContent();
+
+        setContent(loadedContent);
 
         setHasPersistedContent(
           snapshot.structuredContent !== null,
@@ -509,6 +510,43 @@ function SubjectGroupPlanPl1EditorStateful({
         setLoadState({
           status: 'ready',
         });
+
+        setRequirementSuggestionState({
+          status: 'loading',
+        });
+
+        void getSubjectGroupPlanPl1RequirementSuggestions(
+          plan.id,
+          loadedContent,
+        )
+          .then((suggestionSnapshot) => {
+            if (!active) {
+              return;
+            }
+
+            setRequirementSuggestionState({
+              status: 'ready',
+              snapshot: suggestionSnapshot,
+            });
+          })
+          .catch((error: unknown) => {
+            if (!active) {
+              return;
+            }
+
+            if (
+              error instanceof SubjectGroupPlanRequestError &&
+              error.status === 401
+            ) {
+              router.replace('/login');
+              return;
+            }
+
+            setRequirementSuggestionState({
+              status: 'error',
+              message: getErrorMessage(error),
+            });
+          });
       })
       .catch((error: unknown) => {
         if (!active) {
@@ -533,45 +571,6 @@ function SubjectGroupPlanPl1EditorStateful({
       active = false;
     };
   }, [plan.id, router]);
-
-  useEffect(() => {
-    let active = true;
-
-    void getSubjectGroupPlanPl1RequirementSuggestions(plan.id)
-      .then((snapshot) => {
-        if (!active) {
-          return;
-        }
-
-        setRequirementSuggestionState({
-          status: 'ready',
-          snapshot,
-        });
-      })
-      .catch((error: unknown) => {
-        if (!active) {
-          return;
-        }
-
-        if (
-          error instanceof SubjectGroupPlanRequestError &&
-          error.status === 401
-        ) {
-          router.replace('/login');
-          return;
-        }
-
-        setRequirementSuggestionState({
-          status: 'error',
-          message: getErrorMessage(error),
-        });
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [plan.id, router]);
-
   function markChanged() {
     if (saveState.status !== 'idle') {
       setSaveState({
@@ -844,15 +843,45 @@ function SubjectGroupPlanPl1EditorStateful({
       return;
     }
 
-    setContent(structuredClone(projection));
+    const projectedContent = structuredClone(projection);
+
+    setContent(projectedContent);
 
     setRequirementReviewStates({});
 
     setSaveState({
       status: 'projection-loaded',
     });
-  }
 
+    setRequirementSuggestionState({
+      status: 'loading',
+    });
+
+    void getSubjectGroupPlanPl1RequirementSuggestions(
+      plan.id,
+      projectedContent,
+    )
+      .then((snapshot) => {
+        setRequirementSuggestionState({
+          status: 'ready',
+          snapshot,
+        });
+      })
+      .catch((error: unknown) => {
+        if (
+          error instanceof SubjectGroupPlanRequestError &&
+          error.status === 401
+        ) {
+          router.replace('/login');
+          return;
+        }
+
+        setRequirementSuggestionState({
+          status: 'error',
+          message: getErrorMessage(error),
+        });
+      });
+  }
   async function handleSave() {
     if (
       !editable ||
@@ -883,9 +912,10 @@ function SubjectGroupPlanPl1EditorStateful({
           content,
         );
 
-      setContent(
-        snapshot.structuredContent ?? createEmptyContent(),
-      );
+      const savedContent =
+        snapshot.structuredContent ?? createEmptyContent();
+
+      setContent(savedContent);
 
       setHasPersistedContent(
         snapshot.structuredContent !== null,
@@ -898,6 +928,36 @@ function SubjectGroupPlanPl1EditorStateful({
       setSaveState({
         status: 'saved',
       });
+
+      setRequirementSuggestionState({
+        status: 'loading',
+      });
+
+      try {
+        const suggestionSnapshot =
+          await getSubjectGroupPlanPl1RequirementSuggestions(
+            plan.id,
+            savedContent,
+          );
+
+        setRequirementSuggestionState({
+          status: 'ready',
+          snapshot: suggestionSnapshot,
+        });
+      } catch (suggestionError: unknown) {
+        if (
+          suggestionError instanceof SubjectGroupPlanRequestError &&
+          suggestionError.status === 401
+        ) {
+          router.replace('/login');
+          return;
+        }
+
+        setRequirementSuggestionState({
+          status: 'error',
+          message: getErrorMessage(suggestionError),
+        });
+      }
     } catch (error: unknown) {
       if (
         error instanceof SubjectGroupPlanRequestError &&
@@ -913,7 +973,6 @@ function SubjectGroupPlanPl1EditorStateful({
       });
     }
   }
-
   async function handleFinalize() {
     if (
       !editable ||
@@ -1696,7 +1755,8 @@ function SubjectGroupPlanPl1EditorStateful({
                   {requirementSuggestionState.status === 'ready' && (
                     <div className="space-y-1 text-xs leading-5">
                       <p className="font-bold text-indigo-800">
-                        Đã tải gợi ý Yêu cầu cần đạt cho revision{' '}
+                        Đã tạo gợi ý Yêu cầu cần đạt từ nội dung đang hiển thị
+                        cho revision{' '}
                         {requirementSuggestionState.snapshot.planRevision}.
                       </p>
 
@@ -1705,12 +1765,12 @@ function SubjectGroupPlanPl1EditorStateful({
                       requirementSuggestionState.snapshot.planRevision ===
                         persistedPlanRevision ? (
                         <p className="text-slate-600">
-                          Gợi ý khớp với revision của Phụ lục I đã lưu.
+                          Gợi ý đang được đối chiếu trực tiếp với bản nháp hiện tại.
                           Tổ trưởng có thể rà soát từng bài trước khi áp dụng.
                         </p>
                       ) : (
                         <p className="font-semibold text-amber-700">
-                          Gợi ý không còn khớp với bản Phụ lục I đã tải.
+                          Gợi ý không còn khớp với revision hiện tại của Phụ lục I.
                           Chưa áp dụng bất kỳ nội dung nào.
                         </p>
                       )}
@@ -1848,8 +1908,8 @@ function SubjectGroupPlanPl1EditorStateful({
                                 'STALE' && (
                                 <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
                                   Gợi ý không còn khớp chính xác với
-                                  bài học này. Hãy tải lại Phụ lục I
-                                  trước khi áp dụng.
+                                  bài học đang hiển thị. Hãy nạp lại
+                                  kết quả tổng hợp để tạo lại gợi ý.
                                 </div>
                               )}
 

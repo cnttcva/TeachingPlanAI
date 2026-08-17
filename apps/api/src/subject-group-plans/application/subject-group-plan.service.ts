@@ -594,44 +594,49 @@ export class SubjectGroupPlanService {
   async getPl1RequirementSuggestions(
     principal: AuthenticatedPrincipal,
     subjectGroupPlanId: string,
+    request: unknown,
   ): Promise<SubjectGroupPlanPl1RequirementSuggestionsSnapshot> {
+    const structuredContent = parseStructuredContentRequest(request);
     const snapshot = await this.getStructuredContent(principal, subjectGroupPlanId);
 
-    const documents =
-      snapshot.structuredContent?.documents.map((document, documentIndex) => ({
+    const documents = structuredContent.documents.map(
+      (document, documentIndex) => ({
         documentIndex,
         subjectName: document.subjectName,
         gradeLevel: document.gradeLevel,
-        distribution: document.distribution.map((item, distributionIndex) => {
-          const match = matchSubjectGroupPlanPl1RequirementKnowledge({
-            subjectName: document.subjectName,
-            gradeLevel: document.gradeLevel,
-            lessonName: item.lessonName,
-          });
+        distribution: document.distribution.map(
+          (item, distributionIndex) => {
+            const match = matchSubjectGroupPlanPl1RequirementKnowledge({
+              subjectName: document.subjectName,
+              gradeLevel: document.gradeLevel,
+              lessonName: item.lessonName,
+            });
 
-          if (match.status === 'NO_MATCH') {
+            if (match.status === 'NO_MATCH') {
+              return {
+                distributionIndex,
+                lessonName: item.lessonName,
+                status: 'NO_MATCH' as const,
+              };
+            }
+
             return {
               distributionIndex,
               lessonName: item.lessonName,
-              status: 'NO_MATCH' as const,
+              status: 'MATCHED' as const,
+              knowledgeCardId: match.card.id,
+              matchedBy: match.matchedBy,
+              matchedText: match.matchedText,
+              topicCode: match.card.topicCode,
+              topicName: match.card.topicName,
+              contentName: match.card.contentName,
+              suggestedRequirements: match.card.suggestedRequirements,
+              source: match.card.source,
             };
-          }
-
-          return {
-            distributionIndex,
-            lessonName: item.lessonName,
-            status: 'MATCHED' as const,
-            knowledgeCardId: match.card.id,
-            matchedBy: match.matchedBy,
-            matchedText: match.matchedText,
-            topicCode: match.card.topicCode,
-            topicName: match.card.topicName,
-            contentName: match.card.contentName,
-            suggestedRequirements: match.card.suggestedRequirements,
-            source: match.card.source,
-          };
-        }),
-      })) ?? [];
+          },
+        ),
+      }),
+    );
 
     return {
       subjectGroupPlanId: snapshot.subjectGroupPlanId,
@@ -640,7 +645,6 @@ export class SubjectGroupPlanService {
       documents,
     };
   }
-
   async updateStructuredContent(
     principal: AuthenticatedPrincipal,
     subjectGroupPlanId: string,

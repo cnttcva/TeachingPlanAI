@@ -80,11 +80,18 @@ function createHarness(
       status: 'PLAN_INCOMPLETE',
     });
 
+  const readStructuredContent = jest
+    .fn<
+      ReturnType<SubjectGroupPlanRepository['readStructuredContent']>,
+      Parameters<SubjectGroupPlanRepository['readStructuredContent']>
+    >()
+    .mockResolvedValue(null);
+
   const repository: SubjectGroupPlanRepository = {
     createDraft,
     addSource,
     readDetail,
-    readStructuredContent: jest.fn(),
+    readStructuredContent,
     updateStructuredContent: jest.fn(),
     finalize,
   };
@@ -101,6 +108,7 @@ function createHarness(
     service: new SubjectGroupPlanService(repository, currentContextService, () => now),
     createDraft,
     addSource,
+    readStructuredContent,
     finalize,
     requireAnyActiveRoleForIdentity,
     now,
@@ -300,5 +308,88 @@ describe('SubjectGroupPlanService', () => {
 
     expect(harness.requireAnyActiveRoleForIdentity).not.toHaveBeenCalled();
     expect(harness.finalize).not.toHaveBeenCalled();
+  });
+  it('builds YCCD suggestions from transient PL I content without persisting it first', async () => {
+    const harness = createHarness();
+
+    harness.readStructuredContent.mockResolvedValue({
+      subjectGroupPlanId,
+      planRevision: 5,
+      planStatus: 'DRAFT',
+      structuredContent: null,
+    });
+
+    const transientContent = {
+      schemaVersion: 'PL1/v1' as const,
+      documents: [
+        {
+          subjectName: 'Tin học',
+          gradeLevel: 6,
+          situation: {
+            classCount: null,
+            studentCount: null,
+            electiveStudentCount: null,
+            teachingStaff: {
+              teacherCount: null,
+              collegeCount: null,
+              universityCount: null,
+              postgraduateCount: null,
+              professionalStandard: {
+                good: null,
+                fair: null,
+                satisfactory: null,
+                unsatisfactory: null,
+              },
+            },
+            equipment: [],
+            facilities: [],
+          },
+          distribution: [
+            {
+              lessonName: 'Thông tin và dữ liệu',
+              periods: 2,
+              requirements: [],
+            },
+          ],
+          electiveTopics: [],
+          periodicAssessments: [],
+          otherContents: [],
+        },
+      ],
+    };
+
+    const result =
+      await harness.service.getPl1RequirementSuggestions(
+        principal,
+        subjectGroupPlanId,
+        transientContent,
+      );
+
+    expect(result).toMatchObject({
+      subjectGroupPlanId,
+      planRevision: 5,
+      planStatus: 'DRAFT',
+      documents: [
+        {
+          documentIndex: 0,
+          subjectName: 'Tin học',
+          gradeLevel: 6,
+          distribution: [
+            {
+              distributionIndex: 0,
+              lessonName: 'Thông tin và dữ liệu',
+              status: 'MATCHED',
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(harness.readStructuredContent).toHaveBeenCalledWith({
+      schoolUnitId: principal.schoolUnitId,
+      actorMembershipId: principal.schoolUnitMembershipId,
+      subjectGroupPlanId,
+    });
+    expect(harness.readStructuredContent).toHaveBeenCalledTimes(1);
   });
 });

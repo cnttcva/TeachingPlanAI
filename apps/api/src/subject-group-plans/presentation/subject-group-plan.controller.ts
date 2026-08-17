@@ -144,16 +144,19 @@ export class SubjectGroupPlanController {
     }
   }
 
-  @Get(':subjectGroupPlanId/pl1-requirement-suggestions')
+  @Post(':subjectGroupPlanId/pl1-requirement-suggestions')
   async getPl1RequirementSuggestions(
     @Req() request: AuthenticatedRequest,
     @Param('subjectGroupPlanId')
     subjectGroupPlanId: string,
+    @Body()
+    body: UpdateSubjectGroupPlanStructuredContentRequest,
   ): Promise<SubjectGroupPlanPl1RequirementSuggestionsSnapshot> {
     try {
       return await this.subjectGroupPlanService.getPl1RequirementSuggestions(
         request.authenticatedPrincipal,
         subjectGroupPlanId,
+        body,
       );
     } catch (error: unknown) {
       if (error instanceof SubjectGroupPlanValidationError) {
@@ -173,7 +176,6 @@ export class SubjectGroupPlanController {
       throw error;
     }
   }
-
   @Patch(':subjectGroupPlanId/structured-content')
   async updateStructuredContent(
     @Req() request: AuthenticatedRequest,
