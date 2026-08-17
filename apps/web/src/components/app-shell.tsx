@@ -159,6 +159,12 @@ const navigationItems: readonly NavigationItem[] = [
     icon: 'review',
   },
   {
+    label: 'Tài khoản',
+    description: 'Bảo mật và mật khẩu',
+    icon: 'settings',
+    href: '/account',
+  },
+  {
     label: 'Quản trị hệ thống',
     description: 'Đơn vị và phân quyền',
     icon: 'settings',

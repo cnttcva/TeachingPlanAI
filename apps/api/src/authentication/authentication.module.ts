@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 
 import { DatabaseModule } from '../infrastructure/database/database.module';
+import { ChangePasswordService } from './application/change-password.service';
 import { LoginService } from './application/login.service';
 import { LogoutService } from './application/logout.service';
 import { SessionResolverService } from './application/session-resolver.service';
+import { DrizzleChangePasswordRepository } from './infrastructure/drizzle-change-password.repository';
 import { DrizzleLoginRepository } from './infrastructure/drizzle-login.repository';
 import { DrizzleLogoutRepository } from './infrastructure/drizzle-logout.repository';
 import { DrizzleSessionRepository } from './infrastructure/drizzle-session.repository';
@@ -17,6 +19,7 @@ import { SessionAuthenticationGuard } from './presentation/session-authenticatio
   imports: [DatabaseModule],
   controllers: [AuthenticationController],
   providers: [
+    DrizzleChangePasswordRepository,
     DrizzleLoginRepository,
     DrizzleLogoutRepository,
     DrizzleSessionRepository,
@@ -24,6 +27,14 @@ import { SessionAuthenticationGuard } from './presentation/session-authenticatio
     SecuritySessionTokenGenerator,
     SecuritySessionTokenHasher,
     SessionAuthenticationGuard,
+    {
+      provide: ChangePasswordService,
+      inject: [DrizzleChangePasswordRepository, SecurityPasswordVerifier],
+      useFactory: (
+        repository: DrizzleChangePasswordRepository,
+        passwordVerifier: SecurityPasswordVerifier,
+      ): ChangePasswordService => new ChangePasswordService(repository, passwordVerifier),
+    },
     {
       provide: SessionResolverService,
       inject: [DrizzleSessionRepository, SecuritySessionTokenHasher],

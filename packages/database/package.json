@@ -28,6 +28,8 @@
     "db:check-schema-registry": "tsx scripts/check-schema-registry.ts",
     "predb:seed": "pnpm --filter @teaching-plan-ai/security run build",
     "db:seed": "tsx src/scripts/seed-database.ts",
+    "predb:bootstrap-school": "pnpm --filter @teaching-plan-ai/security run build",
+    "db:bootstrap-school": "tsx src/scripts/bootstrap-school.ts",
     "db:reset": "tsx src/scripts/reset-database.ts",
     "db:reset:check": "tsx src/scripts/reset-database.ts --dry-run"
   },
