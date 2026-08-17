@@ -319,6 +319,19 @@ function hasInvalidContent(content: SubjectGroupPlanStructuredContent): boolean 
   });
 }
 
+function countDistributionItemsWithoutRequirements(
+  content: SubjectGroupPlanStructuredContent,
+): number {
+  return content.documents.reduce(
+    (count, document) =>
+      count +
+      document.distribution.filter(
+        (item) => item.requirements.length === 0,
+      ).length,
+    0,
+  );
+}
+
 function getErrorMessage(error: unknown): string {
   if (!(error instanceof SubjectGroupPlanRequestError)) {
     return 'Không thể xử lý nội dung Phụ lục I. Vui lòng thử lại.';
@@ -992,9 +1005,15 @@ function SubjectGroupPlanPl1EditorStateful({
       return;
     }
 
-    const confirmed = window.confirm(
-      'Chốt Phụ lục I? Nội dung hiện tại sẽ được lưu trước khi khóa chỉnh sửa. Sau khi chốt, không thể tiếp tục chỉnh sửa.',
-    );
+    const emptyRequirementCount =
+      countDistributionItemsWithoutRequirements(content);
+
+    const confirmationMessage =
+      emptyRequirementCount > 0
+        ? `Còn ${emptyRequirementCount} bài học đang để trống Yêu cầu cần đạt. Hệ thống vẫn cho phép chốt vì Tổ trưởng có thể chủ động để trống hoặc bỏ qua gợi ý YCCD. Nội dung hiện tại sẽ được lưu và khóa chỉnh sửa. Vẫn chốt Phụ lục I?`
+        : 'Chốt Phụ lục I? Nội dung hiện tại sẽ được lưu trước khi khóa chỉnh sửa. Sau khi chốt, không thể tiếp tục chỉnh sửa.';
+
+    const confirmed = window.confirm(confirmationMessage);
 
     if (!confirmed) {
       return;
@@ -1904,6 +1923,15 @@ function SubjectGroupPlanPl1EditorStateful({
                                 ].join(' ')}
                               />
 
+                              {reviewState === undefined &&
+                                item.requirements.length > 0 && (
+                                  <p className="mt-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold leading-5 text-emerald-700">
+                                    Đã có Yêu cầu cần đạt trong bản nháp hiện tại.
+                                    Gợi ý bên dưới chỉ cần dùng khi Tổ trưởng muốn
+                                    thay đổi nội dung này.
+                                  </p>
+                                )}
+
                               {suggestionResolution?.status ===
                                 'STALE' && (
                                 <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800">
@@ -2612,8 +2640,9 @@ function SubjectGroupPlanPl1EditorStateful({
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-3xl text-xs leading-5 text-slate-400">
           Gợi ý Yêu cầu cần đạt chỉ hỗ trợ Tổ trưởng rà soát.
-          Chấp nhận, chỉnh sửa hoặc bỏ qua chỉ thay bản nháp trong
-          trình duyệt; PostgreSQL chỉ cập nhật khi bấm “Lưu Phụ lục I”.
+          Chấp nhận hoặc chỉnh sửa thay YCCD trong bản nháp; “Bỏ qua”
+          chỉ áp dụng cho phiên rà soát hiện tại và không lưu một trạng
+          thái riêng. YCCD thực tế trong Phụ lục I mới là dữ liệu được lưu.
         </p>
 
         <div className="flex flex-wrap gap-3">
