@@ -79,6 +79,9 @@ function toPlanDetail(row: DatabaseEducationPlan): EducationPlanDetail {
     finalizedAt: row.finalizedAt?.toISOString() ?? null,
     contentText: row.contentText,
     conditions: row.conditions,
+    subjectGroupName: row.subjectGroupName,
+    signingPlace: row.signingPlace,
+    signingDate: row.signingDate,
   };
 }
 

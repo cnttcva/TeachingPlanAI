@@ -515,7 +515,12 @@ export async function finalizeEducationPlanWithPedagogicalReview(
     if (
       plan.contentText === null ||
       plan.contentText.trim().length === 0 ||
-      plan.conditions === null
+      plan.conditions === null ||
+      plan.subjectGroupName === null ||
+      plan.subjectGroupName.trim().length === 0 ||
+      plan.signingPlace === null ||
+      plan.signingPlace.trim().length === 0 ||
+      plan.signingDate === null
     ) {
       return { kind: 'INPUT_INCOMPLETE' };
     }

@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 
 import type { Database } from '../../client.js';
 import { educationPlans, type EducationPlan } from '../../schema/planning/education-plan.js';
@@ -17,6 +17,11 @@ export async function updateEducationPlanAdministrativeMetadata(
   database: Database,
   input: UpdateEducationPlanAdministrativeMetadataInput,
 ): Promise<EducationPlan | null> {
+  const canUpdateFinalized =
+    input.subjectGroupName !== null &&
+    input.signingPlace !== null &&
+    input.signingDate !== null;
+
   const rows = await database
     .update(educationPlans)
     .set({
@@ -30,7 +35,9 @@ export async function updateEducationPlanAdministrativeMetadata(
         eq(educationPlans.id, input.id),
         eq(educationPlans.schoolUnitId, input.schoolUnitId),
         eq(educationPlans.ownerMembershipId, input.ownerMembershipId),
-        eq(educationPlans.status, 'DRAFT'),
+        canUpdateFinalized
+          ? inArray(educationPlans.status, ['DRAFT', 'FINALIZED'])
+          : eq(educationPlans.status, 'DRAFT'),
       ),
     )
     .returning();

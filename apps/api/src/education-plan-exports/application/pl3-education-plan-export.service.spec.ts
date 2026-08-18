@@ -26,6 +26,9 @@ const source: Pl3EducationPlanExportSource = {
     academicYear: '2026-2027',
     subjectName: 'Tin học',
     gradeLevel: 6,
+    subjectGroupName: 'Tổ Toán - Tin',
+    signingPlace: 'Ea Kar',
+    signingDate: '2026-08-12',
     status: 'FINALIZED',
     revision: 5,
     structuredContent: {
@@ -120,7 +123,7 @@ describe('Pl3EducationPlanExportService', () => {
 
     expect(document).toEqual({
       schoolName: 'Trường THCS Chu Văn An',
-      subjectGroupName: '',
+      subjectGroupName: 'Tổ Toán - Tin',
       teacherName: 'Giáo viên Development',
       subjectName: 'Tin học',
       className: '6',
@@ -143,8 +146,8 @@ describe('Pl3EducationPlanExportService', () => {
           rationale: 'Hoạt động phù hợp với mục tiêu bài học.',
         },
       ],
-      signingPlace: '',
-      signingDateText: '',
+      signingPlace: 'Ea Kar',
+      signingDateText: 'ngày 12 tháng 8 năm 2026',
     });
   });
 
@@ -153,20 +156,38 @@ describe('Pl3EducationPlanExportService', () => {
       ...source,
       plan: {
         ...source.plan,
-        subjectGroupName: 'Tổ Toán - Tin',
-        signingPlace: 'Ea Kar',
+        subjectGroupName: ' Tổ Khoa học xã hội ',
+        signingPlace: ' Ea Kar ',
         signingDate: '2026-08-12',
       },
     });
 
     await expect(harness.service.buildDocument(principal, planId)).resolves.toEqual(
       expect.objectContaining({
-        subjectGroupName: 'Tổ Toán - Tin',
+        subjectGroupName: 'Tổ Khoa học xã hội',
         signingPlace: 'Ea Kar',
         signingDateText: 'ngày 12 tháng 8 năm 2026',
       }),
     );
   });
+
+  it('fails closed when finalized administrative metadata is incomplete', async () => {
+    for (const plan of [
+      { ...source.plan, subjectGroupName: null },
+      { ...source.plan, signingPlace: null },
+      { ...source.plan, signingDate: null },
+    ]) {
+      const harness = createHarness({
+        ...source,
+        plan,
+      });
+
+      await expect(harness.service.buildDocument(principal, planId)).rejects.toBeInstanceOf(
+        Pl3EducationPlanExportInvalidStateError,
+      );
+    }
+  });
+
   it('does not invent digital integrations for an insufficient-basis review', async () => {
     const harness = createHarness({
       ...source,

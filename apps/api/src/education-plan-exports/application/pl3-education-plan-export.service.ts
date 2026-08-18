@@ -220,7 +220,7 @@ function formatAcademicYear(value: string): string {
 
 function formatSigningDateText(signingDate: string | null | undefined): string {
   if (signingDate === null || signingDate === undefined) {
-    return '';
+    throw new Pl3EducationPlanExportInvalidStateError();
   }
 
   const match = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(signingDate);
@@ -281,9 +281,18 @@ export class Pl3EducationPlanExportService {
       throw new Pl3EducationPlanExportInvalidStateError();
     }
 
+    const subjectGroupName = source.plan.subjectGroupName?.trim() ?? '';
+    const signingPlace = source.plan.signingPlace?.trim() ?? '';
+
+    if (subjectGroupName.length === 0 || signingPlace.length === 0) {
+      throw new Pl3EducationPlanExportInvalidStateError();
+    }
+
+    const signingDateText = formatSigningDateText(source.plan.signingDate);
+
     return {
       schoolName: source.schoolName,
-      subjectGroupName: source.plan.subjectGroupName ?? '',
+      subjectGroupName,
       teacherName: source.teacherName,
       subjectName: source.plan.subjectName,
       className: String(source.plan.gradeLevel),
@@ -304,8 +313,8 @@ export class Pl3EducationPlanExportService {
       })),
       otherDuties: [...structuredContent.otherDuties],
       approvedDigitalIntegrations: mapApprovedDigitalIntegrations(source),
-      signingPlace: source.plan.signingPlace ?? '',
-      signingDateText: formatSigningDateText(source.plan.signingDate),
+      signingPlace,
+      signingDateText,
     };
   }
 }

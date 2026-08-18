@@ -127,6 +127,13 @@
       "when": 1786586858361,
       "tag": "0017_broken_the_fallen",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1787057160000,
+      "tag": "0018_allow_finalized_education_plan_administrative_metadata",
+      "breakpoints": true
     }
   ]
 }

@@ -83,7 +83,8 @@ function throwReviewHttpError(error: unknown): never {
   if (error instanceof EducationPlanDigitalCompetencyInputIncompleteError) {
     throw new BadRequestException({
       code: 'EDUCATION_PLAN_FINALIZATION_INPUT_INCOMPLETE',
-      message: 'Cần có nội dung và điều kiện thực tế trước khi chốt kế hoạch.',
+      message:
+        'Cần có nội dung, điều kiện thực tế, Tổ chuyên môn, địa danh ký và ngày ký trước khi chốt kế hoạch.',
     });
   }
 
