@@ -49,8 +49,25 @@ function normalizeAssessmentName(value: string): string {
 
 function classifyPeriodicAssessment(
   lessonName: string,
+  existingTypes: ReadonlySet<SubjectGroupPl1PeriodicAssessmentType>,
 ): SubjectGroupPl1PeriodicAssessmentType | null {
   const normalized = normalizeAssessmentName(lessonName);
+
+  if (normalized === 'the midterm test') {
+    // The real English PL III uses this exact title in both semesters.
+    // Distribution order is chronological, so the first occurrence fills
+    // MIDTERM_1 and the second fills MIDTERM_2. A third occurrence repeats
+    // MIDTERM_2 and is rejected by the existing duplicate-type guard.
+    return existingTypes.has('MIDTERM_1') ? 'MIDTERM_2' : 'MIDTERM_1';
+  }
+
+  if (normalized === 'the 1st term written test') {
+    return 'FINAL_1';
+  }
+
+  if (normalized === 'the 2nd term written test') {
+    return 'FINAL_2';
+  }
 
   const match =
     /^(?:kiểm tra(?: đánh giá)?|đánh giá) (giữa|cuối) (?:học )?k[ỳì] (i|ii|1|2)$/u.exec(
@@ -143,6 +160,7 @@ function projectCanonicalContent(
   for (const item of content.distribution) {
     const assessmentType = classifyPeriodicAssessment(
       item.lessonName,
+      assessmentTypes,
     );
 
     if (assessmentType === null) {

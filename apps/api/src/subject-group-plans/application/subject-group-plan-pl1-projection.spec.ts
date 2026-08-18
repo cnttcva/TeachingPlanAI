@@ -192,6 +192,136 @@ describe('projectSubjectGroupPlanPl1', () => {
     ]);
   });
 
+  it(
+    'recognizes the real English periodic-assessment rows deterministically',
+    () => {
+      const content = createContent([
+        {
+          lessonName: 'Review for the midterm test',
+          periods: 1,
+          timing: 'Tuần 9 Tiết 25',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'The midterm test',
+          periods: 2,
+          timing: 'Tuần 9 Tiết 26, 27',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'Correct the the midterm test',
+          periods: 1,
+          timing: 'Tuần 11 Tiết 31',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'The 1st term written test',
+          periods: 2,
+          timing: 'Tuần 17 Tiết 50, 51',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'The 1st term speaking test',
+          periods: 2,
+          timing: 'Tuần 18 Tiết 52, 53',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'Review for the midterm test',
+          periods: 1,
+          timing: 'Tuần 25 Tiết 75',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'The midterm test',
+          periods: 2,
+          timing: 'Tuần 26 Tiết 76, 77',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'Correct the midterm test',
+          periods: 1,
+          timing: 'Tuần 26 Tiết 78',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'The 2nd term written test',
+          periods: 2,
+          timing: 'Tuần 34 Tiết 101, 102',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'The 2nd term speaking test',
+          periods: 2,
+          timing: 'Tuần 35 Tiết 103, 104',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+        {
+          lessonName: 'Correct the 2nd term test',
+          periods: 1,
+          timing: 'Tuần 35 Tiết 105',
+          teachingEquipment: '',
+          teachingLocation: 'Lớp học',
+        },
+      ]);
+
+      const result = projectSubjectGroupPlanPl1([
+        createGroup('Tiếng Anh', 6, content),
+      ]);
+
+      expect(result.issues).toEqual([]);
+
+      expect(
+        result.structuredContent?.documents[0]?.distribution.map(
+          (item) => item.lessonName,
+        ),
+      ).toEqual(content.distribution.map((item) => item.lessonName));
+
+      expect(
+        result.structuredContent?.documents[0]?.periodicAssessments,
+      ).toEqual([
+        {
+          type: 'MIDTERM_1',
+          duration: '',
+          timing: 'Tuần 9 Tiết 26, 27',
+          requirements: [],
+          format: '',
+        },
+        {
+          type: 'FINAL_1',
+          duration: '',
+          timing: 'Tuần 17 Tiết 50, 51',
+          requirements: [],
+          format: '',
+        },
+        {
+          type: 'MIDTERM_2',
+          duration: '',
+          timing: 'Tuần 26 Tiết 76, 77',
+          requirements: [],
+          format: '',
+        },
+        {
+          type: 'FINAL_2',
+          duration: '',
+          timing: 'Tuần 34 Tiết 101, 102',
+          requirements: [],
+          format: '',
+        },
+      ]);
+    },
+  );
+
   it('does not misclassify lesson names that merely contain evaluation vocabulary', () => {
     const content = createContent([
       {
