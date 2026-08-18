@@ -128,15 +128,14 @@ function readRoleCodes(value: unknown): readonly SchoolAdministrationAssignableR
 }
 
 function readMembershipStatus(value: unknown): SchoolAdministrationMembershipStatus {
-  if (value !== 'ACTIVE' && value !== 'SUSPENDED') {
+  if (value !== 'ACTIVE' && value !== 'SUSPENDED' && value !== 'ENDED') {
     throw new SchoolAdministrationValidationError(
-      'Trạng thái thành viên chỉ được ACTIVE hoặc SUSPENDED.',
+      'Trạng thái thành viên chỉ được ACTIVE, SUSPENDED hoặc ENDED.',
     );
   }
 
   return value;
 }
-
 function readSubjectGroupStatus(value: unknown): SchoolAdministrationSubjectGroupStatus {
   if (value !== 'ACTIVE' && value !== 'ARCHIVED') {
     throw new SchoolAdministrationValidationError(
@@ -159,6 +158,10 @@ function throwMutationFailure(result: SchoolAdministrationMutationResult): never
     case 'CONFLICT':
       throw new SchoolAdministrationConflictError(
         'Dữ liệu bị trùng hoặc xung đột với trạng thái hiện tại.',
+      );
+    case 'IDENTITY_SHARED':
+      throw new SchoolAdministrationConflictError(
+        'Danh tính người dùng đang được sử dụng ở đơn vị khác nên quản trị viên trường không được thay đổi thông tin đăng nhập toàn hệ thống.',
       );
     case 'ROLE_CATALOG_INVALID':
       throw new SchoolAdministrationConflictError(
@@ -290,6 +293,95 @@ export class SchoolAdministrationService {
       case 'SUBJECT_GROUP_NOT_FOUND':
         throw new SchoolAdministrationNotFoundError('Không tìm thấy tổ chuyên môn đang hoạt động.');
     }
+  }
+
+  async updateMemberIdentity(
+    principal: AuthenticatedPrincipal,
+    membershipId: string,
+    request: unknown,
+  ): Promise<SchoolAdministrationWorkspace> {
+    const context = await this.requireSchoolSystemAdmin(principal);
+    const validatedMembershipId = readUuid(membershipId, 'membershipId');
+
+    if (!isRecord(request)) {
+      throw new SchoolAdministrationValidationError('Payload thông tin tài khoản không hợp lệ.');
+    }
+
+    const email = readTrimmedString(request, 'email', 320).toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new SchoolAdministrationValidationError('Email không hợp lệ.');
+    }
+
+    const displayName = readTrimmedString(request, 'displayName', 255);
+    const expectedUserRevision = readPositiveRevision(request['expectedUserRevision']);
+
+    const result = await this.repository.updateMemberIdentity({
+      schoolUnitId: context.schoolUnit.id,
+      membershipId: validatedMembershipId,
+      email,
+      displayName,
+      expectedUserRevision,
+    });
+
+    if (result.kind !== 'UPDATED') {
+      throwMutationFailure(result);
+    }
+
+    return this.buildWorkspace(context);
+  }
+
+  async resetMemberPassword(
+    principal: AuthenticatedPrincipal,
+    membershipId: string,
+    request: unknown,
+  ): Promise<SchoolAdministrationWorkspace> {
+    const context = await this.requireSchoolSystemAdmin(principal);
+    const validatedMembershipId = readUuid(membershipId, 'membershipId');
+
+    if (validatedMembershipId === principal.schoolUnitMembershipId) {
+      throw new SchoolAdministrationForbiddenError(
+        'Quản trị viên đang đăng nhập phải đổi mật khẩu cá nhân tại trang Tài khoản, không đặt lại mật khẩu của chính mình tại màn hình quản trị.',
+      );
+    }
+
+    if (!isRecord(request)) {
+      throw new SchoolAdministrationValidationError('Payload đặt lại mật khẩu không hợp lệ.');
+    }
+
+    const newPassword = request['newPassword'];
+    const confirmPassword = request['confirmPassword'];
+
+    if (typeof newPassword !== 'string' || typeof confirmPassword !== 'string') {
+      throw new SchoolAdministrationValidationError(
+        'Mật khẩu mới và xác nhận mật khẩu phải là chuỗi.',
+      );
+    }
+
+    const passwordBytes = Buffer.byteLength(newPassword, 'utf8');
+
+    if (passwordBytes < 8 || passwordBytes > 1_024) {
+      throw new SchoolAdministrationValidationError(
+        'Mật khẩu mới phải có từ 8 đến 1024 byte UTF-8.',
+      );
+    }
+
+    if (newPassword !== confirmPassword) {
+      throw new SchoolAdministrationValidationError('Xác nhận mật khẩu mới không khớp.');
+    }
+
+    const passwordHash = await hashPasswordWithScrypt(newPassword);
+    const result = await this.repository.resetMemberPassword({
+      schoolUnitId: context.schoolUnit.id,
+      membershipId: validatedMembershipId,
+      passwordHash,
+    });
+
+    if (result.kind !== 'UPDATED') {
+      throwMutationFailure(result);
+    }
+
+    return this.buildWorkspace(context);
   }
 
   async updateMembershipStatus(

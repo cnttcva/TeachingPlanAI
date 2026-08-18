@@ -5,6 +5,7 @@ import { membershipRoleAssignments } from '../../schema/identity-access/membersh
 import { roles } from '../../schema/identity-access/role.js';
 import { schoolUnitMemberships } from '../../schema/identity-access/school-unit-membership.js';
 import { userCredentials } from '../../schema/identity-access/user-credential.js';
+import { userSessions } from '../../schema/identity-access/user-session.js';
 import { users } from '../../schema/identity-access/user.js';
 import {
   subjectGroupMemberships,
@@ -27,10 +28,11 @@ export interface SchoolAdministrationDatabaseSubjectGroup {
 export interface SchoolAdministrationDatabaseMember {
   readonly membershipId: string;
   readonly membershipRevision: number;
+  readonly userRevision: number;
   readonly userId: string;
   readonly email: string;
   readonly displayName: string;
-  readonly membershipStatus: 'ACTIVE' | 'SUSPENDED';
+  readonly membershipStatus: 'ACTIVE' | 'SUSPENDED' | 'ENDED';
   readonly roles: readonly SchoolAdministrationDatabaseRole[];
   readonly subjectGroup: SchoolAdministrationDatabaseSubjectGroup | null;
 }
@@ -66,6 +68,7 @@ export type SchoolAdministrationDatabaseMutationResult =
   | { readonly status: 'NOT_FOUND' }
   | { readonly status: 'STALE' }
   | { readonly status: 'CONFLICT' }
+  | { readonly status: 'IDENTITY_SHARED' }
   | { readonly status: 'ROLE_CATALOG_INVALID' }
   | { readonly status: 'SUBJECT_GROUP_NOT_FOUND' };
 
@@ -78,16 +81,6 @@ function isUniqueViolation(error: unknown): boolean {
   );
 }
 
-function toMembershipStatus(
-  status: 'ACTIVE' | 'SUSPENDED' | 'ENDED',
-): 'ACTIVE' | 'SUSPENDED' {
-  if (status === 'ENDED') {
-    throw new Error('ENDED membership leaked into active administration workspace.');
-  }
-
-  return status;
-}
-
 export async function readSchoolAdministrationWorkspace(
   database: Database,
   input: ReadSchoolAdministrationWorkspaceInput,
@@ -98,18 +91,14 @@ export async function readSchoolAdministrationWorkspace(
         membershipId: schoolUnitMemberships.id,
         membershipRevision: schoolUnitMemberships.revision,
         membershipStatus: schoolUnitMemberships.status,
+        userRevision: users.revision,
         userId: users.id,
         email: users.email,
         displayName: users.displayName,
       })
       .from(schoolUnitMemberships)
       .innerJoin(users, eq(users.id, schoolUnitMemberships.userId))
-      .where(
-        and(
-          eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
-          ne(schoolUnitMemberships.status, 'ENDED'),
-        ),
-      )
+      .where(eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId))
       .orderBy(asc(users.displayName), asc(users.email)),
     database
       .select({
@@ -229,10 +218,11 @@ export async function readSchoolAdministrationWorkspace(
     members: memberRows.map((row) => ({
       membershipId: row.membershipId,
       membershipRevision: row.membershipRevision,
+      userRevision: row.userRevision,
       userId: row.userId,
       email: row.email,
       displayName: row.displayName,
-      membershipStatus: toMembershipStatus(row.membershipStatus),
+      membershipStatus: row.membershipStatus,
       roles: rolesByMembership.get(row.membershipId) ?? [],
       subjectGroup: groupByMembership.get(row.membershipId) ?? null,
     })),
@@ -359,60 +349,281 @@ export async function createSchoolAdministrationMember(
   }
 }
 
+export async function updateSchoolAdministrationMemberIdentity(
+  database: Database,
+  input: {
+    readonly schoolUnitId: string;
+    readonly membershipId: string;
+    readonly email: string;
+    readonly displayName: string;
+    readonly expectedUserRevision: number;
+  },
+): Promise<SchoolAdministrationDatabaseMutationResult> {
+  try {
+    return await database.transaction(async (transaction) => {
+      const membershipRows = await transaction
+        .select({ userId: schoolUnitMemberships.userId })
+        .from(schoolUnitMemberships)
+        .where(
+          and(
+            eq(schoolUnitMemberships.id, input.membershipId),
+            eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+          ),
+        )
+        .limit(1);
+
+      const membership = membershipRows[0];
+
+      if (membership === undefined) {
+        return { status: 'NOT_FOUND' } as const;
+      }
+
+      const otherSchoolMembershipRows = await transaction
+        .select({ id: schoolUnitMemberships.id })
+        .from(schoolUnitMemberships)
+        .where(
+          and(
+            eq(schoolUnitMemberships.userId, membership.userId),
+            ne(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+          ),
+        )
+        .limit(1);
+
+      if (otherSchoolMembershipRows.length > 0) {
+        return { status: 'IDENTITY_SHARED' } as const;
+      }
+
+      const userRows = await transaction
+        .select({ revision: users.revision })
+        .from(users)
+        .where(eq(users.id, membership.userId))
+        .limit(1);
+
+      const user = userRows[0];
+
+      if (user === undefined) {
+        return { status: 'NOT_FOUND' } as const;
+      }
+
+      if (user.revision !== input.expectedUserRevision) {
+        return { status: 'STALE' } as const;
+      }
+
+      const updatedRows = await transaction
+        .update(users)
+        .set({
+          email: input.email,
+          displayName: input.displayName,
+          revision: sql`${users.revision} + 1`,
+          updatedAt: sql`now()`,
+        })
+        .where(and(eq(users.id, membership.userId), eq(users.revision, input.expectedUserRevision)))
+        .returning({ id: users.id });
+
+      return updatedRows.length === 1 ? ({ status: 'UPDATED' } as const) : ({ status: 'STALE' } as const);
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return { status: 'CONFLICT' };
+    }
+
+    throw error;
+  }
+}
+
+export async function resetSchoolAdministrationMemberPassword(
+  database: Database,
+  input: {
+    readonly schoolUnitId: string;
+    readonly membershipId: string;
+    readonly passwordHash: string;
+  },
+): Promise<SchoolAdministrationDatabaseMutationResult> {
+  return await database.transaction(async (transaction) => {
+    const membershipRows = await transaction
+      .select({ userId: schoolUnitMemberships.userId })
+      .from(schoolUnitMemberships)
+      .where(
+        and(
+          eq(schoolUnitMemberships.id, input.membershipId),
+          eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+          ne(schoolUnitMemberships.status, 'ENDED'),
+        ),
+      )
+      .limit(1);
+
+    const membership = membershipRows[0];
+
+    if (membership === undefined) {
+      return { status: 'NOT_FOUND' } as const;
+    }
+
+    const otherSchoolMembershipRows = await transaction
+      .select({ id: schoolUnitMemberships.id })
+      .from(schoolUnitMemberships)
+      .where(
+        and(
+          eq(schoolUnitMemberships.userId, membership.userId),
+          ne(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+        ),
+      )
+      .limit(1);
+
+    if (otherSchoolMembershipRows.length > 0) {
+      return { status: 'IDENTITY_SHARED' } as const;
+    }
+
+    const credentialRows = await transaction
+      .select({
+        id: userCredentials.id,
+        revision: userCredentials.revision,
+        status: userCredentials.status,
+        passwordAlgorithm: userCredentials.passwordAlgorithm,
+      })
+      .from(userCredentials)
+      .where(eq(userCredentials.userId, membership.userId))
+      .limit(1);
+
+    const credential = credentialRows[0];
+
+    if (credential === undefined) {
+      return { status: 'NOT_FOUND' } as const;
+    }
+
+    if (credential.status !== 'ACTIVE' || credential.passwordAlgorithm !== 'SCRYPT') {
+      return { status: 'CONFLICT' } as const;
+    }
+
+    const changedAt = new Date();
+    const updatedCredentials = await transaction
+      .update(userCredentials)
+      .set({
+        passwordHash: input.passwordHash,
+        passwordAlgorithm: 'SCRYPT',
+        status: 'ACTIVE',
+        passwordChangedAt: changedAt,
+        revision: sql`${userCredentials.revision} + 1`,
+        updatedAt: changedAt,
+      })
+      .where(
+        and(
+          eq(userCredentials.id, credential.id),
+          eq(userCredentials.revision, credential.revision),
+          eq(userCredentials.status, 'ACTIVE'),
+        ),
+      )
+      .returning({ id: userCredentials.id });
+
+    if (updatedCredentials.length !== 1) {
+      return { status: 'STALE' } as const;
+    }
+
+    const userMembershipRows = await transaction
+      .select({ id: schoolUnitMemberships.id })
+      .from(schoolUnitMemberships)
+      .where(eq(schoolUnitMemberships.userId, membership.userId));
+
+    const userMembershipIds = userMembershipRows.map((row) => row.id);
+
+    if (userMembershipIds.length > 0) {
+      await transaction
+        .update(userSessions)
+        .set({
+          status: 'REVOKED',
+          revokedAt: changedAt,
+          revision: sql`${userSessions.revision} + 1`,
+          updatedAt: changedAt,
+        })
+        .where(
+          and(
+            inArray(userSessions.schoolUnitMembershipId, userMembershipIds),
+            eq(userSessions.status, 'ACTIVE'),
+            isNull(userSessions.revokedAt),
+          ),
+        );
+    }
+
+    return { status: 'UPDATED' } as const;
+  });
+}
+
 export async function updateSchoolAdministrationMembershipStatus(
   database: Database,
   input: {
     readonly schoolUnitId: string;
     readonly membershipId: string;
-    readonly status: 'ACTIVE' | 'SUSPENDED';
+    readonly status: 'ACTIVE' | 'SUSPENDED' | 'ENDED';
     readonly expectedRevision: number;
   },
 ): Promise<SchoolAdministrationDatabaseMutationResult> {
-  const existingRows = await database
-    .select({
-      id: schoolUnitMemberships.id,
-      revision: schoolUnitMemberships.revision,
-    })
-    .from(schoolUnitMemberships)
-    .where(
-      and(
-        eq(schoolUnitMemberships.id, input.membershipId),
-        eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
-        ne(schoolUnitMemberships.status, 'ENDED'),
-      ),
-    )
-    .limit(1);
+  return await database.transaction(async (transaction) => {
+    const existingRows = await transaction
+      .select({
+        id: schoolUnitMemberships.id,
+        revision: schoolUnitMemberships.revision,
+      })
+      .from(schoolUnitMemberships)
+      .where(
+        and(
+          eq(schoolUnitMemberships.id, input.membershipId),
+          eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+        ),
+      )
+      .limit(1);
 
-  const existing = existingRows[0];
+    const existing = existingRows[0];
 
-  if (existing === undefined) {
-    return { status: 'NOT_FOUND' };
-  }
+    if (existing === undefined) {
+      return { status: 'NOT_FOUND' } as const;
+    }
 
-  if (existing.revision !== input.expectedRevision) {
-    return { status: 'STALE' };
-  }
+    if (existing.revision !== input.expectedRevision) {
+      return { status: 'STALE' } as const;
+    }
 
-  const updatedRows = await database
-    .update(schoolUnitMemberships)
-    .set({
-      status: input.status,
-      revision: sql`${schoolUnitMemberships.revision} + 1`,
-      updatedAt: sql`now()`,
-    })
-    .where(
-      and(
-        eq(schoolUnitMemberships.id, input.membershipId),
-        eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
-        eq(schoolUnitMemberships.revision, input.expectedRevision),
-        ne(schoolUnitMemberships.status, 'ENDED'),
-      ),
-    )
-    .returning({ id: schoolUnitMemberships.id });
+    const changedAt = new Date();
+    const updatedRows = await transaction
+      .update(schoolUnitMemberships)
+      .set({
+        status: input.status,
+        endedAt: input.status === 'ENDED' ? changedAt : null,
+        revision: sql`${schoolUnitMemberships.revision} + 1`,
+        updatedAt: changedAt,
+      })
+      .where(
+        and(
+          eq(schoolUnitMemberships.id, input.membershipId),
+          eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+          eq(schoolUnitMemberships.revision, input.expectedRevision),
+        ),
+      )
+      .returning({ id: schoolUnitMemberships.id });
 
-  return updatedRows.length === 1 ? { status: 'UPDATED' } : { status: 'STALE' };
+    if (updatedRows.length !== 1) {
+      return { status: 'STALE' } as const;
+    }
+
+    if (input.status !== 'ACTIVE') {
+      await transaction
+        .update(userSessions)
+        .set({
+          status: 'REVOKED',
+          revokedAt: changedAt,
+          revision: sql`${userSessions.revision} + 1`,
+          updatedAt: changedAt,
+        })
+        .where(
+          and(
+            eq(userSessions.schoolUnitMembershipId, input.membershipId),
+            eq(userSessions.status, 'ACTIVE'),
+            isNull(userSessions.revokedAt),
+          ),
+        );
+    }
+
+    return { status: 'UPDATED' } as const;
+  });
 }
-
 export async function replaceSchoolAdministrationMemberRoles(
   database: Database,
   input: {

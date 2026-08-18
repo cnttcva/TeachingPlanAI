@@ -11,6 +11,8 @@ import {
   createSchoolAdministrationSubjectGroup,
   readSchoolAdministrationWorkspace,
   replaceSchoolAdministrationMemberRoles,
+  resetSchoolAdministrationMemberPassword,
+  updateSchoolAdministrationMemberIdentity,
   updateSchoolAdministrationMembershipStatus,
   updateSchoolAdministrationSubjectGroup,
   type SchoolAdministrationDatabaseMutationResult,
@@ -39,6 +41,8 @@ function mapMutationResult(
       return { kind: 'STALE' };
     case 'CONFLICT':
       return { kind: 'CONFLICT' };
+    case 'IDENTITY_SHARED':
+      return { kind: 'IDENTITY_SHARED' };
     case 'ROLE_CATALOG_INVALID':
       return { kind: 'ROLE_CATALOG_INVALID' };
     case 'SUBJECT_GROUP_NOT_FOUND':
@@ -85,6 +89,7 @@ export class DrizzleSchoolAdministrationRepository implements SchoolAdministrati
     const members: SchoolAdministrationMember[] = readModel.members.map((member) => ({
       membershipId: member.membershipId,
       membershipRevision: member.membershipRevision,
+      userRevision: member.userRevision,
       userId: member.userId,
       email: member.email,
       displayName: member.displayName,
@@ -117,10 +122,38 @@ export class DrizzleSchoolAdministrationRepository implements SchoolAdministrati
     }
   }
 
+  async updateMemberIdentity(input: {
+    readonly schoolUnitId: string;
+    readonly membershipId: string;
+    readonly email: string;
+    readonly displayName: string;
+    readonly expectedUserRevision: number;
+  }): Promise<SchoolAdministrationMutationResult> {
+    const result = await updateSchoolAdministrationMemberIdentity(
+      this.databaseService.database,
+      input,
+    );
+
+    return mapMutationResult(result);
+  }
+
+  async resetMemberPassword(input: {
+    readonly schoolUnitId: string;
+    readonly membershipId: string;
+    readonly passwordHash: string;
+  }): Promise<SchoolAdministrationMutationResult> {
+    const result = await resetSchoolAdministrationMemberPassword(
+      this.databaseService.database,
+      input,
+    );
+
+    return mapMutationResult(result);
+  }
+
   async updateMembershipStatus(input: {
     readonly schoolUnitId: string;
     readonly membershipId: string;
-    readonly status: 'ACTIVE' | 'SUSPENDED';
+    readonly status: 'ACTIVE' | 'SUSPENDED' | 'ENDED';
     readonly expectedRevision: number;
   }): Promise<SchoolAdministrationMutationResult> {
     const result = await updateSchoolAdministrationMembershipStatus(

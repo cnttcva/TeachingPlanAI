@@ -78,6 +78,28 @@ export class SchoolAdministrationController {
     );
   }
 
+  @Patch('members/:membershipId/identity')
+  updateMemberIdentity(
+    @Req() request: AuthenticatedAdministrationRequest,
+    @Param('membershipId') membershipId: string,
+    @Body() body: unknown,
+  ): Promise<SchoolAdministrationWorkspace> {
+    return mapAdministrationError(() =>
+      this.service.updateMemberIdentity(request.authenticatedPrincipal, membershipId, body),
+    );
+  }
+
+  @Post('members/:membershipId/reset-password')
+  resetMemberPassword(
+    @Req() request: AuthenticatedAdministrationRequest,
+    @Param('membershipId') membershipId: string,
+    @Body() body: unknown,
+  ): Promise<SchoolAdministrationWorkspace> {
+    return mapAdministrationError(() =>
+      this.service.resetMemberPassword(request.authenticatedPrincipal, membershipId, body),
+    );
+  }
+
   @Patch('members/:membershipId/status')
   updateMembershipStatus(
     @Req() request: AuthenticatedAdministrationRequest,

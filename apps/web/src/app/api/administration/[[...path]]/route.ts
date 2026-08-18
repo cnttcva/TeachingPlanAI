@@ -54,8 +54,8 @@ function isSupportedRequest(method: SupportedMethod, path: readonly string[]): b
 
   if (
     method === 'POST' &&
-    path.length === 1 &&
-    (path[0] === 'members' || path[0] === 'subject-groups')
+    ((path.length === 1 && (path[0] === 'members' || path[0] === 'subject-groups')) ||
+      (path.length === 3 && path[0] === 'members' && path[2] === 'reset-password'))
   ) {
     return true;
   }
@@ -64,7 +64,7 @@ function isSupportedRequest(method: SupportedMethod, path: readonly string[]): b
     method === 'PATCH' &&
     path.length === 3 &&
     path[0] === 'members' &&
-    path[2] === 'status'
+    (path[2] === 'status' || path[2] === 'identity')
   ) {
     return true;
   }

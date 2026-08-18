@@ -54,6 +54,8 @@ function createHarness() {
       members: [],
     }),
     createMember: jest.fn().mockResolvedValue({ kind: 'CREATED' }),
+    updateMemberIdentity: jest.fn().mockResolvedValue({ kind: 'UPDATED' }),
+    resetMemberPassword: jest.fn().mockResolvedValue({ kind: 'UPDATED' }),
     updateMembershipStatus: jest.fn().mockResolvedValue({ kind: 'UPDATED' }),
     replaceMemberRoles: jest.fn().mockResolvedValue({ kind: 'UPDATED' }),
     assignMemberSubjectGroup: jest.fn().mockResolvedValue({ kind: 'UPDATED' }),
@@ -173,5 +175,75 @@ describe('SchoolAdministrationService', () => {
     );
     expect(input?.passwordHash).toMatch(/^scrypt\$v=1\$N=131072\$r=8\$p=1\$/);
     expect(input?.passwordHash).not.toContain('password-123');
+  });
+  it('updates member identity only inside the authenticated school scope', async () => {
+    const harness = createHarness();
+    const membershipId = '20000000-0000-4000-8000-000000000001';
+
+    await harness.service.updateMemberIdentity(principal, membershipId, {
+      email: '  Teacher.Updated@Example.Test ',
+      displayName: '  Teacher Updated  ',
+      expectedUserRevision: 3,
+    });
+
+    expect(harness.repository.updateMemberIdentity).toHaveBeenCalledWith({
+      schoolUnitId: principal.schoolUnitId,
+      membershipId,
+      email: 'teacher.updated@example.test',
+      displayName: 'Teacher Updated',
+      expectedUserRevision: 3,
+    });
+  });
+
+  it('hashes an administrator reset password before repository access', async () => {
+    const harness = createHarness();
+    const membershipId = '20000000-0000-4000-8000-000000000001';
+
+    await harness.service.resetMemberPassword(principal, membershipId, {
+      newPassword: 'replacement-password-123',
+      confirmPassword: 'replacement-password-123',
+    });
+
+    expect(harness.repository.resetMemberPassword).toHaveBeenCalledTimes(1);
+    const input = harness.repository.resetMemberPassword.mock.calls[0]?.[0];
+
+    expect(input).toEqual(
+      expect.objectContaining({
+        schoolUnitId: principal.schoolUnitId,
+        membershipId,
+      }),
+    );
+    expect(input?.passwordHash).toMatch(/^scrypt\$v=1\$N=131072\$r=8\$p=1\$/);
+    expect(input?.passwordHash).not.toContain('replacement-password-123');
+  });
+
+  it('blocks administrator password reset of the current membership', async () => {
+    const harness = createHarness();
+
+    await expect(
+      harness.service.resetMemberPassword(principal, principal.schoolUnitMembershipId, {
+        newPassword: 'replacement-password-123',
+        confirmPassword: 'replacement-password-123',
+      }),
+    ).rejects.toBeInstanceOf(SchoolAdministrationForbiddenError);
+
+    expect(harness.repository.resetMemberPassword).not.toHaveBeenCalled();
+  });
+
+  it('accepts ENDED as the reversible archived membership state', async () => {
+    const harness = createHarness();
+    const membershipId = '20000000-0000-4000-8000-000000000001';
+
+    await harness.service.updateMembershipStatus(principal, membershipId, {
+      status: 'ENDED',
+      expectedRevision: 4,
+    });
+
+    expect(harness.repository.updateMembershipStatus).toHaveBeenCalledWith({
+      schoolUnitId: principal.schoolUnitId,
+      membershipId,
+      status: 'ENDED',
+      expectedRevision: 4,
+    });
   });
 });

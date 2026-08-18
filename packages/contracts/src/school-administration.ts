@@ -8,7 +8,7 @@ export const schoolAdministrationAssignableRoleCodes = [
 export type SchoolAdministrationAssignableRoleCode =
   (typeof schoolAdministrationAssignableRoleCodes)[number];
 
-export type SchoolAdministrationMembershipStatus = 'ACTIVE' | 'SUSPENDED';
+export type SchoolAdministrationMembershipStatus = 'ACTIVE' | 'SUSPENDED' | 'ENDED';
 export type SchoolAdministrationSubjectGroupStatus = 'ACTIVE' | 'ARCHIVED';
 
 export interface SchoolAdministrationSchoolUnit {
@@ -33,6 +33,7 @@ export interface SchoolAdministrationSubjectGroup {
 export interface SchoolAdministrationMember {
   readonly membershipId: string;
   readonly membershipRevision: number;
+  readonly userRevision: number;
   readonly userId: string;
   readonly email: string;
   readonly displayName: string;
@@ -54,6 +55,17 @@ export interface CreateSchoolAdministrationMemberRequest {
   readonly password: string;
   readonly roleCodes: readonly SchoolAdministrationAssignableRoleCode[];
   readonly subjectGroupId?: string | null;
+}
+
+export interface UpdateSchoolAdministrationMemberIdentityRequest {
+  readonly email: string;
+  readonly displayName: string;
+  readonly expectedUserRevision: number;
+}
+
+export interface ResetSchoolAdministrationMemberPasswordRequest {
+  readonly newPassword: string;
+  readonly confirmPassword: string;
 }
 
 export interface UpdateSchoolAdministrationMembershipStatusRequest {

@@ -3,10 +3,12 @@ import type {
   CreateSchoolAdministrationMemberRequest,
   CreateSchoolAdministrationSubjectGroupRequest,
   ReplaceSchoolAdministrationMemberRolesRequest,
+  ResetSchoolAdministrationMemberPasswordRequest,
   SchoolAdministrationMember,
   SchoolAdministrationRole,
   SchoolAdministrationSubjectGroup,
   SchoolAdministrationWorkspace,
+  UpdateSchoolAdministrationMemberIdentityRequest,
   UpdateSchoolAdministrationMembershipStatusRequest,
   UpdateSchoolAdministrationSubjectGroupRequest,
 } from '@teaching-plan-ai/contracts';
@@ -50,7 +52,11 @@ function isMember(value: unknown): value is SchoolAdministrationMember {
     !hasString(value, 'displayName') ||
     !Number.isInteger(value['membershipRevision']) ||
     Number(value['membershipRevision']) < 1 ||
-    (value['membershipStatus'] !== 'ACTIVE' && value['membershipStatus'] !== 'SUSPENDED') ||
+    !Number.isInteger(value['userRevision']) ||
+    Number(value['userRevision']) < 1 ||
+    (value['membershipStatus'] !== 'ACTIVE' &&
+      value['membershipStatus'] !== 'SUSPENDED' &&
+      value['membershipStatus'] !== 'ENDED') ||
     !Array.isArray(value['roles'])
   ) {
     return false;
@@ -160,6 +166,40 @@ export function createSchoolAdministrationMember(
     },
     body: JSON.stringify(input),
   });
+}
+
+export function updateSchoolAdministrationMemberIdentity(
+  membershipId: string,
+  input: UpdateSchoolAdministrationMemberIdentityRequest,
+): Promise<SchoolAdministrationWorkspace> {
+  return requestWorkspace(
+    `/api/administration/members/${encodeURIComponent(membershipId)}/identity`,
+    {
+      method: 'PATCH',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+    },
+  );
+}
+
+export function resetSchoolAdministrationMemberPassword(
+  membershipId: string,
+  input: ResetSchoolAdministrationMemberPasswordRequest,
+): Promise<SchoolAdministrationWorkspace> {
+  return requestWorkspace(
+    `/api/administration/members/${encodeURIComponent(membershipId)}/reset-password`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+    },
+  );
 }
 
 export function updateSchoolAdministrationMembershipStatus(

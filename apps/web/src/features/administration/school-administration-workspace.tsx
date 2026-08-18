@@ -15,7 +15,9 @@ import {
   createSchoolAdministrationSubjectGroup,
   getSchoolAdministrationWorkspace,
   replaceSchoolAdministrationMemberRoles,
+  resetSchoolAdministrationMemberPassword,
   SchoolAdministrationRequestError,
+  updateSchoolAdministrationMemberIdentity,
   updateSchoolAdministrationMembershipStatus,
   updateSchoolAdministrationSubjectGroup,
 } from './school-administration-client';
@@ -110,9 +112,9 @@ export function SchoolAdministrationWorkspace() {
     action: string,
     operation: () => Promise<SchoolAdministrationWorkspaceData>,
     successMessage: string,
-  ) {
+  ): Promise<boolean> {
     if (busyAction !== null) {
-      return;
+      return false;
     }
 
     setBusyAction(action);
@@ -121,13 +123,14 @@ export function SchoolAdministrationWorkspace() {
 
     try {
       applyWorkspace(await operation(), successMessage);
+      return true;
     } catch (error: unknown) {
       setActionError(getErrorMessage(error));
+      return false;
     } finally {
       setBusyAction(null);
     }
   }
-
   function handleCreateSubjectGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -178,6 +181,59 @@ export function SchoolAdministrationWorkspace() {
       'Đã tạo tài khoản và membership trong trường.',
     ).then(() => {
       form.reset();
+    });
+  }
+
+  function handleUpdateMemberIdentity(
+    member: SchoolAdministrationMember,
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const email = readString(formData, 'email').trim();
+    const displayName = readString(formData, 'displayName').trim();
+
+    void runMutation(
+      `member-identity:${member.membershipId}`,
+      () =>
+        updateSchoolAdministrationMemberIdentity(member.membershipId, {
+          email,
+          displayName,
+          expectedUserRevision: member.userRevision,
+        }),
+      'Đã cập nhật họ tên và email của tài khoản.',
+    );
+  }
+
+  function handleResetMemberPassword(
+    member: SchoolAdministrationMember,
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const newPassword = readString(formData, 'newPassword');
+    const confirmPassword = readString(formData, 'confirmPassword');
+
+    if (newPassword !== confirmPassword) {
+      setActionError('Xác nhận mật khẩu mới không khớp.');
+      return;
+    }
+
+    void runMutation(
+      `member-password:${member.membershipId}`,
+      () =>
+        resetSchoolAdministrationMemberPassword(member.membershipId, {
+          newPassword,
+          confirmPassword,
+        }),
+      'Đã đặt lại mật khẩu và thu hồi toàn bộ phiên đăng nhập của tài khoản.',
+    ).then((succeeded) => {
+      if (succeeded) {
+        form.reset();
+      }
     });
   }
 
@@ -511,12 +567,17 @@ export function SchoolAdministrationWorkspace() {
                               'rounded-full border px-2.5 py-1 text-[10px] font-bold',
                               member.membershipStatus === 'ACTIVE'
                                 ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                : 'border-amber-200 bg-amber-50 text-amber-700',
+                                : member.membershipStatus === 'SUSPENDED'
+                                  ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                  : 'border-slate-300 bg-slate-100 text-slate-600',
                             ].join(' ')}
                           >
-                            {member.membershipStatus === 'ACTIVE' ? 'Đang hoạt động' : 'Tạm khóa'}
+                            {member.membershipStatus === 'ACTIVE'
+                              ? 'Đang hoạt động'
+                              : member.membershipStatus === 'SUSPENDED'
+                                ? 'Tạm khóa'
+                                : 'Đã lưu trữ'}
                           </span>
-
                           {member.roles.map((role) => (
                             <span
                               key={role.id}
@@ -535,34 +596,175 @@ export function SchoolAdministrationWorkspace() {
                       </div>
 
                       {!systemAdmin && (
-                        <button
-                          type="button"
-                          disabled={busyAction !== null}
-                          onClick={() => {
-                            void runMutation(
-                              `member-status:${member.membershipId}`,
-                              () =>
-                                updateSchoolAdministrationMembershipStatus(member.membershipId, {
-                                  status:
-                                    member.membershipStatus === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE',
-                                  expectedRevision: member.membershipRevision,
-                                }),
-                              member.membershipStatus === 'ACTIVE'
-                                ? 'Đã tạm khóa quyền truy cập trường của tài khoản.'
-                                : 'Đã kích hoạt lại quyền truy cập trường của tài khoản.',
-                            );
-                          }}
-                          className="w-fit rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-50"
-                        >
-                          {member.membershipStatus === 'ACTIVE' ? 'Tạm khóa' : 'Kích hoạt'}
-                        </button>
+                        <div className="flex flex-wrap gap-2">
+                          {member.membershipStatus === 'ENDED' ? (
+                            <button
+                              type="button"
+                              disabled={busyAction !== null}
+                              onClick={() => {
+                                void runMutation(
+                                  `member-restore:${member.membershipId}`,
+                                  () =>
+                                    updateSchoolAdministrationMembershipStatus(member.membershipId, {
+                                      status: 'ACTIVE',
+                                      expectedRevision: member.membershipRevision,
+                                    }),
+                                  'Đã khôi phục membership của tài khoản trong trường.',
+                                );
+                              }}
+                              className="w-fit rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 disabled:opacity-50"
+                            >
+                              Khôi phục
+                            </button>
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                disabled={busyAction !== null}
+                                onClick={() => {
+                                  void runMutation(
+                                    `member-status:${member.membershipId}`,
+                                    () =>
+                                      updateSchoolAdministrationMembershipStatus(member.membershipId, {
+                                        status:
+                                          member.membershipStatus === 'ACTIVE'
+                                            ? 'SUSPENDED'
+                                            : 'ACTIVE',
+                                        expectedRevision: member.membershipRevision,
+                                      }),
+                                    member.membershipStatus === 'ACTIVE'
+                                      ? 'Đã tạm khóa quyền truy cập trường và thu hồi phiên đăng nhập của tài khoản.'
+                                      : 'Đã kích hoạt lại quyền truy cập trường của tài khoản.',
+                                  );
+                                }}
+                                className="w-fit rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-50"
+                              >
+                                {member.membershipStatus === 'ACTIVE' ? 'Tạm khóa' : 'Kích hoạt'}
+                              </button>
+
+                              <button
+                                type="button"
+                                disabled={busyAction !== null}
+                                onClick={() => {
+                                  if (
+                                    !window.confirm(
+                                      `Lưu trữ ${member.displayName} khỏi danh sách thành viên đang sử dụng? Tài khoản không bị xóa vật lý và có thể khôi phục sau.`,
+                                    )
+                                  ) {
+                                    return;
+                                  }
+
+                                  void runMutation(
+                                    `member-archive:${member.membershipId}`,
+                                    () =>
+                                      updateSchoolAdministrationMembershipStatus(member.membershipId, {
+                                        status: 'ENDED',
+                                        expectedRevision: member.membershipRevision,
+                                      }),
+                                    'Đã lưu trữ membership và thu hồi phiên đăng nhập của tài khoản.',
+                                  );
+                                }}
+                                className="w-fit rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50"
+                              >
+                                Lưu trữ
+                              </button>
+                            </>
+                          )}
+                        </div>
                       )}
                     </div>
 
+                    <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                      <form
+                        key={`identity:${member.membershipId}:${member.userRevision}`}
+                        className="rounded-2xl border border-slate-200 bg-white p-4"
+                        onSubmit={(event) => handleUpdateMemberIdentity(member, event)}
+                      >
+                        <p className="text-xs font-bold text-slate-600">Thông tin tài khoản</p>
+                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                          <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                            Họ và tên
+                            <input
+                              name="displayName"
+                              defaultValue={member.displayName}
+                              maxLength={255}
+                              required
+                              disabled={busyAction !== null}
+                              className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                            />
+                          </label>
+                          <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                            Email
+                            <input
+                              name="email"
+                              type="email"
+                              defaultValue={member.email}
+                              maxLength={320}
+                              required
+                              disabled={busyAction !== null}
+                              className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                            />
+                          </label>
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={busyAction !== null}
+                          className="mt-3 rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                        >
+                          Lưu thông tin
+                        </button>
+                      </form>
+
+                      {!systemAdmin && member.membershipStatus !== 'ENDED' && (
+                        <form
+                          className="rounded-2xl border border-slate-200 bg-white p-4"
+                          onSubmit={(event) => handleResetMemberPassword(member, event)}
+                        >
+                          <p className="text-xs font-bold text-slate-600">Đặt lại mật khẩu</p>
+                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                              Mật khẩu mới
+                              <input
+                                name="newPassword"
+                                type="password"
+                                minLength={8}
+                                required
+                                autoComplete="new-password"
+                                disabled={busyAction !== null}
+                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                              />
+                            </label>
+                            <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                              Xác nhận mật khẩu
+                              <input
+                                name="confirmPassword"
+                                type="password"
+                                minLength={8}
+                                required
+                                autoComplete="new-password"
+                                disabled={busyAction !== null}
+                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                              />
+                            </label>
+                          </div>
+                          <button
+                            type="submit"
+                            disabled={busyAction !== null}
+                            className="mt-3 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                          >
+                            Đặt lại mật khẩu
+                          </button>
+                        </form>
+                      )}
+                    </div>
                     {systemAdmin ? (
                       <p className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-700">
                         Membership Quản trị hệ thống được bảo vệ: màn hình này không thay đổi vai trò
                         hệ thống hoặc tự khóa tài khoản quản trị đang dùng.
+                      </p>
+                    ) : member.membershipStatus === 'ENDED' ? (
+                      <p className="mt-4 rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 text-xs leading-5 text-slate-600">
+                        Membership đã được lưu trữ. Hãy khôi phục trước khi thay đổi vai trò hoặc tổ chuyên môn.
                       </p>
                     ) : (
                       <div className="mt-4 grid gap-3 lg:grid-cols-2">

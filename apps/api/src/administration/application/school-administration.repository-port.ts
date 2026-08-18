@@ -33,6 +33,7 @@ export type SchoolAdministrationMutationResult =
   | { readonly kind: 'NOT_FOUND' }
   | { readonly kind: 'STALE' }
   | { readonly kind: 'CONFLICT' }
+  | { readonly kind: 'IDENTITY_SHARED' }
   | { readonly kind: 'ROLE_CATALOG_INVALID' }
   | { readonly kind: 'SUBJECT_GROUP_NOT_FOUND' };
 
@@ -42,6 +43,20 @@ export interface SchoolAdministrationRepository {
   createMember(
     input: CreateSchoolAdministrationMemberInput,
   ): Promise<CreateSchoolAdministrationMemberResult>;
+
+  updateMemberIdentity(input: {
+    readonly schoolUnitId: string;
+    readonly membershipId: string;
+    readonly email: string;
+    readonly displayName: string;
+    readonly expectedUserRevision: number;
+  }): Promise<SchoolAdministrationMutationResult>;
+
+  resetMemberPassword(input: {
+    readonly schoolUnitId: string;
+    readonly membershipId: string;
+    readonly passwordHash: string;
+  }): Promise<SchoolAdministrationMutationResult>;
 
   updateMembershipStatus(input: {
     readonly schoolUnitId: string;
