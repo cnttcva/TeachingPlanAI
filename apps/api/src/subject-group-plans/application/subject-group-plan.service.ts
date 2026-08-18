@@ -15,6 +15,7 @@ import {
 } from '../../current-context/application/current-context.service';
 import type { CurrentContextService } from '../../current-context/application/current-context.service';
 import type { SubjectGroupPlanRepository } from './subject-group-plan.repository-port';
+import { subjectGroupPlanPl1RequirementKnowledgeCards } from './subject-group-plan-pl1-requirement-knowledge-catalog';
 import { matchSubjectGroupPlanPl1RequirementKnowledge } from './subject-group-plan-pl1-requirement-knowledge';
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -638,11 +639,71 @@ export class SubjectGroupPlanService {
       }),
     );
 
+    const taxonomyDocuments = structuredContent.documents.map(
+      (document, documentIndex) => {
+        const topics = new Map<
+          string,
+          {
+            readonly topicCode: string;
+            readonly topicName: string;
+            readonly contents: {
+              readonly knowledgeCardId: string;
+              readonly contentName: string;
+              readonly suggestedRequirements: readonly string[];
+              readonly source: {
+                readonly title: string;
+                readonly legalBasis: string;
+                readonly sourceFile: string;
+                readonly pageFrom: number;
+                readonly pageTo: number;
+              };
+            }[];
+          }
+        >();
+
+        for (const card of subjectGroupPlanPl1RequirementKnowledgeCards) {
+          if (
+            card.subjectName !== document.subjectName ||
+            card.gradeLevel !== document.gradeLevel
+          ) {
+            continue;
+          }
+
+          const topicKey = `${card.topicCode}::${card.topicName}`;
+          let topic = topics.get(topicKey);
+
+          if (topic === undefined) {
+            topic = {
+              topicCode: card.topicCode,
+              topicName: card.topicName,
+              contents: [],
+            };
+            topics.set(topicKey, topic);
+          }
+
+          topic.contents.push({
+            knowledgeCardId: card.id,
+            contentName: card.contentName,
+            suggestedRequirements: card.suggestedRequirements,
+            source: card.source,
+          });
+        }
+
+        return {
+          documentIndex,
+          subjectName: document.subjectName,
+          gradeLevel: document.gradeLevel,
+          topics: [...topics.values()],
+        };
+      },
+    );
+
     return {
       subjectGroupPlanId: snapshot.subjectGroupPlanId,
       planRevision: snapshot.planRevision,
       planStatus: snapshot.planStatus,
       documents,
+      taxonomyDocuments,
     };
   }
   async updateStructuredContent(

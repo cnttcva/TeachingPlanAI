@@ -385,6 +385,24 @@ describe('SubjectGroupPlanService', () => {
       ],
     });
 
+    expect(result.taxonomyDocuments).toEqual([
+      expect.objectContaining({
+        documentIndex: 0,
+        subjectName: 'Tin học',
+        gradeLevel: 6,
+        topics: expect.arrayContaining([
+          expect.objectContaining({
+            topicCode: 'A',
+            contents: expect.arrayContaining([
+              expect.objectContaining({
+                knowledgeCardId: 'TH6-A1',
+              }),
+            ]),
+          }),
+        ]),
+      }),
+    ]);
+
     expect(harness.readStructuredContent).toHaveBeenCalledWith({
       schoolUnitId: principal.schoolUnitId,
       actorMembershipId: principal.schoolUnitMembershipId,

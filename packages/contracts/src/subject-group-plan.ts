@@ -142,6 +142,7 @@ export interface SubjectGroupPlanPl1RequirementSuggestionsSnapshot {
   readonly planRevision: number;
   readonly planStatus: SubjectGroupPlanStatus;
   readonly documents: readonly SubjectGroupPlanPl1DocumentRequirementSuggestions[];
+  readonly taxonomyDocuments: readonly SubjectGroupPlanPl1RequirementTaxonomyDocument[];
 }
 
 export interface SubjectGroupPlanPl1RequirementTaxonomyContent {

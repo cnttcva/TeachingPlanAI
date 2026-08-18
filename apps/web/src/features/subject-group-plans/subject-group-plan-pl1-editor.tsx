@@ -101,6 +101,9 @@ type Pl1MatchedRequirementSuggestion = Extract<
   { readonly status: 'MATCHED' }
 >;
 
+type Pl1RequirementTaxonomyDocument =
+  SubjectGroupPlanPl1RequirementSuggestionsSnapshot['taxonomyDocuments'][number];
+
 type RequirementSuggestionResolution =
   | {
       readonly status: 'MATCHED';
@@ -361,6 +364,50 @@ function requirementReviewKey(
   distributionIndex: number,
 ): string {
   return `${documentIndex}:${distributionIndex}`;
+}
+
+const explicitEnglishSkillTopics = [
+  { topicCode: 'L', pattern: /\blistening\b/iu },
+  { topicCode: 'S', pattern: /\b(?:speaking|pronunciation)\b/iu },
+  { topicCode: 'R', pattern: /\breading\b/iu },
+  { topicCode: 'W', pattern: /\bwriting\b/iu },
+] as const;
+
+function resolveExplicitEnglishSkillTopicCodes(
+  subjectName: string,
+  lessonName: string,
+): readonly string[] {
+  if (subjectName !== 'Tiếng Anh') {
+    return [];
+  }
+
+  return explicitEnglishSkillTopics
+    .filter(({ pattern }) => pattern.test(lessonName))
+    .map(({ topicCode }) => topicCode);
+}
+
+function resolveRequirementTaxonomyDocument(
+  snapshot: SubjectGroupPlanPl1RequirementSuggestionsSnapshot,
+  persistedPlanRevision: number | null,
+  planId: string,
+  document: Pl1Document,
+  documentIndex: number,
+): Pl1RequirementTaxonomyDocument | null {
+  if (
+    snapshot.subjectGroupPlanId !== planId ||
+    snapshot.planRevision !== persistedPlanRevision
+  ) {
+    return null;
+  }
+
+  const matches = snapshot.taxonomyDocuments.filter(
+    (candidate) =>
+      candidate.documentIndex === documentIndex &&
+      candidate.subjectName === document.subjectName &&
+      candidate.gradeLevel === document.gradeLevel,
+  );
+
+  return matches.length === 1 ? (matches[0] ?? null) : null;
 }
 
 function resolveRequirementSuggestion(
@@ -675,6 +722,44 @@ function SubjectGroupPlanPl1EditorStateful({
           : candidate,
       ),
     }));
+  }
+
+  function handleAppendRequirementKnowledgeCard(
+    documentIndex: number,
+    distributionIndex: number,
+    suggestedRequirements: readonly string[],
+  ) {
+    if (!editable || suggestedRequirements.length === 0) {
+      return;
+    }
+
+    const item = content.documents[documentIndex]?.distribution[distributionIndex];
+
+    if (item === undefined) {
+      return;
+    }
+
+    const mergedRequirements = [...item.requirements];
+
+    for (const requirement of suggestedRequirements) {
+      if (!mergedRequirements.includes(requirement)) {
+        mergedRequirements.push(requirement);
+      }
+    }
+
+    if (mergedRequirements.length === item.requirements.length) {
+      return;
+    }
+
+    replaceDistributionRequirements(
+      documentIndex,
+      distributionIndex,
+      mergedRequirements,
+    );
+
+    setRequirementReviewState(documentIndex, distributionIndex, {
+      status: 'manual',
+    });
   }
 
   function handleAcceptRequirementSuggestion(
@@ -1839,6 +1924,34 @@ function SubjectGroupPlanPl1EditorStateful({
                               )
                             : null;
 
+                        const taxonomyDocument =
+                          requirementSuggestionState.status === 'ready'
+                            ? resolveRequirementTaxonomyDocument(
+                                requirementSuggestionState.snapshot,
+                                persistedPlanRevision,
+                                plan.id,
+                                document,
+                                documentIndex,
+                              )
+                            : null;
+
+                        const explicitEnglishSkillTopicCodes =
+                          resolveExplicitEnglishSkillTopicCodes(
+                            document.subjectName,
+                            item.lessonName,
+                          );
+
+                        const taxonomyTopics =
+                          taxonomyDocument === null
+                            ? []
+                            : explicitEnglishSkillTopicCodes.length > 0
+                              ? taxonomyDocument.topics.filter((topic) =>
+                                  explicitEnglishSkillTopicCodes.includes(
+                                    topic.topicCode,
+                                  ),
+                                )
+                              : taxonomyDocument.topics;
+
                         const editingRequirements =
                           reviewState?.status === 'editing'
                             ? textToRequirements(
@@ -1940,10 +2053,108 @@ function SubjectGroupPlanPl1EditorStateful({
 
                               {suggestionResolution?.status ===
                                 'NO_MATCH' && (
-                                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-500">
-                                  Kho tri thức chưa có gợi ý Yêu cầu
-                                  cần đạt khớp chính xác với bài học
-                                  này.
+                                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">
+                                  <p>
+                                    Kho tri thức chưa có gợi ý Yêu cầu cần đạt
+                                    khớp chính xác với bài học này. Hệ thống
+                                    không tự suy đoán từ tên bài.
+                                  </p>
+
+                                  {taxonomyTopics.length > 0 && (
+                                    <details className="mt-2 rounded-lg border border-indigo-100 bg-white p-2">
+                                      <summary className="cursor-pointer font-bold text-indigo-700">
+                                        {explicitEnglishSkillTopicCodes.length > 0
+                                          ? 'Chọn YCCD theo kỹ năng ghi rõ trong tên bài'
+                                          : 'Chọn từ kho tri thức đúng môn/khối'}
+                                      </summary>
+
+                                      {explicitEnglishSkillTopicCodes.length > 0 && (
+                                        <p className="mt-2 text-[11px] font-semibold text-indigo-700">
+                                          Đã lọc theo kỹ năng xuất hiện tường minh trong tên bài;
+                                          hệ thống chưa tự áp dụng YCCD.
+                                        </p>
+                                      )}
+
+                                      <div className="mt-2 space-y-3">
+                                        {taxonomyTopics.map((topic) => (
+                                          <div
+                                            key={`${reviewKey}:taxonomy:${topic.topicCode}:${topic.topicName}`}
+                                            className="rounded-lg border border-slate-100 p-2"
+                                          >
+                                            <p className="font-bold text-slate-800">
+                                              {topic.topicCode} · {topic.topicName}
+                                            </p>
+
+                                            <div className="mt-2 space-y-2">
+                                              {topic.contents.map((candidate) => {
+                                                const alreadyApplied =
+                                                  candidate.suggestedRequirements.every(
+                                                    (requirement) =>
+                                                      item.requirements.includes(
+                                                        requirement,
+                                                      ),
+                                                  );
+
+                                                return (
+                                                  <div
+                                                    key={`${reviewKey}:taxonomy-card:${candidate.knowledgeCardId}`}
+                                                    className="rounded-lg border border-slate-100 bg-slate-50 p-2"
+                                                  >
+                                                    <div className="flex flex-wrap items-start justify-between gap-2">
+                                                      <div>
+                                                        <p className="font-bold text-slate-800">
+                                                          {candidate.knowledgeCardId} ·{' '}
+                                                          {candidate.contentName}
+                                                        </p>
+
+                                                        <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-600">
+                                                          {candidate.suggestedRequirements.map(
+                                                            (
+                                                              requirement,
+                                                              requirementIndex,
+                                                            ) => (
+                                                              <li
+                                                                key={`${reviewKey}:taxonomy-card:${candidate.knowledgeCardId}:requirement:${requirementIndex}`}
+                                                              >
+                                                                {requirement}
+                                                              </li>
+                                                            ),
+                                                          )}
+                                                        </ul>
+                                                      </div>
+
+                                                      <button
+                                                        type="button"
+                                                        disabled={!editable || alreadyApplied}
+                                                        onClick={() => {
+                                                          handleAppendRequirementKnowledgeCard(
+                                                            documentIndex,
+                                                            itemIndex,
+                                                            candidate.suggestedRequirements,
+                                                          );
+                                                        }}
+                                                        className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                                      >
+                                                        {alreadyApplied
+                                                          ? 'Đã thêm'
+                                                          : 'Thêm YCCD'}
+                                                      </button>
+                                                    </div>
+
+                                                    <p className="mt-2 text-[11px] text-slate-500">
+                                                      Nguồn: {candidate.source.title} · trang{' '}
+                                                      {candidate.source.pageFrom}–
+                                                      {candidate.source.pageTo}
+                                                    </p>
+                                                  </div>
+                                                );
+                                              })}
+                                            </div>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </details>
+                                  )}
                                 </div>
                               )}
 

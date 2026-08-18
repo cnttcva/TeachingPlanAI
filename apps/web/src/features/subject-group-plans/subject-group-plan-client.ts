@@ -177,6 +177,57 @@ function isPl1RequirementSuggestionSource(value: unknown): boolean {
   );
 }
 
+function isPl1RequirementTaxonomyContent(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['knowledgeCardId'] === 'string' &&
+    typeof value['contentName'] === 'string' &&
+    isStringArray(value['suggestedRequirements']) &&
+    isPl1RequirementSuggestionSource(value['source'])
+  );
+}
+
+function isPl1RequirementTaxonomyTopic(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const contents = value['contents'];
+
+  return (
+    typeof value['topicCode'] === 'string' &&
+    typeof value['topicName'] === 'string' &&
+    Array.isArray(contents) &&
+    contents.every(isPl1RequirementTaxonomyContent)
+  );
+}
+
+function isPl1RequirementTaxonomyDocument(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  const documentIndex = value['documentIndex'];
+  const gradeLevel = value['gradeLevel'];
+  const topics = value['topics'];
+
+  return (
+    typeof documentIndex === 'number' &&
+    Number.isSafeInteger(documentIndex) &&
+    documentIndex >= 0 &&
+    typeof value['subjectName'] === 'string' &&
+    typeof gradeLevel === 'number' &&
+    Number.isSafeInteger(gradeLevel) &&
+    gradeLevel >= 1 &&
+    gradeLevel <= 12 &&
+    Array.isArray(topics) &&
+    topics.every(isPl1RequirementTaxonomyTopic)
+  );
+}
+
 function isPl1DistributionRequirementSuggestion(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
@@ -249,6 +300,7 @@ function isSubjectGroupPlanPl1RequirementSuggestionsSnapshot(
 
   const planRevision = value['planRevision'];
   const documents = value['documents'];
+  const taxonomyDocuments = value['taxonomyDocuments'];
 
   return (
     typeof value['subjectGroupPlanId'] === 'string' &&
@@ -257,7 +309,9 @@ function isSubjectGroupPlanPl1RequirementSuggestionsSnapshot(
     planRevision >= 1 &&
     isPlanStatus(value['planStatus']) &&
     Array.isArray(documents) &&
-    documents.every(isPl1DocumentRequirementSuggestions)
+    documents.every(isPl1DocumentRequirementSuggestions) &&
+    Array.isArray(taxonomyDocuments) &&
+    taxonomyDocuments.every(isPl1RequirementTaxonomyDocument)
   );
 }
 
