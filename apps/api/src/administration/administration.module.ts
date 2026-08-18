@@ -4,13 +4,15 @@ import { AuthenticationModule } from '../authentication/authentication.module';
 import { CurrentContextService } from '../current-context/application/current-context.service';
 import { CurrentContextModule } from '../current-context/current-context.module';
 import { DatabaseModule } from '../infrastructure/database/database.module';
+import { SchoolAdministrationMemberImportService } from './application/school-administration-member-import.service';
 import { SchoolAdministrationService } from './application/school-administration.service';
 import { DrizzleSchoolAdministrationRepository } from './infrastructure/drizzle-school-administration.repository';
 import { SchoolAdministrationController } from './presentation/school-administration.controller';
+import { SchoolAdministrationMemberImportController } from './presentation/school-administration-member-import.controller';
 
 @Module({
   imports: [AuthenticationModule, CurrentContextModule, DatabaseModule],
-  controllers: [SchoolAdministrationController],
+  controllers: [SchoolAdministrationController, SchoolAdministrationMemberImportController],
   providers: [
     DrizzleSchoolAdministrationRepository,
     {
@@ -21,6 +23,15 @@ import { SchoolAdministrationController } from './presentation/school-administra
         currentContextService: CurrentContextService,
       ): SchoolAdministrationService =>
         new SchoolAdministrationService(repository, currentContextService),
+    },
+    {
+      provide: SchoolAdministrationMemberImportService,
+      inject: [DrizzleSchoolAdministrationRepository, CurrentContextService],
+      useFactory: (
+        repository: DrizzleSchoolAdministrationRepository,
+        currentContextService: CurrentContextService,
+      ): SchoolAdministrationMemberImportService =>
+        new SchoolAdministrationMemberImportService(repository, currentContextService),
     },
   ],
 })

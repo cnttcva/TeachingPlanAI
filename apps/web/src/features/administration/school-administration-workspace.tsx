@@ -21,6 +21,7 @@ import {
   updateSchoolAdministrationMembershipStatus,
   updateSchoolAdministrationSubjectGroup,
 } from './school-administration-client';
+import { SchoolAdministrationMemberImportPanel } from './school-administration-member-import';
 
 type WorkspaceState =
   | { readonly status: 'loading' }
@@ -96,6 +97,10 @@ export function SchoolAdministrationWorkspace() {
         message: getErrorMessage(error),
       });
     }
+  }, []);
+  const refreshWorkspaceSilently = useCallback(async () => {
+    const data = await getSchoolAdministrationWorkspace();
+    setState({ status: 'ready', data });
   }, []);
 
   useEffect(() => {
@@ -518,6 +523,11 @@ export function SchoolAdministrationWorkspace() {
               </form>
             </article>
           </section>
+
+          <SchoolAdministrationMemberImportPanel
+            disabled={busyAction !== null}
+            onImported={refreshWorkspaceSilently}
+          />
 
           <section className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">

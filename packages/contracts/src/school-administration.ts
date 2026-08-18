@@ -90,3 +90,59 @@ export interface UpdateSchoolAdministrationSubjectGroupRequest {
   readonly name?: string;
   readonly status?: SchoolAdministrationSubjectGroupStatus;
 }
+
+export type SchoolAdministrationMemberImportIssueCode =
+  | 'FILE_INVALID'
+  | 'WORKBOOK_INVALID'
+  | 'SHEET_INVALID'
+  | 'HEADER_INVALID'
+  | 'ROW_LIMIT_EXCEEDED'
+  | 'NO_DATA'
+  | 'ROW_FORMAT_INVALID'
+  | 'DISPLAY_NAME_INVALID'
+  | 'EMAIL_INVALID'
+  | 'EMAIL_DUPLICATE'
+  | 'EMAIL_EXISTS'
+  | 'ROLE_INVALID'
+  | 'SUBJECT_GROUP_REQUIRED'
+  | 'SUBJECT_GROUP_NOT_FOUND';
+
+export interface SchoolAdministrationMemberImportIssue {
+  readonly code: SchoolAdministrationMemberImportIssueCode;
+  readonly message: string;
+}
+
+export interface SchoolAdministrationMemberImportPreviewRow {
+  readonly rowNumber: number;
+  readonly displayName: string;
+  readonly email: string;
+  readonly roleCodes: readonly SchoolAdministrationAssignableRoleCode[];
+  readonly subjectGroupName: string;
+  readonly issues: readonly SchoolAdministrationMemberImportIssue[];
+}
+
+export interface SchoolAdministrationMemberImportPreview {
+  readonly totalRows: number;
+  readonly validRows: number;
+  readonly invalidRows: number;
+  readonly canImport: boolean;
+  readonly issues: readonly SchoolAdministrationMemberImportIssue[];
+  readonly rows: readonly SchoolAdministrationMemberImportPreviewRow[];
+}
+
+export interface SchoolAdministrationMemberImportCredential {
+  readonly displayName: string;
+  readonly email: string;
+  readonly temporaryPassword: string;
+}
+
+export interface SchoolAdministrationMemberImportConfirmResult {
+  readonly importedCount: number;
+  readonly credentials: readonly SchoolAdministrationMemberImportCredential[];
+}
+
+export interface SchoolAdministrationMemberImportTemplate {
+  readonly fileName: string;
+  readonly contentType: string;
+  readonly base64: string;
+}

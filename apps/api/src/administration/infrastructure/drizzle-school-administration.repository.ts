@@ -9,6 +9,8 @@ import {
   assignSchoolAdministrationMemberSubjectGroup,
   createSchoolAdministrationMember,
   createSchoolAdministrationSubjectGroup,
+  importSchoolAdministrationMembers,
+  readExistingSchoolAdministrationUserEmails,
   readSchoolAdministrationWorkspace,
   replaceSchoolAdministrationMemberRoles,
   resetSchoolAdministrationMemberPassword,
@@ -26,6 +28,10 @@ import type {
   SchoolAdministrationRepository,
   SchoolAdministrationRepositorySnapshot,
 } from '../application/school-administration.repository-port';
+import type {
+  ImportSchoolAdministrationMembersInput,
+  ImportSchoolAdministrationMembersResult,
+} from '../application/school-administration-member-import.repository-port';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { DatabaseService } from '../../infrastructure/database/database.service';
 
@@ -105,6 +111,28 @@ export class DrizzleSchoolAdministrationRepository implements SchoolAdministrati
     };
   }
 
+  async findExistingUserEmails(emails: readonly string[]): Promise<readonly string[]> {
+    return await readExistingSchoolAdministrationUserEmails(this.databaseService.database, emails);
+  }
+
+  async importMembers(
+    input: ImportSchoolAdministrationMembersInput,
+  ): Promise<ImportSchoolAdministrationMembersResult> {
+    const result = await importSchoolAdministrationMembers(this.databaseService.database, input);
+
+    switch (result.status) {
+      case 'IMPORTED':
+        return { kind: 'IMPORTED' };
+      case 'EMAIL_EXISTS':
+        return { kind: 'EMAIL_EXISTS', emails: result.emails };
+      case 'ROLE_CATALOG_INVALID':
+        return { kind: 'ROLE_CATALOG_INVALID' };
+      case 'SUBJECT_GROUP_NOT_FOUND':
+        return { kind: 'SUBJECT_GROUP_NOT_FOUND' };
+      case 'CONFLICT':
+        return { kind: 'CONFLICT' };
+    }
+  }
   async createMember(
     input: CreateSchoolAdministrationMemberInput,
   ): Promise<CreateSchoolAdministrationMemberResult> {

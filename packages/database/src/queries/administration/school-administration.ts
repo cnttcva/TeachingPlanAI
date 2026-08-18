@@ -349,6 +349,267 @@ export async function createSchoolAdministrationMember(
   }
 }
 
+export interface ImportSchoolAdministrationMemberDatabaseRow {
+  readonly email: string;
+  readonly displayName: string;
+  readonly passwordHash: string;
+  readonly roleCodes: readonly string[];
+  readonly subjectGroupId: string | null;
+}
+
+export interface ImportSchoolAdministrationMembersDatabaseInput {
+  readonly schoolUnitId: string;
+  readonly members: readonly ImportSchoolAdministrationMemberDatabaseRow[];
+}
+
+export type ImportSchoolAdministrationMembersDatabaseResult =
+  | { readonly status: 'IMPORTED' }
+  | { readonly status: 'EMAIL_EXISTS'; readonly emails: readonly string[] }
+  | { readonly status: 'ROLE_CATALOG_INVALID' }
+  | { readonly status: 'SUBJECT_GROUP_NOT_FOUND' }
+  | { readonly status: 'CONFLICT' };
+
+export async function readExistingSchoolAdministrationUserEmails(
+  database: Database,
+  emails: readonly string[],
+): Promise<readonly string[]> {
+  if (emails.length === 0) {
+    return [];
+  }
+
+  const rows = await database
+    .select({ email: users.email })
+    .from(users)
+    .where(inArray(users.email, [...emails]));
+
+  return rows.map((row) => row.email);
+}
+
+export async function importSchoolAdministrationMembers(
+  database: Database,
+  input: ImportSchoolAdministrationMembersDatabaseInput,
+): Promise<ImportSchoolAdministrationMembersDatabaseResult> {
+  if (
+    input.members.length === 0 ||
+    new Set(input.members.map((member) => member.email)).size !== input.members.length
+  ) {
+    return { status: 'CONFLICT' };
+  }
+
+  try {
+    return await database.transaction(async (transaction) => {
+      const emails = input.members.map((member) => member.email);
+
+      const existingRows = await transaction
+        .select({ email: users.email })
+        .from(users)
+        .where(inArray(users.email, emails));
+
+      if (existingRows.length > 0) {
+        return {
+          status: 'EMAIL_EXISTS',
+          emails: existingRows.map((row) => row.email),
+        } as const;
+      }
+
+      const requestedRoleCodes = [
+        ...new Set(input.members.flatMap((member) => [...member.roleCodes])),
+      ];
+
+      if (
+        requestedRoleCodes.length === 0 ||
+        input.members.some(
+          (member) =>
+            member.roleCodes.length === 0 ||
+            new Set(member.roleCodes).size !== member.roleCodes.length,
+        )
+      ) {
+        return { status: 'ROLE_CATALOG_INVALID' } as const;
+      }
+
+      const roleRows = await transaction
+        .select({
+          id: roles.id,
+          code: roles.code,
+        })
+        .from(roles)
+        .where(
+          and(
+            eq(roles.status, 'ACTIVE'),
+            inArray(roles.code, requestedRoleCodes),
+          ),
+        );
+
+      if (roleRows.length !== requestedRoleCodes.length) {
+        return { status: 'ROLE_CATALOG_INVALID' } as const;
+      }
+
+      const requestedSubjectGroupIds = [
+        ...new Set(
+          input.members
+            .map((member) => member.subjectGroupId)
+            .filter((value): value is string => value !== null),
+        ),
+      ];
+
+      if (requestedSubjectGroupIds.length > 0) {
+        const groupRows = await transaction
+          .select({ id: subjectGroups.id })
+          .from(subjectGroups)
+          .where(
+            and(
+              eq(subjectGroups.schoolUnitId, input.schoolUnitId),
+              eq(subjectGroups.status, 'ACTIVE'),
+              inArray(subjectGroups.id, requestedSubjectGroupIds),
+            ),
+          );
+
+        if (groupRows.length !== requestedSubjectGroupIds.length) {
+          return { status: 'SUBJECT_GROUP_NOT_FOUND' } as const;
+        }
+      }
+
+      const insertedUsers = await transaction
+        .insert(users)
+        .values(
+          input.members.map((member) => ({
+            email: member.email,
+            displayName: member.displayName,
+            status: 'ACTIVE' as const,
+          })),
+        )
+        .returning({
+          id: users.id,
+          email: users.email,
+        });
+
+      if (insertedUsers.length !== input.members.length) {
+        throw new Error('Không tạo đủ user trong batch import.');
+      }
+
+      const userIdByEmail = new Map(insertedUsers.map((row) => [row.email, row.id] as const));
+      const changedAt = new Date();
+
+      await transaction.insert(userCredentials).values(
+        input.members.map((member) => {
+          const userId = userIdByEmail.get(member.email);
+
+          if (userId === undefined) {
+            throw new Error('Không ánh xạ được user vừa tạo trong batch import.');
+          }
+
+          return {
+            userId,
+            passwordHash: member.passwordHash,
+            passwordAlgorithm: 'SCRYPT' as const,
+            status: 'ACTIVE' as const,
+            passwordChangedAt: changedAt,
+          };
+        }),
+      );
+
+      const insertedMemberships = await transaction
+        .insert(schoolUnitMemberships)
+        .values(
+          input.members.map((member) => {
+            const userId = userIdByEmail.get(member.email);
+
+            if (userId === undefined) {
+              throw new Error('Không ánh xạ được user cho school membership.');
+            }
+
+            return {
+              schoolUnitId: input.schoolUnitId,
+              userId,
+              status: 'ACTIVE' as const,
+            };
+          }),
+        )
+        .returning({
+          id: schoolUnitMemberships.id,
+          userId: schoolUnitMemberships.userId,
+        });
+
+      if (insertedMemberships.length !== input.members.length) {
+        throw new Error('Không tạo đủ school membership trong batch import.');
+      }
+
+      const membershipIdByUserId = new Map(
+        insertedMemberships.map((row) => [row.userId, row.id] as const),
+      );
+      const roleIdByCode = new Map(roleRows.map((row) => [row.code, row.id] as const));
+
+      const roleAssignments = input.members.flatMap((member) => {
+        const userId = userIdByEmail.get(member.email);
+
+        if (userId === undefined) {
+          throw new Error('Không ánh xạ được user khi tạo role assignment.');
+        }
+
+        const membershipId = membershipIdByUserId.get(userId);
+
+        if (membershipId === undefined) {
+          throw new Error('Không ánh xạ được membership khi tạo role assignment.');
+        }
+
+        return member.roleCodes.map((roleCode) => {
+          const roleId = roleIdByCode.get(roleCode);
+
+          if (roleId === undefined) {
+            throw new Error('Không ánh xạ được role khi import thành viên.');
+          }
+
+          return {
+            schoolUnitMembershipId: membershipId,
+            roleId,
+            status: 'ACTIVE' as const,
+          };
+        });
+      });
+
+      await transaction.insert(membershipRoleAssignments).values(roleAssignments);
+
+      const subjectGroupAssignments = input.members.flatMap((member) => {
+        if (member.subjectGroupId === null) {
+          return [];
+        }
+
+        const userId = userIdByEmail.get(member.email);
+
+        if (userId === undefined) {
+          throw new Error('Không ánh xạ được user khi gán tổ chuyên môn.');
+        }
+
+        const membershipId = membershipIdByUserId.get(userId);
+
+        if (membershipId === undefined) {
+          throw new Error('Không ánh xạ được membership khi gán tổ chuyên môn.');
+        }
+
+        return [
+          {
+            subjectGroupId: member.subjectGroupId,
+            schoolUnitMembershipId: membershipId,
+            status: 'ACTIVE' as const,
+          },
+        ];
+      });
+
+      if (subjectGroupAssignments.length > 0) {
+        await transaction.insert(subjectGroupMemberships).values(subjectGroupAssignments);
+      }
+
+      return { status: 'IMPORTED' } as const;
+    });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return { status: 'CONFLICT' };
+    }
+
+    throw error;
+  }
+}
+
 export async function updateSchoolAdministrationMemberIdentity(
   database: Database,
   input: {

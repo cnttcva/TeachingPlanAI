@@ -29,6 +29,7 @@
     "@teaching-plan-ai/database": "workspace:*",
     "@teaching-plan-ai/security": "workspace:*",
     "docx": "9.7.1",
+    "exceljs": "4.4.0",
     "mammoth": "^1.12.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
