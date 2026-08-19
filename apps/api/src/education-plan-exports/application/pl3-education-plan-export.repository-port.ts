@@ -30,6 +30,28 @@ export interface Pl3EducationPlanExportReviewSource {
   readonly suggestions: readonly Pl3EducationPlanExportReviewSuggestionSource[];
 }
 
+export interface Pl3EducationPlanExportAiReviewSuggestionSource {
+  readonly candidate: unknown;
+  readonly target: EducationPlanPedagogicalReviewTarget | null;
+
+  readonly integrationSuggestion: string;
+  readonly learningActivity: string;
+  readonly studentAction: string;
+  readonly productEvidence: string;
+  readonly assessmentSuggestion: string;
+  readonly rationale: string;
+  readonly safetyEthicsNote: string | null;
+
+  readonly decision: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+}
+
+export interface Pl3EducationPlanExportAiReviewSource {
+  readonly planRevision: number;
+  readonly status: 'SUGGESTIONS_GENERATED' | 'INSUFFICIENT_BASIS';
+  readonly frameworkVersion: string;
+  readonly suggestions: readonly Pl3EducationPlanExportAiReviewSuggestionSource[];
+}
+
 export interface Pl3EducationPlanExportSource {
   readonly schoolName: string;
   readonly teacherName: string;
@@ -46,7 +68,8 @@ export interface Pl3EducationPlanExportSource {
     readonly structuredContent: EducationPlanStructuredContent | null;
   };
 
-  readonly review: Pl3EducationPlanExportReviewSource | null;
+  readonly digitalReview: Pl3EducationPlanExportReviewSource | null;
+  readonly aiEducationReview: Pl3EducationPlanExportAiReviewSource | null;
 }
 
 export interface Pl3EducationPlanExportRepository {

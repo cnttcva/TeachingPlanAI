@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, jsonb, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
+import { boolean, check, index, integer, jsonb, text, timestamp, uuid, varchar } from 'drizzle-orm/pg-core';
 
 import { schoolUnitMemberships } from '../identity-access/school-unit-membership.js';
 import { schoolUnits } from '../organization/school-unit.js';
@@ -12,6 +12,8 @@ export const pedagogicalReviewRunStatuses = [
 ] as const;
 
 export const pedagogicalSuggestionReviewDecisions = ['PENDING', 'ACCEPTED', 'REJECTED'] as const;
+
+export const pedagogicalIntegrationKinds = ['DIGITAL_COMPETENCY', 'AI_EDUCATION'] as const;
 
 export interface EducationPlanPedagogicalReviewTargetRecord {
   readonly kind: 'PL3_DISTRIBUTION';
@@ -37,15 +39,19 @@ export const educationPlanPedagogicalReviewRuns = reviewSchema.table(
       length: 32,
       enum: pedagogicalReviewRunStatuses,
     }).notNull(),
+    integrationKind: varchar('integration_kind', {
+      length: 32,
+      enum: pedagogicalIntegrationKinds,
+    }).notNull(),
     frameworkVersion: varchar('framework_version', { length: 32 }).notNull(),
     gradeBand: varchar('grade_band', {
       length: 8,
       enum: ['6-7', '8-9'],
-    }).notNull(),
+    }),
     proficiencyLevel: varchar('proficiency_level', {
       length: 8,
       enum: ['TC1', 'TC2'],
-    }).notNull(),
+    }),
     mappingRules: jsonb('mapping_rules').$type<readonly string[]>().notNull(),
     createdAt: timestamp('created_at', {
       withTimezone: true,
@@ -57,16 +63,32 @@ export const educationPlanPedagogicalReviewRuns = reviewSchema.table(
   },
   (table) => [
     index('pedagogical_review_runs_plan_created_idx').on(table.educationPlanId, table.createdAt),
+    index('pedagogical_review_runs_plan_kind_created_idx').on(
+      table.educationPlanId,
+      table.integrationKind,
+      table.createdAt,
+    ),
     index('pedagogical_review_runs_owner_idx').on(table.schoolUnitId, table.ownerMembershipId),
     check('pedagogical_review_runs_plan_revision_positive', sql`${table.planRevision} >= 1`),
     check(
       'pedagogical_review_runs_result_status_valid',
       sql`${table.resultStatus} in ('SUGGESTIONS_GENERATED', 'INSUFFICIENT_BASIS')`,
     ),
-    check('pedagogical_review_runs_grade_band_valid', sql`${table.gradeBand} in ('6-7', '8-9')`),
     check(
-      'pedagogical_review_runs_proficiency_level_valid',
-      sql`${table.proficiencyLevel} in ('TC1', 'TC2')`,
+      'pedagogical_review_runs_integration_kind_valid',
+      sql`${table.integrationKind} in ('DIGITAL_COMPETENCY', 'AI_EDUCATION')`,
+    ),
+    check(
+      'pedagogical_review_runs_domain_context_consistent',
+      sql`(
+        (${table.integrationKind} = 'DIGITAL_COMPETENCY'
+          and ${table.gradeBand} in ('6-7', '8-9')
+          and ${table.proficiencyLevel} in ('TC1', 'TC2'))
+        or
+        (${table.integrationKind} = 'AI_EDUCATION'
+          and ${table.gradeBand} is null
+          and ${table.proficiencyLevel} is null)
+      )`,
     ),
   ],
 );
@@ -83,9 +105,12 @@ export const educationPlanPedagogicalSuggestionReviews = reviewSchema.table(
       .references(() => educationPlans.id, { onDelete: 'cascade' }),
     candidate: jsonb('candidate').$type<Record<string, unknown>>().notNull(),
     target: jsonb('target').$type<EducationPlanPedagogicalReviewTargetRecord>(),
+    legacyTargetMissing: boolean('legacy_target_missing').default(false).notNull(),
     integrationSuggestion: text('integration_suggestion').notNull(),
     learningActivity: text('learning_activity').notNull(),
     studentDigitalAction: text('student_digital_action').notNull(),
+    studentAction: text('student_action').notNull(),
+    safetyEthicsNote: text('safety_ethics_note'),
     productEvidence: text('product_evidence').notNull(),
     assessmentSuggestion: text('assessment_suggestion').notNull(),
     rationale: text('rationale').notNull(),

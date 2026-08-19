@@ -6,6 +6,7 @@ import {
   tinHoc7RequirementKnowledgeCards,
   type SubjectGroupPlanPl1RequirementKnowledgeCard,
 } from './subject-group-plan-pl1-requirement-knowledge';
+import { subjectGroupPlanPl1RequirementKnowledgeCards } from './subject-group-plan-pl1-requirement-knowledge-catalog';
 import {
   tinHoc8RequirementKnowledgeCards,
   tinHoc9RequirementKnowledgeCards,
@@ -3517,6 +3518,7 @@ describe('PL I requirement knowledge collision scope', () => {
     contentName: `Nội dung ${id}`,
     aliases,
     suggestedRequirements: ['Yêu cầu kiểm thử.'],
+    requirementRefs: [`SR-${id}-01`],
     source: {
       title: 'Nguồn kiểm thử',
       legalBasis: 'Căn cứ kiểm thử',
@@ -3557,6 +3559,23 @@ describe('PL I requirement knowledge factory validation', () => {
     ).not.toThrow();
   });
 
+  it('keeps stable requirement refs aligned and globally unique across all 550 cards', () => {
+    const refs = subjectGroupPlanPl1RequirementKnowledgeCards.flatMap(
+      (card) => card.requirementRefs,
+    );
+
+    expect(subjectGroupPlanPl1RequirementKnowledgeCards).toHaveLength(550);
+    expect(new Set(refs).size).toBe(refs.length);
+
+    for (const card of subjectGroupPlanPl1RequirementKnowledgeCards) {
+      expect(card.requirementRefs).toHaveLength(card.suggestedRequirements.length);
+
+      card.requirementRefs.forEach((ref, index) => {
+        expect(ref).toBe(`SR-${card.id}-${String(index + 1).padStart(2, '0')}`);
+      });
+    }
+  });
+
   it('fails closed for invalid future data-pack content', () => {
     const invalidCard: SubjectGroupPlanPl1RequirementKnowledgeCard = {
       id: 'INVALID',
@@ -3567,6 +3586,7 @@ describe('PL I requirement knowledge factory validation', () => {
       contentName: 'Nội dung kiểm thử',
       aliases: [''],
       suggestedRequirements: ['Yêu cầu kiểm thử.'],
+      requirementRefs: ['SR-INVALID-01'],
       source: {
         title: 'Nguồn kiểm thử',
         legalBasis: 'Căn cứ kiểm thử',

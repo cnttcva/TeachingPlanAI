@@ -26,6 +26,8 @@ export interface SubjectGroupPlanPl1RequirementKnowledgeCard {
   readonly contentName: string;
   readonly aliases: readonly string[];
   readonly suggestedRequirements: readonly string[];
+  /** Stable internal references aligned one-to-one with suggestedRequirements. */
+  readonly requirementRefs: readonly string[];
   readonly source: SubjectGroupPlanPl1RequirementKnowledgeSource;
 }
 
@@ -161,6 +163,7 @@ export function validateSubjectGroupPlanPl1RequirementKnowledgeCards(
     subjectGroupPlanPl1RequirementKnowledgeCards,
 ): void {
   const cardIds = new Set<string>();
+  const requirementRefs = new Set<string>();
 
   for (const card of cards) {
     requireKnowledgeValue(card.id, 'id', card.id || '<empty-id>');
@@ -205,6 +208,30 @@ export function validateSubjectGroupPlanPl1RequirementKnowledgeCards(
       requireKnowledgeValue(requirement, 'suggestedRequirement', card.id);
     }
 
+    if (card.requirementRefs.length !== card.suggestedRequirements.length) {
+      throw new Error(
+        `Invalid PL I requirement knowledge card ${card.id}: requirementRefs must align one-to-one with suggestedRequirements.`,
+      );
+    }
+
+    for (const [index, requirementRef] of card.requirementRefs.entries()) {
+      requireKnowledgeValue(requirementRef, 'requirementRef', card.id);
+
+      const expectedRef = `SR-${card.id}-${String(index + 1).padStart(2, '0')}`;
+
+      if (requirementRef !== expectedRef) {
+        throw new Error(
+          `Invalid PL I requirement knowledge card ${card.id}: requirementRef ${requirementRef} must equal ${expectedRef}.`,
+        );
+      }
+
+      if (requirementRefs.has(requirementRef)) {
+        throw new Error(`Duplicate PL I subject requirement ref: ${requirementRef}.`);
+      }
+
+      requirementRefs.add(requirementRef);
+    }
+
     requireKnowledgeValue(card.source.title, 'source.title', card.id);
     requireKnowledgeValue(
       card.source.legalBasis,
@@ -239,6 +266,44 @@ export function validateSubjectGroupPlanPl1RequirementKnowledgeCards(
       `PL I requirement knowledge match-key collision: ${firstCollision.normalizedKey} -> ${firstCollision.cardIds.join(', ')}.`,
     );
   }
+}
+
+export interface SubjectGroupPlanPl1RequirementReference {
+  readonly refId: string;
+  readonly cardId: string;
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly requirementText: string;
+  readonly requirementIndex: number;
+}
+
+export function findSubjectGroupPlanPl1RequirementReference(
+  refId: string,
+): SubjectGroupPlanPl1RequirementReference | null {
+  for (const card of subjectGroupPlanPl1RequirementKnowledgeCards) {
+    const requirementIndex = card.requirementRefs.indexOf(refId);
+
+    if (requirementIndex < 0) {
+      continue;
+    }
+
+    const requirementText = card.suggestedRequirements[requirementIndex];
+
+    if (requirementText === undefined) {
+      return null;
+    }
+
+    return {
+      refId,
+      cardId: card.id,
+      subjectName: card.subjectName,
+      gradeLevel: card.gradeLevel,
+      requirementText,
+      requirementIndex,
+    };
+  }
+
+  return null;
 }
 
 export function matchSubjectGroupPlanPl1RequirementKnowledge(input: {

@@ -14,6 +14,10 @@ import type {
   EducationPlanPedagogicalSuggestionResult,
   EducationPlanPedagogicalReviewRun,
   UpdateEducationPlanPedagogicalSuggestionReviewRequest,
+  EducationPlanAiEducationOpportunityResult,
+  EducationPlanAiEducationReviewRun,
+  GenerateEducationPlanAiEducationSuggestionsRequest,
+  UpdateEducationPlanAiEducationSuggestionReviewRequest,
 } from '@teaching-plan-ai/contracts';
 
 type UnknownRecord = Record<string, unknown>;
@@ -878,6 +882,248 @@ export async function updateEducationPlanPedagogicalReview(
     );
   }
 
+  return payload;
+}
+
+
+function isAiEducationComponentCode(value: unknown): boolean {
+  return value === 'NLa' || value === 'NLb' || value === 'NLc' || value === 'NLd';
+}
+
+function isAiEducationRequirementReference(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    value['frameworkVersion'] === '2422/2026' &&
+    typeof value['gradeLevel'] === 'number' &&
+    [6, 7, 8, 9].includes(value['gradeLevel']) &&
+    isAiEducationComponentCode(value['componentCode']) &&
+    typeof value['componentName'] === 'string' &&
+    typeof value['requirementCode'] === 'string' &&
+    typeof value['requirementText'] === 'string' &&
+    (value['requirementType'] === 'CORE' || value['requirementType'] === 'EXTENDED') &&
+    typeof value['sourceReference'] === 'string' &&
+    typeof value['sourcePageFrom'] === 'number' &&
+    typeof value['sourcePageTo'] === 'number'
+  );
+}
+
+function isAiEducationCandidate(value: unknown): boolean {
+  if (!isRecord(value) || !isRecord(value['basis'])) {
+    return false;
+  }
+
+  return (
+    value['kind'] === 'AI_EDUCATION' &&
+    value['frameworkVersion'] === '2422/2026' &&
+    typeof value['requirementId'] === 'string' &&
+    typeof value['requirementCode'] === 'string' &&
+    typeof value['requirementText'] === 'string' &&
+    isAiEducationComponentCode(value['componentCode']) &&
+    typeof value['componentName'] === 'string' &&
+    typeof value['gradeLevel'] === 'number' &&
+    [6, 7, 8, 9].includes(value['gradeLevel']) &&
+    typeof value['sourceReference'] === 'string' &&
+    typeof value['sourcePageFrom'] === 'number' &&
+    typeof value['sourcePageTo'] === 'number' &&
+    isStringArray(value['basis']['subjectRequirementRefs']) &&
+    isStringArray(value['basis']['contentAnchors']) &&
+    isStringArray(value['basis']['activityAnchors']) &&
+    isStringArray(value['basis']['ruleIds'])
+  );
+}
+
+function isAiEducationOpportunity(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value['mappingRuleId'] === 'string' &&
+    (value['relationType'] === 'DIRECT_APPLICATION' ||
+      value['relationType'] === 'CRITICAL_EVALUATION' ||
+      value['relationType'] === 'RESPONSIBLE_USE' ||
+      value['relationType'] === 'DESIGN_APPLICATION') &&
+    (value['priority'] === 'PRIMARY' || value['priority'] === 'SECONDARY') &&
+    value['target'] !== null &&
+    isEducationPlanPedagogicalReviewTarget(value['target']) &&
+    typeof value['subjectRequirementRef'] === 'string' &&
+    typeof value['subjectRequirementText'] === 'string' &&
+    isAiEducationRequirementReference(value['aiRequirement']) &&
+    value['requiresContextConfirmation'] === true &&
+    typeof value['activityPattern'] === 'string' &&
+    typeof value['evidencePattern'] === 'string'
+  );
+}
+
+function isEducationPlanAiEducationOpportunityResult(
+  value: unknown,
+): value is EducationPlanAiEducationOpportunityResult {
+  if (!isRecord(value) || value['frameworkVersion'] !== '2422/2026') {
+    return false;
+  }
+
+  if (
+    typeof value['planRevision'] !== 'number' ||
+    !Number.isInteger(value['planRevision']) ||
+    !Array.isArray(value['opportunities'])
+  ) {
+    return false;
+  }
+
+  if (value['status'] === 'CANDIDATES_FOUND') {
+    return value['opportunities'].every(isAiEducationOpportunity);
+  }
+
+  if (value['status'] === 'NO_RELEVANT_OPPORTUNITY') {
+    return value['opportunities'].length === 0;
+  }
+
+  return (
+    value['status'] === 'INSUFFICIENT_BASIS' &&
+    value['opportunities'].length === 0 &&
+    (value['reason'] === 'STRUCTURED_CONTENT_REQUIRED' ||
+      value['reason'] === 'CONDITIONS_REQUIRED' ||
+      value['reason'] === 'SUBJECT_GRADE_UNSUPPORTED')
+  );
+}
+
+function isAiEducationSuggestionReview(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    typeof value['id'] === 'string' &&
+    isAiEducationCandidate(value['candidate']) &&
+    isEducationPlanPedagogicalReviewTarget(value['target']) &&
+    typeof value['integrationSuggestion'] === 'string' &&
+    typeof value['learningActivity'] === 'string' &&
+    typeof value['studentAction'] === 'string' &&
+    typeof value['productEvidence'] === 'string' &&
+    typeof value['assessmentSuggestion'] === 'string' &&
+    typeof value['rationale'] === 'string' &&
+    typeof value['safetyEthicsNote'] === 'string' &&
+    isEducationPlanPedagogicalReviewDecision(value['decision']) &&
+    typeof value['revision'] === 'number' &&
+    Number.isInteger(value['revision']) &&
+    value['revision'] >= 1 &&
+    (typeof value['decidedAt'] === 'string' || value['decidedAt'] === null) &&
+    typeof value['createdAt'] === 'string' &&
+    typeof value['updatedAt'] === 'string'
+  );
+}
+
+function isEducationPlanAiEducationReviewRun(value: unknown): value is EducationPlanAiEducationReviewRun {
+  if (!isRecord(value) || !Array.isArray(value['suggestions'])) {
+    return false;
+  }
+
+  return (
+    typeof value['id'] === 'string' &&
+    value['integrationKind'] === 'AI_EDUCATION' &&
+    typeof value['planRevision'] === 'number' &&
+    Number.isInteger(value['planRevision']) &&
+    value['planRevision'] >= 1 &&
+    value['status'] === 'SUGGESTIONS_GENERATED' &&
+    value['frameworkVersion'] === '2422/2026' &&
+    isStringArray(value['mappingRules']) &&
+    typeof value['createdAt'] === 'string' &&
+    value['suggestions'].every(isAiEducationSuggestionReview)
+  );
+}
+
+export async function getEducationPlanAiEducationOpportunities(
+  id: string,
+): Promise<EducationPlanAiEducationOpportunityResult> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/ai-education-opportunities`,
+    {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+  const payload = await readJson(response);
+  if (!response.ok) throw createRequestError(response, payload);
+  if (!isEducationPlanAiEducationOpportunityResult(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_AI_EDUCATION_INVALID_RESPONSE',
+      'Dữ liệu cơ hội tích hợp giáo dục AI nhận được không hợp lệ.',
+    );
+  }
+  return payload;
+}
+
+export async function generateEducationPlanAiEducationSuggestions(
+  id: string,
+  input: GenerateEducationPlanAiEducationSuggestionsRequest,
+): Promise<EducationPlanAiEducationReviewRun> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/ai-education-suggestions`,
+    {
+      method: 'POST',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+  const payload = await readJson(response);
+  if (!response.ok) throw createRequestError(response, payload);
+  if (!isEducationPlanAiEducationReviewRun(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_AI_EDUCATION_INVALID_RESPONSE',
+      'Dữ liệu gợi ý giáo dục AI nhận được không hợp lệ.',
+    );
+  }
+  return payload;
+}
+
+export async function getEducationPlanAiEducationReview(
+  id: string,
+): Promise<EducationPlanAiEducationReviewRun> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/ai-education-suggestion-reviews`,
+    {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+  const payload = await readJson(response);
+  if (!response.ok) throw createRequestError(response, payload);
+  if (!isEducationPlanAiEducationReviewRun(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_AI_EDUCATION_INVALID_RESPONSE',
+      'Dữ liệu rà soát giáo dục AI nhận được không hợp lệ.',
+    );
+  }
+  return payload;
+}
+
+export async function updateEducationPlanAiEducationReview(
+  id: string,
+  reviewId: string,
+  input: UpdateEducationPlanAiEducationSuggestionReviewRequest,
+): Promise<EducationPlanAiEducationReviewRun> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/ai-education-suggestion-reviews/${encodeURIComponent(reviewId)}`,
+    {
+      method: 'PATCH',
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+  const payload = await readJson(response);
+  if (!response.ok) throw createRequestError(response, payload);
+  if (!isEducationPlanAiEducationReviewRun(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_AI_EDUCATION_INVALID_RESPONSE',
+      'Dữ liệu rà soát giáo dục AI sau cập nhật không hợp lệ.',
+    );
+  }
   return payload;
 }
 

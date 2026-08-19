@@ -52,11 +52,20 @@ function toReviewContract(
 function toRunContract(
   value: DatabaseEducationPlanPedagogicalReview,
 ): EducationPlanPedagogicalReviewRun {
+  if (
+    value.run.integrationKind !== 'DIGITAL_COMPETENCY' ||
+    value.run.frameworkVersion !== '1.0' ||
+    (value.run.gradeBand !== '6-7' && value.run.gradeBand !== '8-9') ||
+    (value.run.proficiencyLevel !== 'TC1' && value.run.proficiencyLevel !== 'TC2')
+  ) {
+    throw new Error('Digital Competency pedagogical review run has invalid domain metadata.');
+  }
+
   return {
     id: value.run.id,
     planRevision: value.run.planRevision,
     status: value.run.resultStatus,
-    frameworkVersion: value.run.frameworkVersion as '1.0',
+    frameworkVersion: '1.0',
     gradeBand: value.run.gradeBand,
     proficiencyLevel: value.run.proficiencyLevel,
     mappingRules: value.run.mappingRules,
@@ -129,7 +138,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
     input: PersistEducationPlanPedagogicalReviewInput,
   ): Promise<EducationPlanPedagogicalReviewRepositoryRunResult> {
     const result = await persistEducationPlanPedagogicalReviewRun(this.databaseService.database, {
-      scope: input.scope,
+      scope: { ...input.scope, integrationKind: 'DIGITAL_COMPETENCY' },
       expectedPlan: input.expectedPlan,
       resultStatus: input.result.status,
       frameworkVersion: input.result.frameworkVersion,
@@ -138,9 +147,12 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
       mappingRules: input.result.mappingRules,
       suggestions: input.result.suggestions.map((suggestion) => ({
         candidate: suggestion.candidate as unknown as Record<string, unknown>,
+        target: null,
         integrationSuggestion: suggestion.integrationSuggestion,
         learningActivity: suggestion.learningActivity,
         studentDigitalAction: suggestion.studentDigitalAction,
+        studentAction: suggestion.studentDigitalAction,
+        safetyEthicsNote: null,
         productEvidence: suggestion.productEvidence,
         assessmentSuggestion: suggestion.assessmentSuggestion,
         rationale: suggestion.rationale,
@@ -160,7 +172,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
   ): Promise<EducationPlanPedagogicalReviewRepositoryRunResult> {
     const result = await readLatestEducationPlanPedagogicalReview(
       this.databaseService.database,
-      scope,
+      { ...scope, integrationKind: 'DIGITAL_COMPETENCY' },
     );
 
     if (result.kind !== 'OK') {
@@ -180,10 +192,14 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
       request.action === 'EDIT'
         ? await editEducationPlanPedagogicalSuggestionReview(this.databaseService.database, {
             ...scope,
+            integrationKind: 'DIGITAL_COMPETENCY',
             reviewId,
             integrationSuggestion: request.integrationSuggestion,
             learningActivity: request.learningActivity,
             studentDigitalAction: request.studentDigitalAction,
+            studentAction: request.studentDigitalAction,
+            safetyEthicsNote: null,
+            target: null,
             productEvidence: request.productEvidence,
             assessmentSuggestion: request.assessmentSuggestion,
             rationale: request.rationale,
@@ -191,6 +207,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
           })
         : await decideEducationPlanPedagogicalSuggestionReview(this.databaseService.database, {
             ...scope,
+            integrationKind: 'DIGITAL_COMPETENCY',
             reviewId,
             decision: request.action === 'ACCEPT' ? 'ACCEPTED' : 'REJECTED',
             target: request.action === 'ACCEPT' ? request.target : null,
@@ -210,6 +227,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
   ): Promise<EducationPlanPedagogicalReviewRepositoryFinalizeResult> {
     const result = await finalizeEducationPlanWithPedagogicalReview(this.databaseService.database, {
       ...scope,
+      integrationKind: 'DIGITAL_COMPETENCY',
       finalizedAt: now,
     });
 

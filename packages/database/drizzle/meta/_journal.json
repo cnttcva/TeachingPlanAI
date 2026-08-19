@@ -134,6 +134,20 @@
       "when": 1787057160000,
       "tag": "0018_allow_finalized_education_plan_administrative_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1787122800000,
+      "tag": "0019_generalize_pedagogical_integration_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1787131260000,
+      "tag": "0020_allow_pending_target_with_legacy_compatibility",
+      "breakpoints": true
     }
   ]
 }

@@ -27,6 +27,7 @@ describe('DocxPl3EducationPlanDocumentRenderer', () => {
       electiveTopics: [],
       otherDuties: ['Bồi dưỡng học sinh giỏi'],
       approvedDigitalIntegrations: [],
+      approvedAiEducationIntegrations: [],
       signingPlace: 'Ea Kar',
       signingDateText: 'ngày ... tháng ... năm 2026',
     });
@@ -73,6 +74,7 @@ describe('DocxPl3EducationPlanDocumentRenderer', () => {
           rationale: 'Phù hợp trực tiếp với yêu cầu của bài học.',
         },
       ],
+      approvedAiEducationIntegrations: [],
       signingPlace: '',
       signingDateText: '',
     });
@@ -86,4 +88,56 @@ describe('DocxPl3EducationPlanDocumentRenderer', () => {
     expect(extracted.value).toContain('1.1.TC1a, 1.1.TC1b');
     expect(extracted.value).toContain('Tích hợp thao tác tìm kiếm thông tin số.');
   });
+
+  it('renders accepted AI Education integrations in a separate supplementary section', async () => {
+    const renderer = new DocxPl3EducationPlanDocumentRenderer();
+
+    const bytes = await renderer.render({
+      schoolName: 'Trường THCS Chu Văn An',
+      subjectGroupName: 'Tổ Toán - Tin',
+      teacherName: 'Giáo viên Development',
+      subjectName: 'Tin học',
+      className: '6',
+      academicYear: '2026 - 2027',
+      distribution: [
+        {
+          lessonName: 'Bài 3. Chia sẻ thông tin an toàn',
+          periods: 2,
+          timing: 'Tuần 3',
+          teachingEquipment: 'Phiếu học tập',
+          teachingLocation: 'Lớp học',
+        },
+      ],
+      electiveTopics: [],
+      otherDuties: [],
+      approvedDigitalIntegrations: [],
+      approvedAiEducationIntegrations: [
+        {
+          distributionIndex: 0,
+          lessonName: 'Bài 3. Chia sẻ thông tin an toàn',
+          componentCode: 'NLa',
+          componentName: 'Tư duy lấy con người làm trung tâm',
+          requirementCode: '6.A3.3',
+          requirementText: 'Giải thích được dữ liệu cá nhân là tài sản của mỗi người.',
+          integrationSuggestion: 'Củng cố bảo vệ dữ liệu cá nhân khi sử dụng AI.',
+          learningActivity: 'Phân loại dữ liệu có thể và không thể chia sẻ cho AI.',
+          studentAction: 'Giải thích lựa chọn an toàn.',
+          productEvidence: 'Phiếu phân loại dữ liệu.',
+          assessmentSuggestion: 'Nhận xét quá trình và minh chứng học tập.',
+          rationale: 'Địa chỉ tích hợp đã được giáo viên xác nhận.',
+          safetyEthicsNote: 'Không cung cấp dữ liệu cá nhân thật cho công cụ AI.',
+        },
+      ],
+      signingPlace: 'Ea Kar',
+      signingDateText: 'ngày 19 tháng 8 năm 2026',
+    });
+
+    const extracted = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
+
+    expect(extracted.value).toContain('NỘI DUNG TÍCH HỢP GIÁO DỤC AI ĐÃ ĐƯỢC GIÁO VIÊN DUYỆT');
+    expect(extracted.value).toContain('6.A3.3');
+    expect(extracted.value).toContain('Phiếu phân loại dữ liệu.');
+    expect(extracted.value).toContain('Không cung cấp dữ liệu cá nhân thật cho công cụ AI.');
+  });
+
 });

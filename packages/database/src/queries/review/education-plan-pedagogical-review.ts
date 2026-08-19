@@ -17,20 +17,25 @@ export interface EducationPlanPedagogicalReviewScope {
   readonly educationPlanId: string;
   readonly schoolUnitId: string;
   readonly ownerMembershipId: string;
+  readonly integrationKind: 'DIGITAL_COMPETENCY' | 'AI_EDUCATION';
 }
 
 export interface EducationPlanPedagogicalReviewExpectedPlan {
+  readonly planRevision?: number;
   readonly subjectName: string;
   readonly gradeLevel: number;
-  readonly contentText: string;
+  readonly contentText?: string;
   readonly conditions: EducationPlanConditionsRecord;
 }
 
 export interface PersistEducationPlanPedagogicalSuggestion {
   readonly candidate: Record<string, unknown>;
+  readonly target: EducationPlanPedagogicalReviewTargetRecord | null;
   readonly integrationSuggestion: string;
   readonly learningActivity: string;
   readonly studentDigitalAction: string;
+  readonly studentAction: string;
+  readonly safetyEthicsNote: string | null;
   readonly productEvidence: string;
   readonly assessmentSuggestion: string;
   readonly rationale: string;
@@ -40,9 +45,9 @@ export interface PersistEducationPlanPedagogicalReviewRunInput {
   readonly scope: EducationPlanPedagogicalReviewScope;
   readonly expectedPlan: EducationPlanPedagogicalReviewExpectedPlan;
   readonly resultStatus: 'SUGGESTIONS_GENERATED' | 'INSUFFICIENT_BASIS';
-  readonly frameworkVersion: '1.0';
-  readonly gradeBand: '6-7' | '8-9';
-  readonly proficiencyLevel: 'TC1' | 'TC2';
+  readonly frameworkVersion: string;
+  readonly gradeBand: '6-7' | '8-9' | null;
+  readonly proficiencyLevel: 'TC1' | 'TC2' | null;
   readonly mappingRules: readonly string[];
   readonly suggestions: readonly PersistEducationPlanPedagogicalSuggestion[];
   readonly createdAt: Date;
@@ -53,6 +58,9 @@ export interface EditEducationPlanPedagogicalSuggestionReviewInput extends Educa
   readonly integrationSuggestion: string;
   readonly learningActivity: string;
   readonly studentDigitalAction: string;
+  readonly studentAction: string;
+  readonly safetyEthicsNote: string | null;
+  readonly target: EducationPlanPedagogicalReviewTargetRecord | null;
   readonly productEvidence: string;
   readonly assessmentSuggestion: string;
   readonly rationale: string;
@@ -130,9 +138,10 @@ function expectedPlanMatches(
   expected: EducationPlanPedagogicalReviewExpectedPlan,
 ): boolean {
   return (
+    (expected.planRevision === undefined || plan.revision === expected.planRevision) &&
     plan.subjectName === expected.subjectName &&
     plan.gradeLevel === expected.gradeLevel &&
-    plan.contentText === expected.contentText &&
+    (expected.contentText === undefined || plan.contentText === expected.contentText) &&
     conditionsEqual(plan.conditions, expected.conditions)
   );
 }
@@ -195,6 +204,7 @@ export async function persistEducationPlanPedagogicalReviewRun(
         ownerMembershipId: input.scope.ownerMembershipId,
         planRevision: plan.revision,
         resultStatus: input.resultStatus,
+        integrationKind: input.scope.integrationKind,
         frameworkVersion: input.frameworkVersion,
         gradeBand: input.gradeBand,
         proficiencyLevel: input.proficiencyLevel,
@@ -217,10 +227,12 @@ export async function persistEducationPlanPedagogicalReviewRun(
             reviewRunId: run.id,
             educationPlanId: input.scope.educationPlanId,
             candidate: suggestion.candidate,
-            target: null,
+            target: suggestion.target,
             integrationSuggestion: suggestion.integrationSuggestion,
             learningActivity: suggestion.learningActivity,
             studentDigitalAction: suggestion.studentDigitalAction,
+            studentAction: suggestion.studentAction,
+            safetyEthicsNote: suggestion.safetyEthicsNote,
             productEvidence: suggestion.productEvidence,
             assessmentSuggestion: suggestion.assessmentSuggestion,
             rationale: suggestion.rationale,
@@ -269,6 +281,7 @@ export async function readLatestEducationPlanPedagogicalReview(
         eq(educationPlanPedagogicalReviewRuns.educationPlanId, scope.educationPlanId),
         eq(educationPlanPedagogicalReviewRuns.schoolUnitId, scope.schoolUnitId),
         eq(educationPlanPedagogicalReviewRuns.ownerMembershipId, scope.ownerMembershipId),
+        eq(educationPlanPedagogicalReviewRuns.integrationKind, scope.integrationKind),
       ),
     )
     .orderBy(
@@ -329,6 +342,7 @@ export async function editEducationPlanPedagogicalSuggestionReview(
           eq(educationPlanPedagogicalReviewRuns.educationPlanId, input.educationPlanId),
           eq(educationPlanPedagogicalReviewRuns.schoolUnitId, input.schoolUnitId),
           eq(educationPlanPedagogicalReviewRuns.ownerMembershipId, input.ownerMembershipId),
+          eq(educationPlanPedagogicalReviewRuns.integrationKind, input.integrationKind),
         ),
       )
       .orderBy(
@@ -346,7 +360,10 @@ export async function editEducationPlanPedagogicalSuggestionReview(
     }
 
     const [review] = await transaction
-      .select({ id: educationPlanPedagogicalSuggestionReviews.id })
+      .select({
+        id: educationPlanPedagogicalSuggestionReviews.id,
+        target: educationPlanPedagogicalSuggestionReviews.target,
+      })
       .from(educationPlanPedagogicalSuggestionReviews)
       .where(
         and(
@@ -367,10 +384,12 @@ export async function editEducationPlanPedagogicalSuggestionReview(
         integrationSuggestion: input.integrationSuggestion,
         learningActivity: input.learningActivity,
         studentDigitalAction: input.studentDigitalAction,
+        studentAction: input.studentAction,
+        safetyEthicsNote: input.safetyEthicsNote,
         productEvidence: input.productEvidence,
         assessmentSuggestion: input.assessmentSuggestion,
         rationale: input.rationale,
-        target: null,
+        target: input.target,
         decision: 'PENDING',
         decidedAt: null,
         revision: sql`${educationPlanPedagogicalSuggestionReviews.revision} + 1`,
@@ -424,6 +443,7 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
           eq(educationPlanPedagogicalReviewRuns.educationPlanId, input.educationPlanId),
           eq(educationPlanPedagogicalReviewRuns.schoolUnitId, input.schoolUnitId),
           eq(educationPlanPedagogicalReviewRuns.ownerMembershipId, input.ownerMembershipId),
+          eq(educationPlanPedagogicalReviewRuns.integrationKind, input.integrationKind),
         ),
       )
       .orderBy(
@@ -533,6 +553,7 @@ export async function finalizeEducationPlanWithPedagogicalReview(
           eq(educationPlanPedagogicalReviewRuns.educationPlanId, input.educationPlanId),
           eq(educationPlanPedagogicalReviewRuns.schoolUnitId, input.schoolUnitId),
           eq(educationPlanPedagogicalReviewRuns.ownerMembershipId, input.ownerMembershipId),
+          eq(educationPlanPedagogicalReviewRuns.integrationKind, input.integrationKind),
         ),
       )
       .orderBy(

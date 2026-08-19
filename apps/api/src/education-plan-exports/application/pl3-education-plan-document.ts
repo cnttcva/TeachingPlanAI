@@ -30,6 +30,24 @@ export interface Pl3EducationPlanApprovedDigitalIntegration {
   readonly rationale: string;
 }
 
+export interface Pl3EducationPlanApprovedAiEducationIntegration {
+  readonly distributionIndex: number;
+  readonly lessonName: string;
+
+  readonly componentCode: 'NLa' | 'NLb' | 'NLc' | 'NLd';
+  readonly componentName: string;
+  readonly requirementCode: string;
+  readonly requirementText: string;
+
+  readonly integrationSuggestion: string;
+  readonly learningActivity: string;
+  readonly studentAction: string;
+  readonly productEvidence: string;
+  readonly assessmentSuggestion: string;
+  readonly rationale: string;
+  readonly safetyEthicsNote: string;
+}
+
 export interface Pl3EducationPlanDocument {
   readonly schoolName: string;
   readonly subjectGroupName: string;
@@ -50,6 +68,9 @@ export interface Pl3EducationPlanDocument {
    * distribution columns.
    */
   readonly approvedDigitalIntegrations: readonly Pl3EducationPlanApprovedDigitalIntegration[];
+
+  /** Teacher-approved AI Education integrations are optional supplementary export information. */
+  readonly approvedAiEducationIntegrations: readonly Pl3EducationPlanApprovedAiEducationIntegration[];
 
   readonly signingPlace: string;
   readonly signingDateText: string;

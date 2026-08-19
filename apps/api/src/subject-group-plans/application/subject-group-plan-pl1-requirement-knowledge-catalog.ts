@@ -44,6 +44,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Nêu được vai trò, tầm quan trọng của thông tin trong đời sống.',
       'Mô tả được các bước cơ bản của xử lí thông tin và vai trò của máy tính trong thu thập, lưu trữ, xử lí, truyền thông tin.',
     ],
+    requirementRefs: [
+      'SR-TH6-A1-01',
+      'SR-TH6-A1-02',
+      'SR-TH6-A1-03',
+    ],
     source: {
       ...tinHoc6Source,
       pageFrom: 29,
@@ -67,6 +72,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Nhận biết và quy đổi gần đúng các đơn vị Byte, KB, MB, GB.',
       'Nêu được khả năng lưu trữ của một số thiết bị nhớ thông dụng.',
     ],
+    requirementRefs: [
+      'SR-TH6-A2-01',
+      'SR-TH6-A2-02',
+      'SR-TH6-A2-03',
+    ],
     source: {
       ...tinHoc6Source,
       pageFrom: 29,
@@ -89,6 +99,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Nêu được khái niệm, lợi ích của mạng máy tính và Internet.',
       'Nhận biết được các thành phần, thiết bị cơ bản của mạng máy tính.',
       'Phân biệt được một số tình huống sử dụng mạng có dây và không dây phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-TH6-B1-01',
+      'SR-TH6-B1-02',
+      'SR-TH6-B1-03',
     ],
     source: {
       ...tinHoc6Source,
@@ -119,6 +134,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Nêu được công dụng của máy tìm kiếm và xác định được từ khóa phù hợp với mục đích tìm kiếm.',
       'Nêu được đặc điểm cơ bản của thư điện tử và thực hiện được các thao tác sử dụng email thông dụng.',
     ],
+    requirementRefs: [
+      'SR-TH6-C1-01',
+      'SR-TH6-C1-02',
+      'SR-TH6-C1-03',
+    ],
     source: {
       ...tinHoc6Source,
       pageFrom: 30,
@@ -146,6 +166,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Biết bảo vệ thông tin, tài khoản cá nhân và chia sẻ thông tin an toàn, hợp pháp.',
       'Nhận diện được một số thông điệp lừa đảo hoặc có nội dung xấu trên mạng.',
     ],
+    requirementRefs: [
+      'SR-TH6-D1-01',
+      'SR-TH6-D1-02',
+      'SR-TH6-D1-03',
+    ],
     source: {
       ...tinHoc6Source,
       pageFrom: 30,
@@ -170,6 +195,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Trình bày được văn bản, trang văn bản và thông tin dạng bảng.',
       'Soạn thảo được văn bản phục vụ học tập và sinh hoạt hằng ngày.',
     ],
+    requirementRefs: [
+      'SR-TH6-E1-01',
+      'SR-TH6-E1-02',
+      'SR-TH6-E1-03',
+    ],
     source: {
       ...tinHoc6Source,
       pageFrom: 31,
@@ -192,6 +222,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Sắp xếp và trình bày được các ý tưởng, khái niệm dưới dạng sơ đồ tư duy.',
       'Giải thích được lợi ích của sơ đồ tư duy trong học tập và trao đổi thông tin.',
       'Sử dụng được phần mềm để tạo sơ đồ tư duy đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-TH6-E2-01',
+      'SR-TH6-E2-02',
+      'SR-TH6-E2-03',
     ],
     source: {
       ...tinHoc6Source,
@@ -216,6 +251,11 @@ export const tinHoc6RequirementKnowledgeCards:
       'Nêu được khái niệm thuật toán và ví dụ đơn giản.',
       'Mô tả được thuật toán có cấu trúc tuần tự, rẽ nhánh, lặp bằng liệt kê hoặc sơ đồ khối.',
       'Nhận biết được chương trình máy tính là cách mô tả thuật toán để máy tính thực hiện.',
+    ],
+    requirementRefs: [
+      'SR-TH6-F1-01',
+      'SR-TH6-F1-02',
+      'SR-TH6-F1-03',
     ],
     source: {
       ...tinHoc6Source,
@@ -244,6 +284,10 @@ export const tinHoc7RequirementKnowledgeCards:
       'Nhận biết được một số loại thiết bị vào – ra và nêu được chức năng của chúng trong thu thập, lưu trữ, xử lí và truyền thông tin.',
       'Thực hiện đúng thao tác với các thiết bị máy tính thông dụng; nêu được ví dụ về thao tác sai có thể gây lỗi cho thiết bị hoặc hệ thống.',
     ],
+    requirementRefs: [
+      'SR-TH7-A1-01',
+      'SR-TH7-A1-02',
+    ],
     source: {
       ...tinHoc7Source,
       pageFrom: 32,
@@ -271,6 +315,11 @@ export const tinHoc7RequirementKnowledgeCards:
       'Giải thích được ý nghĩa phần mở rộng của tên tệp; thực hiện được các thao tác tạo, sao chép, di chuyển, đổi tên và xoá tệp, thư mục.',
       'Nhận biết được tệp chương trình cũng là dữ liệu; nêu được một số biện pháp bảo vệ dữ liệu như sao lưu và phòng chống virus.',
     ],
+    requirementRefs: [
+      'SR-TH7-A2-01',
+      'SR-TH7-A2-02',
+      'SR-TH7-A2-03',
+    ],
     source: {
       ...tinHoc7Source,
       pageFrom: 32,
@@ -295,6 +344,11 @@ export const tinHoc7RequirementKnowledgeCards:
       'Nêu được một số chức năng cơ bản của mạng xã hội và nhận biết được một số website mạng xã hội.',
       'Sử dụng được một số chức năng cơ bản của mạng xã hội để giao lưu, chia sẻ thông tin; nêu được một số kênh trao đổi thông tin thông dụng trên Internet.',
       'Nêu được ví dụ về hậu quả của việc sử dụng thông tin vào mục đích sai trái.',
+    ],
+    requirementRefs: [
+      'SR-TH7-C1-01',
+      'SR-TH7-C1-02',
+      'SR-TH7-C1-03',
     ],
     source: {
       ...tinHoc7Source,
@@ -322,6 +376,12 @@ export const tinHoc7RequirementKnowledgeCards:
       'Thực hiện được giao tiếp qua mạng đúng quy tắc, sử dụng ngôn ngữ lịch sự và thể hiện ứng xử có văn hoá.',
       'Nhận biết được tác hại của nghiện Internet và có ý thức phòng tránh; biết cách ứng xử phù hợp khi gặp nội dung xấu hoặc không phù hợp lứa tuổi.',
       'Biết tìm kiếm sự giúp đỡ, tư vấn của người lớn khi gặp tình huống cần thiết, chẳng hạn bị bắt nạt trên mạng.',
+    ],
+    requirementRefs: [
+      'SR-TH7-D1-01',
+      'SR-TH7-D1-02',
+      'SR-TH7-D1-03',
+      'SR-TH7-D1-04',
     ],
     source: {
       ...tinHoc7Source,
@@ -352,6 +412,12 @@ export const tinHoc7RequirementKnowledgeCards:
       'Tạo được bảng tính đơn giản có số liệu được tính toán bằng công thức và sử dụng được bảng tính để giải quyết một số công việc cụ thể đơn giản.',
       'Giải thích được việc sử dụng công thức trong bảng tính là một cách điều khiển tính toán tự động trên dữ liệu.',
     ],
+    requirementRefs: [
+      'SR-TH7-E1-01',
+      'SR-TH7-E1-02',
+      'SR-TH7-E1-03',
+      'SR-TH7-E1-04',
+    ],
     source: {
       ...tinHoc7Source,
       pageFrom: 33,
@@ -376,6 +442,11 @@ export const tinHoc7RequirementKnowledgeCards:
       'Nêu được một số chức năng cơ bản của phần mềm trình chiếu.',
       'Tạo được bài trình chiếu có tiêu đề, cấu trúc phân cấp, ảnh minh hoạ và hiệu ứng; sử dụng định dạng và hiệu ứng hợp lí.',
       'Sao chép được dữ liệu từ tệp văn bản sang trang trình chiếu.',
+    ],
+    requirementRefs: [
+      'SR-TH7-E2-01',
+      'SR-TH7-E2-02',
+      'SR-TH7-E2-03',
     ],
     source: {
       ...tinHoc7Source,
@@ -403,6 +474,11 @@ export const tinHoc7RequirementKnowledgeCards:
       'Giải thích được mối liên quan giữa sắp xếp và tìm kiếm, nêu được ví dụ minh hoạ.',
       'Nêu được ý nghĩa của việc chia một bài toán thành những bài toán nhỏ hơn.',
     ],
+    requirementRefs: [
+      'SR-TH7-F1-01',
+      'SR-TH7-F1-02',
+      'SR-TH7-F1-03',
+    ],
     source: {
       ...tinHoc7Source,
       pageFrom: 34,
@@ -425,6 +501,10 @@ export const tinHoc8RequirementKnowledgeCards:
       'Trình bày được sơ lược lịch sử phát triển máy tính.',
       'Nêu được ví dụ cho thấy sự phát triển máy tính đã đem đến những thay đổi lớn lao cho xã hội loài người.',
     ],
+    requirementRefs: [
+      'SR-TH8-A1-01',
+      'SR-TH8-A1-02',
+    ],
     source: {
       ...tinHoc8Source,
       pageFrom: 34,
@@ -444,6 +524,11 @@ export const tinHoc8RequirementKnowledgeCards:
       'Trình bày được tầm quan trọng của việc khai thác nguồn thông tin đáng tin cậy và nêu được ví dụ.',
       'Sử dụng được công cụ tìm kiếm, xử lí và trao đổi thông tin trong môi trường số.',
     ],
+    requirementRefs: [
+      'SR-TH8-C1-01',
+      'SR-TH8-C1-02',
+      'SR-TH8-C1-03',
+    ],
     source: {
       ...tinHoc8Source,
       pageFrom: 34,
@@ -462,6 +547,10 @@ export const tinHoc8RequirementKnowledgeCards:
       'Chủ động tìm kiếm được thông tin để thực hiện nhiệm vụ.',
       'Đánh giá được lợi ích của thông tin tìm được trong giải quyết vấn đề và nêu được ví dụ minh hoạ.',
     ],
+    requirementRefs: [
+      'SR-TH8-C2-01',
+      'SR-TH8-C2-02',
+    ],
     source: {
       ...tinHoc8Source,
       pageFrom: 34,
@@ -479,6 +568,10 @@ export const tinHoc8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết và giải thích được một số biểu hiện vi phạm đạo đức, pháp luật hoặc thiếu văn hoá khi sử dụng công nghệ kĩ thuật số.',
       'Bảo đảm sản phẩm số do bản thân tạo ra thể hiện đạo đức, tính văn hoá và không vi phạm pháp luật.',
+    ],
+    requirementRefs: [
+      'SR-TH8-D1-01',
+      'SR-TH8-D1-02',
     ],
     source: {
       ...tinHoc8Source,
@@ -504,6 +597,12 @@ export const tinHoc8RequirementKnowledgeCards:
       'Sao chép được dữ liệu từ tệp văn bản hoặc trang trình chiếu sang trang tính.',
       'Sử dụng được phần mềm bảng tính trợ giúp giải quyết bài toán thực tế.',
     ],
+    requirementRefs: [
+      'SR-TH8-E1-01',
+      'SR-TH8-E1-02',
+      'SR-TH8-E1-03',
+      'SR-TH8-E1-04',
+    ],
     source: {
       ...tinHoc8Source,
       pageFrom: 35,
@@ -524,6 +623,12 @@ export const tinHoc8RequirementKnowledgeCards:
       'Sử dụng trình chiếu với màu sắc, cỡ chữ hài hoà và đưa được đường dẫn tới video hoặc tài liệu khác.',
       'Sử dụng được bản mẫu và tạo sản phẩm số phục vụ học tập, giao lưu, trao đổi thông tin.',
     ],
+    requirementRefs: [
+      'SR-TH8-E2-01',
+      'SR-TH8-E2-02',
+      'SR-TH8-E2-03',
+      'SR-TH8-E2-04',
+    ],
     source: {
       ...tinHoc8Source,
       pageFrom: 35,
@@ -541,6 +646,10 @@ export const tinHoc8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được một vài chức năng chính và thực hiện được một số thao tác cơ bản với phần mềm chỉnh sửa ảnh.',
       'Tạo được một vài sản phẩm số đơn giản đáp ứng nhu cầu cá nhân, gia đình, trường học và địa phương.',
+    ],
+    requirementRefs: [
+      'SR-TH8-E3-01',
+      'SR-TH8-E3-02',
     ],
     source: {
       ...tinHoc8Source,
@@ -562,6 +671,12 @@ export const tinHoc8RequirementKnowledgeCards:
       'Nêu và sử dụng được hằng, biến, kiểu dữ liệu và biểu thức trong chương trình đơn giản.',
       'Chạy thử, tìm lỗi và sửa được lỗi cho chương trình.',
     ],
+    requirementRefs: [
+      'SR-TH8-F1-01',
+      'SR-TH8-F1-02',
+      'SR-TH8-F1-03',
+      'SR-TH8-F1-04',
+    ],
     source: {
       ...tinHoc8Source,
       pageFrom: 36,
@@ -580,6 +695,11 @@ export const tinHoc8RequirementKnowledgeCards:
       'Nêu được một số nghề nghiệp mà ứng dụng tin học làm tăng hiệu quả công việc.',
       'Nêu được tên một số nghề thuộc lĩnh vực tin học và một số nghề liên quan đến ứng dụng tin học.',
       'Nhận thức và trình bày được vấn đề bình đẳng giới trong sử dụng máy tính và ứng dụng tin học, nêu được ví dụ.',
+    ],
+    requirementRefs: [
+      'SR-TH8-G1-01',
+      'SR-TH8-G1-02',
+      'SR-TH8-G1-03',
     ],
     source: {
       ...tinHoc8Source,
@@ -604,6 +724,11 @@ export const tinHoc9RequirementKnowledgeCards:
       'Nêu được khả năng của máy tính và một số ứng dụng thực tế trong khoa học kĩ thuật và đời sống.',
       'Giải thích được tác động của công nghệ thông tin lên giáo dục và xã hội qua ví dụ cụ thể.',
     ],
+    requirementRefs: [
+      'SR-TH9-A1-01',
+      'SR-TH9-A1-02',
+      'SR-TH9-A1-03',
+    ],
     source: {
       ...tinHoc9Source,
       pageFrom: 37,
@@ -625,6 +750,10 @@ export const tinHoc9RequirementKnowledgeCards:
       'Giải thích được sự cần thiết phải quan tâm đến chất lượng thông tin khi tìm kiếm, tiếp nhận và trao đổi thông tin, nêu được ví dụ.',
       'Giải thích được tính mới, tính chính xác, tính đầy đủ và tính sử dụng được của thông tin, nêu được ví dụ.',
     ],
+    requirementRefs: [
+      'SR-TH9-C1-01',
+      'SR-TH9-C1-02',
+    ],
     source: {
       ...tinHoc9Source,
       pageFrom: 37,
@@ -643,6 +772,11 @@ export const tinHoc9RequirementKnowledgeCards:
       'Trình bày được một số tác động tiêu cực của công nghệ kĩ thuật số đối với đời sống con người và xã hội, nêu được ví dụ.',
       'Nêu được một số nội dung pháp lí liên quan đến công nghệ thông tin, sử dụng dịch vụ Internet, sở hữu, sử dụng và trao đổi thông tin.',
       'Nêu được một số hành vi vi phạm pháp luật, trái đạo đức hoặc thiếu văn hoá trong môi trường số qua ví dụ.',
+    ],
+    requirementRefs: [
+      'SR-TH9-D1-01',
+      'SR-TH9-D1-02',
+      'SR-TH9-D1-03',
     ],
     source: {
       ...tinHoc9Source,
@@ -666,6 +800,11 @@ export const tinHoc9RequirementKnowledgeCards:
       'Nêu được những kiến thức thu nhận từ việc khai thác một vài phần mềm mô phỏng.',
       'Nhận biết được mô phỏng thế giới thực nhờ máy tính có thể giúp con người khám phá tri thức và giải quyết vấn đề.',
     ],
+    requirementRefs: [
+      'SR-TH9-E1-01',
+      'SR-TH9-E1-02',
+      'SR-TH9-E1-03',
+    ],
     source: {
       ...tinHoc9Source,
       pageFrom: 38,
@@ -684,6 +823,11 @@ export const tinHoc9RequirementKnowledgeCards:
       'Biết được khả năng đính kèm văn bản, ảnh, video và trang tính vào sơ đồ tư duy.',
       'Sử dụng được hình ảnh, biểu đồ và video một cách hợp lí.',
       'Sử dụng được bài trình chiếu và sơ đồ tư duy trong trao đổi thông tin và hợp tác.',
+    ],
+    requirementRefs: [
+      'SR-TH9-E2-01',
+      'SR-TH9-E2-02',
+      'SR-TH9-E2-03',
     ],
     source: {
       ...tinHoc9Source,
@@ -708,6 +852,9 @@ export const tinHoc9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Thực hiện được dự án sử dụng bảng tính điện tử góp phần giải quyết một bài toán quản lí tài chính, dân số hoặc bài toán tương tự.',
     ],
+    requirementRefs: [
+      'SR-TH9-E3-01',
+    ],
     source: {
       ...tinHoc9Source,
       pageFrom: 38,
@@ -725,6 +872,10 @@ export const tinHoc9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được một số chức năng và thực hiện được một số thao tác cơ bản trong sử dụng phần mềm làm video.',
       'Tạo được một vài đoạn video đáp ứng nhu cầu cá nhân, gia đình, trường học hoặc địa phương.',
+    ],
+    requirementRefs: [
+      'SR-TH9-E4-01',
+      'SR-TH9-E4-02',
     ],
     source: {
       ...tinHoc9Source,
@@ -750,6 +901,12 @@ export const tinHoc9RequirementKnowledgeCards:
       'Giải thích được những bước có thể chuyển giao cho máy tính và khái niệm bài toán trong tin học, nêu được ví dụ.',
       'Giải thích được chương trình là bản mô tả thuật toán bằng ngôn ngữ máy tính có thể thực hiện và nêu được quy trình con người giao bài toán cho máy tính giải quyết.',
     ],
+    requirementRefs: [
+      'SR-TH9-F1-01',
+      'SR-TH9-F1-02',
+      'SR-TH9-F1-03',
+      'SR-TH9-F1-04',
+    ],
     source: {
       ...tinHoc9Source,
       pageFrom: 38,
@@ -769,6 +926,12 @@ export const tinHoc9RequirementKnowledgeCards:
       'Nhận biết được đặc trưng cơ bản của nhóm nghề Tin học ứng dụng và Khoa học máy tính.',
       'Tìm hiểu được công việc ở một số doanh nghiệp hoặc công ti có sử dụng nhân lực thuộc các nhóm ngành đã giới thiệu.',
       'Giải thích được cả nam và nữ đều có thể thích hợp với các ngành nghề trong lĩnh vực tin học và nêu được ví dụ.',
+    ],
+    requirementRefs: [
+      'SR-TH9-G1-01',
+      'SR-TH9-G1-02',
+      'SR-TH9-G1-03',
+      'SR-TH9-G1-04',
     ],
     source: {
       ...tinHoc9Source,
@@ -819,6 +982,11 @@ export const toan6RequirementKnowledgeCards:
       'Biểu diễn được số tự nhiên trong hệ thập phân và số La Mã trong phạm vi chương trình.',
       'Nhận biết được thứ tự trong tập hợp các số tự nhiên; so sánh được hai số tự nhiên.',
     ],
+    requirementRefs: [
+      'SR-TO6-NA01-01',
+      'SR-TO6-NA01-02',
+      'SR-TO6-NA01-03',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 47,
@@ -837,6 +1005,11 @@ export const toan6RequirementKnowledgeCards:
       'Thực hiện được các phép tính cộng, trừ, nhân, chia và luỹ thừa với số tự nhiên.',
       'Vận dụng được tính chất của các phép tính và quy tắc thứ tự thực hiện phép tính.',
       'Vận dụng được các phép tính với số tự nhiên vào giải quyết một số vấn đề thực tiễn.',
+    ],
+    requirementRefs: [
+      'SR-TO6-NA02-01',
+      'SR-TO6-NA02-02',
+      'SR-TO6-NA02-03',
     ],
     source: {
       ...toan6Source,
@@ -858,6 +1031,12 @@ export const toan6RequirementKnowledgeCards:
       'Xác định được ước chung, ước chung lớn nhất, bội chung, bội chung nhỏ nhất trong trường hợp phù hợp.',
       'Vận dụng được kiến thức về chia hết, ước và bội vào giải quyết một số vấn đề thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO6-NA03-01',
+      'SR-TO6-NA03-02',
+      'SR-TO6-NA03-03',
+      'SR-TO6-NA03-04',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 48,
@@ -876,6 +1055,11 @@ export const toan6RequirementKnowledgeCards:
       'Nhận biết được số nguyên âm, tập hợp các số nguyên và ý nghĩa của số nguyên âm trong một số tình huống thực tiễn.',
       'Biểu diễn được số nguyên trên trục số; nhận biết được số đối.',
       'So sánh được hai số nguyên.',
+    ],
+    requirementRefs: [
+      'SR-TO6-NA04-01',
+      'SR-TO6-NA04-02',
+      'SR-TO6-NA04-03',
     ],
     source: {
       ...toan6Source,
@@ -897,6 +1081,12 @@ export const toan6RequirementKnowledgeCards:
       'Nhận biết và vận dụng được quan hệ chia hết trong tập hợp các số nguyên.',
       'Vận dụng được các phép tính với số nguyên vào giải quyết một số vấn đề thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO6-NA05-01',
+      'SR-TO6-NA05-02',
+      'SR-TO6-NA05-03',
+      'SR-TO6-NA05-04',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 49,
@@ -915,6 +1105,11 @@ export const toan6RequirementKnowledgeCards:
       'Nhận biết được phân số, phân số bằng nhau và tính chất cơ bản của phân số.',
       'Rút gọn, quy đồng và so sánh được các phân số trong những trường hợp phù hợp.',
       'Nhận biết được số đối của một phân số và hỗn số dương.',
+    ],
+    requirementRefs: [
+      'SR-TO6-NA06-01',
+      'SR-TO6-NA06-02',
+      'SR-TO6-NA06-03',
     ],
     source: {
       ...toan6Source,
@@ -935,6 +1130,11 @@ export const toan6RequirementKnowledgeCards:
       'Vận dụng được tính chất của các phép tính để tính hợp lí.',
       'Giải quyết được một số vấn đề thực tiễn gắn với các phép tính về phân số.',
     ],
+    requirementRefs: [
+      'SR-TO6-NA07-01',
+      'SR-TO6-NA07-02',
+      'SR-TO6-NA07-03',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 49,
@@ -953,6 +1153,11 @@ export const toan6RequirementKnowledgeCards:
       'Nhận biết và thực hiện được các phép tính với số thập phân; làm tròn số thập phân trong trường hợp phù hợp.',
       'Tính được tỉ số và tỉ số phần trăm của hai đại lượng.',
       'Giải quyết được một số vấn đề thực tiễn gắn với số thập phân, tỉ số và tỉ số phần trăm.',
+    ],
+    requirementRefs: [
+      'SR-TO6-NA08-01',
+      'SR-TO6-NA08-02',
+      'SR-TO6-NA08-03',
     ],
     source: {
       ...toan6Source,
@@ -973,6 +1178,11 @@ export const toan6RequirementKnowledgeCards:
       'Vẽ được tam giác đều, hình vuông bằng dụng cụ học tập.',
       'Tạo lập được lục giác đều thông qua việc lắp ghép các tam giác đều.',
     ],
+    requirementRefs: [
+      'SR-TO6-GM01-01',
+      'SR-TO6-GM01-02',
+      'SR-TO6-GM01-03',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 50,
@@ -992,6 +1202,11 @@ export const toan6RequirementKnowledgeCards:
       'Vẽ được hình chữ nhật, hình thoi, hình bình hành bằng dụng cụ học tập.',
       'Giải quyết được một số vấn đề thực tiễn gắn với chu vi và diện tích các hình đã học.',
     ],
+    requirementRefs: [
+      'SR-TO6-GM02-01',
+      'SR-TO6-GM02-02',
+      'SR-TO6-GM02-03',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 51,
@@ -1009,6 +1224,10 @@ export const toan6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được trục đối xứng của một hình phẳng.',
       'Nhận biết được những hình phẳng trong tự nhiên có trục đối xứng qua quan sát hình ảnh hai chiều.',
+    ],
+    requirementRefs: [
+      'SR-TO6-GM03-01',
+      'SR-TO6-GM03-02',
     ],
     source: {
       ...toan6Source,
@@ -1028,6 +1247,10 @@ export const toan6RequirementKnowledgeCards:
       'Nhận biết được tâm đối xứng của một hình phẳng.',
       'Nhận biết được những hình phẳng trong thế giới tự nhiên có tâm đối xứng qua quan sát hình ảnh hai chiều.',
     ],
+    requirementRefs: [
+      'SR-TO6-GM04-01',
+      'SR-TO6-GM04-02',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 51,
@@ -1046,6 +1269,10 @@ export const toan6RequirementKnowledgeCards:
       'Nhận biết được tính đối xứng trong Toán học, tự nhiên, nghệ thuật, kiến trúc và công nghệ chế tạo.',
       'Nhận biết được vẻ đẹp của thế giới tự nhiên biểu hiện qua tính đối xứng.',
     ],
+    requirementRefs: [
+      'SR-TO6-GM05-01',
+      'SR-TO6-GM05-02',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 51,
@@ -1063,6 +1290,10 @@ export const toan6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được các quan hệ cơ bản giữa điểm, đường thẳng và tia.',
       'Vẽ và sử dụng được các kí hiệu hình học phù hợp đối với điểm, đường thẳng và tia.',
+    ],
+    requirementRefs: [
+      'SR-TO6-GM06-01',
+      'SR-TO6-GM06-02',
     ],
     source: {
       ...toan6Source,
@@ -1083,6 +1314,11 @@ export const toan6RequirementKnowledgeCards:
       'Đo và tính được độ dài đoạn thẳng trong những trường hợp đơn giản.',
       'Giải quyết được một số vấn đề thực tiễn gắn với độ dài đoạn thẳng.',
     ],
+    requirementRefs: [
+      'SR-TO6-GM07-01',
+      'SR-TO6-GM07-02',
+      'SR-TO6-GM07-03',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 52,
@@ -1102,6 +1338,11 @@ export const toan6RequirementKnowledgeCards:
       'Đo và vẽ được góc khi biết số đo.',
       'So sánh được hai góc dựa vào số đo của chúng.',
     ],
+    requirementRefs: [
+      'SR-TO6-GM08-01',
+      'SR-TO6-GM08-02',
+      'SR-TO6-GM08-03',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 52,
@@ -1120,6 +1361,10 @@ export const toan6RequirementKnowledgeCards:
       'Thực hiện được việc thu thập, phân loại dữ liệu theo các tiêu chí cho trước từ bảng biểu và kiến thức trong các môn học khác.',
       'Nhận biết được tính hợp lí của dữ liệu theo các tiêu chí đơn giản.',
     ],
+    requirementRefs: [
+      'SR-TO6-SP01-01',
+      'SR-TO6-SP01-02',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 53,
@@ -1137,6 +1382,10 @@ export const toan6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Đọc và mô tả được dữ liệu ở dạng bảng thống kê, biểu đồ tranh, biểu đồ cột và cột kép.',
       'Lựa chọn và biểu diễn được dữ liệu vào bảng, biểu đồ thích hợp trong các dạng đã học.',
+    ],
+    requirementRefs: [
+      'SR-TO6-SP02-01',
+      'SR-TO6-SP02-02',
     ],
     source: {
       ...toan6Source,
@@ -1157,6 +1406,11 @@ export const toan6RequirementKnowledgeCards:
       'Giải quyết được những vấn đề đơn giản liên quan đến số liệu thống kê đã thu được.',
       'Nhận biết được mối liên hệ giữa thống kê với các môn học khác và với thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO6-SP03-01',
+      'SR-TO6-SP03-02',
+      'SR-TO6-SP03-03',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 53,
@@ -1175,6 +1429,10 @@ export const toan6RequirementKnowledgeCards:
       'Làm quen với mô hình xác suất trong một số trò chơi, thí nghiệm đơn giản.',
       'Làm quen với việc mô tả xác suất thực nghiệm của khả năng xảy ra nhiều lần của một sự kiện trong mô hình xác suất đơn giản.',
     ],
+    requirementRefs: [
+      'SR-TO6-SP04-01',
+      'SR-TO6-SP04-02',
+    ],
     source: {
       ...toan6Source,
       pageFrom: 54,
@@ -1191,6 +1449,9 @@ export const toan6RequirementKnowledgeCards:
     aliases: [],
     suggestedRequirements: [
       'Sử dụng được phân số để mô tả xác suất thực nghiệm thông qua kiểm đếm số lần lặp lại của một khả năng trong một số mô hình xác suất đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-TO6-SP05-01',
     ],
     source: {
       ...toan6Source,
@@ -1216,6 +1477,11 @@ export const toan7RequirementKnowledgeCards:
       'Biểu diễn được số hữu tỉ trên trục số.',
       'So sánh được hai số hữu tỉ.',
     ],
+    requirementRefs: [
+      'SR-TO7-NA01-01',
+      'SR-TO7-NA01-02',
+      'SR-TO7-NA01-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 56,
@@ -1234,6 +1500,11 @@ export const toan7RequirementKnowledgeCards:
       'Thực hiện được các phép tính cộng, trừ, nhân, chia và luỹ thừa với số hữu tỉ.',
       'Vận dụng được tính chất của các phép tính, quy tắc dấu ngoặc và chuyển vế trong tính toán.',
       'Giải quyết được một số vấn đề thực tiễn gắn với các phép tính về số hữu tỉ.',
+    ],
+    requirementRefs: [
+      'SR-TO7-NA02-01',
+      'SR-TO7-NA02-02',
+      'SR-TO7-NA02-03',
     ],
     source: {
       ...toan7Source,
@@ -1254,6 +1525,11 @@ export const toan7RequirementKnowledgeCards:
       'Nhận biết được số vô tỉ và tập hợp các số thực.',
       'Nhận biết được thứ tự, giá trị tuyệt đối của số thực; thực hiện được ước lượng và làm tròn số theo độ chính xác cho trước.',
     ],
+    requirementRefs: [
+      'SR-TO7-NA03-01',
+      'SR-TO7-NA03-02',
+      'SR-TO7-NA03-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 56,
@@ -1273,6 +1549,11 @@ export const toan7RequirementKnowledgeCards:
       'Nhận biết và vận dụng được tính chất của dãy tỉ số bằng nhau.',
       'Vận dụng được tỉ lệ thức và dãy tỉ số bằng nhau trong giải toán.',
     ],
+    requirementRefs: [
+      'SR-TO7-NA04-01',
+      'SR-TO7-NA04-02',
+      'SR-TO7-NA04-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 57,
@@ -1291,6 +1572,10 @@ export const toan7RequirementKnowledgeCards:
       'Giải được một số bài toán đơn giản về đại lượng tỉ lệ thuận.',
       'Giải được một số bài toán đơn giản về đại lượng tỉ lệ nghịch.',
     ],
+    requirementRefs: [
+      'SR-TO7-NA05-01',
+      'SR-TO7-NA05-02',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 57,
@@ -1308,6 +1593,10 @@ export const toan7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được biểu thức số và biểu thức đại số.',
       'Tính được giá trị của một biểu thức đại số.',
+    ],
+    requirementRefs: [
+      'SR-TO7-NA06-01',
+      'SR-TO7-NA06-02',
     ],
     source: {
       ...toan7Source,
@@ -1328,6 +1617,11 @@ export const toan7RequirementKnowledgeCards:
       'Tính được giá trị và nhận biết được nghiệm của đa thức một biến.',
       'Thực hiện được các phép cộng, trừ, nhân, chia trong tập hợp các đa thức một biến trong phạm vi chương trình.',
     ],
+    requirementRefs: [
+      'SR-TO7-NA07-01',
+      'SR-TO7-NA07-02',
+      'SR-TO7-NA07-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 58,
@@ -1345,6 +1639,10 @@ export const toan7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả được một số yếu tố cơ bản của hình hộp chữ nhật và hình lập phương.',
       'Giải quyết được một số vấn đề thực tiễn gắn với thể tích và diện tích xung quanh của các hình này.',
+    ],
+    requirementRefs: [
+      'SR-TO7-GM01-01',
+      'SR-TO7-GM01-02',
     ],
     source: {
       ...toan7Source,
@@ -1365,6 +1663,11 @@ export const toan7RequirementKnowledgeCards:
       'Tính được diện tích xung quanh và thể tích của các lăng trụ đứng đã học.',
       'Giải quyết được một số vấn đề thực tiễn gắn với diện tích xung quanh và thể tích lăng trụ đứng.',
     ],
+    requirementRefs: [
+      'SR-TO7-GM02-01',
+      'SR-TO7-GM02-02',
+      'SR-TO7-GM02-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 58,
@@ -1382,6 +1685,10 @@ export const toan7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được các góc ở vị trí đặc biệt khi một đường thẳng cắt hai đường thẳng.',
       'Nhận biết và vẽ được tia phân giác của một góc trong những trường hợp phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-TO7-GM03-01',
+      'SR-TO7-GM03-02',
     ],
     source: {
       ...toan7Source,
@@ -1401,6 +1708,10 @@ export const toan7RequirementKnowledgeCards:
       'Nhận biết và giải thích được các dấu hiệu, tính chất liên quan đến hai đường thẳng song song.',
       'Nhận biết được Tiên đề Euclid về đường thẳng song song và vận dụng trong suy luận hình học.',
     ],
+    requirementRefs: [
+      'SR-TO7-GM04-01',
+      'SR-TO7-GM04-02',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 59,
@@ -1418,6 +1729,10 @@ export const toan7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được khái niệm định lí, giả thiết và kết luận của định lí.',
       'Làm quen với việc chứng minh một định lí bằng lập luận hình học phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-TO7-GM05-01',
+      'SR-TO7-GM05-02',
     ],
     source: {
       ...toan7Source,
@@ -1438,6 +1753,11 @@ export const toan7RequirementKnowledgeCards:
       'Giải thích và vận dụng được một số tính chất của tam giác cân.',
       'Vận dụng được kiến thức về tam giác bằng nhau vào giải quyết một số bài toán.',
     ],
+    requirementRefs: [
+      'SR-TO7-GM06-01',
+      'SR-TO7-GM06-02',
+      'SR-TO7-GM06-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 59,
@@ -1455,6 +1775,10 @@ export const toan7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết và vận dụng được quan hệ giữa đường vuông góc và đường xiên.',
       'Giải quyết được một số bài toán hình học có sử dụng quan hệ giữa đường vuông góc và đường xiên.',
+    ],
+    requirementRefs: [
+      'SR-TO7-GM07-01',
+      'SR-TO7-GM07-02',
     ],
     source: {
       ...toan7Source,
@@ -1474,6 +1798,10 @@ export const toan7RequirementKnowledgeCards:
       'Nhận biết được đường trung trực của một đoạn thẳng.',
       'Nhận biết và vận dụng được tính chất đặc trưng của các điểm trên đường trung trực.',
     ],
+    requirementRefs: [
+      'SR-TO7-GM08-01',
+      'SR-TO7-GM08-02',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 60,
@@ -1492,6 +1820,10 @@ export const toan7RequirementKnowledgeCards:
       'Nhận biết được các đường đặc biệt trong tam giác và các điểm đồng quy tương ứng.',
       'Vận dụng được tính chất của các đường đặc biệt trong tam giác để giải quyết một số bài toán hình học.',
     ],
+    requirementRefs: [
+      'SR-TO7-GM09-01',
+      'SR-TO7-GM09-02',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 60,
@@ -1509,6 +1841,10 @@ export const toan7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Thực hiện và lí giải được việc thu thập, phân loại dữ liệu theo tiêu chí cho trước từ văn bản, bảng biểu, môn học khác và thực tiễn.',
       'Giải thích được tính hợp lí của dữ liệu theo các tiêu chí toán học đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-TO7-SP01-01',
+      'SR-TO7-SP01-02',
     ],
     source: {
       ...toan7Source,
@@ -1529,6 +1865,11 @@ export const toan7RequirementKnowledgeCards:
       'Lựa chọn và biểu diễn được dữ liệu vào dạng biểu đồ thích hợp đã học.',
       'Nhận biết được những dạng biểu diễn khác nhau cho một tập dữ liệu.',
     ],
+    requirementRefs: [
+      'SR-TO7-SP02-01',
+      'SR-TO7-SP02-02',
+      'SR-TO7-SP02-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 61,
@@ -1548,6 +1889,11 @@ export const toan7RequirementKnowledgeCards:
       'Giải quyết được những vấn đề đơn giản liên quan đến các số liệu thu được.',
       'Nhận biết được mối liên hệ giữa thống kê với các môn học khác và thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO7-SP03-01',
+      'SR-TO7-SP03-02',
+      'SR-TO7-SP03-03',
+    ],
     source: {
       ...toan7Source,
       pageFrom: 61,
@@ -1565,6 +1911,10 @@ export const toan7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Làm quen với các khái niệm mở đầu về biến cố ngẫu nhiên và xác suất của biến cố ngẫu nhiên.',
       'Nhận biết được xác suất của một biến cố ngẫu nhiên trong một số ví dụ đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-TO7-SP04-01',
+      'SR-TO7-SP04-02',
     ],
     source: {
       ...toan7Source,
@@ -1590,6 +1940,11 @@ export const toan8RequirementKnowledgeCards:
       'Thực hiện được các phép cộng, trừ, nhân và phép chia đa thức trong phạm vi chương trình.',
       'Vận dụng được các phép toán với đa thức nhiều biến trong tính toán.',
     ],
+    requirementRefs: [
+      'SR-TO8-NA01-01',
+      'SR-TO8-NA01-02',
+      'SR-TO8-NA01-03',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 63,
@@ -1607,6 +1962,10 @@ export const toan8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả và vận dụng được các hằng đẳng thức đáng nhớ trong tính toán, biến đổi biểu thức.',
       'Vận dụng được hằng đẳng thức để phân tích đa thức thành nhân tử trong các trường hợp phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-TO8-NA02-01',
+      'SR-TO8-NA02-02',
     ],
     source: {
       ...toan8Source,
@@ -1628,6 +1987,12 @@ export const toan8RequirementKnowledgeCards:
       'Thực hiện được các phép cộng, trừ, nhân, chia phân thức đại số.',
       'Vận dụng được các tính chất của phép toán và quy tắc dấu ngoặc trong tính toán với phân thức.',
     ],
+    requirementRefs: [
+      'SR-TO8-NA03-01',
+      'SR-TO8-NA03-02',
+      'SR-TO8-NA03-03',
+      'SR-TO8-NA03-04',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 64,
@@ -1646,6 +2011,11 @@ export const toan8RequirementKnowledgeCards:
       'Nhận biết được những mô hình thực tế dẫn đến khái niệm hàm số.',
       'Tính được giá trị của hàm số khi hàm số được xác định bởi công thức.',
       'Xác định được toạ độ điểm trên mặt phẳng toạ độ và nhận biết được đồ thị hàm số.',
+    ],
+    requirementRefs: [
+      'SR-TO8-NA04-01',
+      'SR-TO8-NA04-02',
+      'SR-TO8-NA04-03',
     ],
     source: {
       ...toan8Source,
@@ -1666,6 +2036,11 @@ export const toan8RequirementKnowledgeCards:
       'Nhận biết được hệ số góc của đường thẳng và sử dụng hệ số góc để nhận biết, giải thích vị trí tương đối phù hợp.',
       'Vận dụng được hàm số bậc nhất và đồ thị vào giải quyết một số bài toán thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO8-NA05-01',
+      'SR-TO8-NA05-02',
+      'SR-TO8-NA05-03',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 64,
@@ -1683,6 +2058,10 @@ export const toan8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Hiểu được khái niệm phương trình bậc nhất một ẩn và cách giải.',
       'Giải quyết được một số vấn đề thực tiễn gắn với phương trình bậc nhất.',
+    ],
+    requirementRefs: [
+      'SR-TO8-NA06-01',
+      'SR-TO8-NA06-02',
     ],
     source: {
       ...toan8Source,
@@ -1703,6 +2082,11 @@ export const toan8RequirementKnowledgeCards:
       'Tính được diện tích xung quanh và thể tích của các hình chóp đều đã học.',
       'Giải quyết được một số vấn đề thực tiễn gắn với diện tích xung quanh và thể tích hình chóp.',
     ],
+    requirementRefs: [
+      'SR-TO8-GM01-01',
+      'SR-TO8-GM01-02',
+      'SR-TO8-GM01-03',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 65,
@@ -1722,6 +2106,11 @@ export const toan8RequirementKnowledgeCards:
       'Tính được độ dài cạnh trong tam giác vuông bằng định lí Pythagore.',
       'Giải quyết được một số vấn đề thực tiễn gắn với định lí Pythagore.',
     ],
+    requirementRefs: [
+      'SR-TO8-GM02-01',
+      'SR-TO8-GM02-02',
+      'SR-TO8-GM02-03',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 65,
@@ -1739,6 +2128,10 @@ export const toan8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả được tứ giác, tứ giác lồi.',
       'Giải thích được định lí về tổng các góc trong một tứ giác lồi bằng 360 độ.',
+    ],
+    requirementRefs: [
+      'SR-TO8-GM03-01',
+      'SR-TO8-GM03-02',
     ],
     source: {
       ...toan8Source,
@@ -1758,6 +2151,11 @@ export const toan8RequirementKnowledgeCards:
       'Giải thích được các tính chất cơ bản của hình thang cân, hình bình hành, hình chữ nhật, hình thoi và hình vuông.',
       'Nhận biết và vận dụng được các dấu hiệu để nhận dạng các tứ giác đặc biệt đã học.',
       'Vận dụng được các tính chất và dấu hiệu nhận biết trong giải toán.',
+    ],
+    requirementRefs: [
+      'SR-TO8-GM04-01',
+      'SR-TO8-GM04-02',
+      'SR-TO8-GM04-03',
     ],
     source: {
       ...toan8Source,
@@ -1779,6 +2177,12 @@ export const toan8RequirementKnowledgeCards:
       'Tính được độ dài đoạn thẳng bằng định lí Thalès.',
       'Giải quyết được một số vấn đề thực tiễn gắn với định lí Thalès.',
     ],
+    requirementRefs: [
+      'SR-TO8-GM05-01',
+      'SR-TO8-GM05-02',
+      'SR-TO8-GM05-03',
+      'SR-TO8-GM05-04',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 67,
@@ -1798,6 +2202,11 @@ export const toan8RequirementKnowledgeCards:
       'Giải thích được các trường hợp đồng dạng của hai tam giác và của hai tam giác vuông.',
       'Giải quyết được một số vấn đề thực tiễn bằng kiến thức về tam giác đồng dạng.',
     ],
+    requirementRefs: [
+      'SR-TO8-GM06-01',
+      'SR-TO8-GM06-02',
+      'SR-TO8-GM06-03',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 67,
@@ -1816,6 +2225,10 @@ export const toan8RequirementKnowledgeCards:
       'Nhận biết được hình đồng dạng phối cảnh và hình đồng dạng qua các hình ảnh cụ thể.',
       'Nhận biết được vẻ đẹp trong tự nhiên, nghệ thuật, kiến trúc và công nghệ chế tạo biểu hiện qua hình đồng dạng.',
     ],
+    requirementRefs: [
+      'SR-TO8-GM07-01',
+      'SR-TO8-GM07-02',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 67,
@@ -1833,6 +2246,10 @@ export const toan8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Thực hiện và lí giải được việc thu thập, phân loại dữ liệu theo tiêu chí cho trước từ nhiều nguồn khác nhau.',
       'Chứng tỏ được tính hợp lí của dữ liệu theo các tiêu chí toán học đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-TO8-SP01-01',
+      'SR-TO8-SP01-02',
     ],
     source: {
       ...toan8Source,
@@ -1854,6 +2271,12 @@ export const toan8RequirementKnowledgeCards:
       'So sánh được các dạng biểu diễn khác nhau cho một tập dữ liệu.',
       'Mô tả được cách chuyển dữ liệu từ dạng biểu diễn này sang dạng biểu diễn khác.',
     ],
+    requirementRefs: [
+      'SR-TO8-SP02-01',
+      'SR-TO8-SP02-02',
+      'SR-TO8-SP02-03',
+      'SR-TO8-SP02-04',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 68,
@@ -1873,6 +2296,11 @@ export const toan8RequirementKnowledgeCards:
       'Giải quyết được những vấn đề đơn giản liên quan đến các số liệu thu được.',
       'Nhận biết được mối liên hệ giữa thống kê với các môn học khác và thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO8-SP03-01',
+      'SR-TO8-SP03-02',
+      'SR-TO8-SP03-03',
+    ],
     source: {
       ...toan8Source,
       pageFrom: 69,
@@ -1890,6 +2318,10 @@ export const toan8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Sử dụng được tỉ số để mô tả xác suất của một biến cố ngẫu nhiên trong một số ví dụ đơn giản.',
       'Nhận biết được mối liên hệ giữa xác suất thực nghiệm của một biến cố với xác suất của biến cố đó qua một số ví dụ đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-TO8-SP04-01',
+      'SR-TO8-SP04-02',
     ],
     source: {
       ...toan8Source,
@@ -1915,6 +2347,11 @@ export const toan9RequirementKnowledgeCards:
       'Tính được giá trị đúng hoặc gần đúng của căn bậc hai, căn bậc ba của số hữu tỉ bằng máy tính cầm tay.',
       'Thực hiện được một số phép tính đơn giản về căn bậc hai của số thực không âm.',
     ],
+    requirementRefs: [
+      'SR-TO9-NA01-01',
+      'SR-TO9-NA01-02',
+      'SR-TO9-NA01-03',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 71,
@@ -1932,6 +2369,10 @@ export const toan9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được căn thức bậc hai và căn thức bậc ba của biểu thức đại số.',
       'Thực hiện được một số phép biến đổi đơn giản về căn thức bậc hai của biểu thức đại số.',
+    ],
+    requirementRefs: [
+      'SR-TO9-NA02-01',
+      'SR-TO9-NA02-02',
     ],
     source: {
       ...toan9Source,
@@ -1952,6 +2393,11 @@ export const toan9RequirementKnowledgeCards:
       'Nhận biết được tính đối xứng và trục đối xứng của đồ thị.',
       'Giải quyết được một số vấn đề thực tiễn gắn với hàm số y = ax² và đồ thị.',
     ],
+    requirementRefs: [
+      'SR-TO9-NA03-01',
+      'SR-TO9-NA03-02',
+      'SR-TO9-NA03-03',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 71,
@@ -1969,6 +2415,10 @@ export const toan9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Giải được phương trình tích có dạng tích của hai biểu thức bậc nhất bằng 0.',
       'Giải được phương trình chứa ẩn ở mẫu quy về phương trình bậc nhất.',
+    ],
+    requirementRefs: [
+      'SR-TO9-NA04-01',
+      'SR-TO9-NA04-02',
     ],
     source: {
       ...toan9Source,
@@ -1989,6 +2439,11 @@ export const toan9RequirementKnowledgeCards:
       'Giải được hệ hai phương trình bậc nhất hai ẩn và tính nghiệm bằng máy tính cầm tay trong trường hợp phù hợp.',
       'Giải quyết được một số vấn đề thực tiễn gắn với hệ hai phương trình bậc nhất hai ẩn.',
     ],
+    requirementRefs: [
+      'SR-TO9-NA05-01',
+      'SR-TO9-NA05-02',
+      'SR-TO9-NA05-03',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 72,
@@ -2008,6 +2463,11 @@ export const toan9RequirementKnowledgeCards:
       'Giải thích được định lí Viète và một số ứng dụng.',
       'Vận dụng được phương trình bậc hai vào giải quyết bài toán thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO9-NA06-01',
+      'SR-TO9-NA06-02',
+      'SR-TO9-NA06-03',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 72,
@@ -2026,6 +2486,11 @@ export const toan9RequirementKnowledgeCards:
       'Nhận biết được bất đẳng thức và mô tả được một số tính chất cơ bản của bất đẳng thức.',
       'Nhận biết được bất phương trình bậc nhất một ẩn và nghiệm của bất phương trình.',
       'Giải được bất phương trình bậc nhất một ẩn.',
+    ],
+    requirementRefs: [
+      'SR-TO9-NA07-01',
+      'SR-TO9-NA07-02',
+      'SR-TO9-NA07-03',
     ],
     source: {
       ...toan9Source,
@@ -2047,6 +2512,12 @@ export const toan9RequirementKnowledgeCards:
       'Tính được thể tích của hình trụ, hình nón, hình cầu.',
       'Giải quyết được một số vấn đề thực tiễn gắn với diện tích và thể tích các hình khối này.',
     ],
+    requirementRefs: [
+      'SR-TO9-GM01-01',
+      'SR-TO9-GM01-02',
+      'SR-TO9-GM01-03',
+      'SR-TO9-GM01-04',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 73,
@@ -2067,6 +2538,12 @@ export const toan9RequirementKnowledgeCards:
       'Giải thích được một số hệ thức về cạnh và góc trong tam giác vuông.',
       'Giải quyết được một số vấn đề thực tiễn gắn với tỉ số lượng giác của góc nhọn.',
     ],
+    requirementRefs: [
+      'SR-TO9-GM02-01',
+      'SR-TO9-GM02-02',
+      'SR-TO9-GM02-03',
+      'SR-TO9-GM02-04',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 74,
@@ -2085,6 +2562,11 @@ export const toan9RequirementKnowledgeCards:
       'Nhận biết được tâm đối xứng và trục đối xứng của đường tròn.',
       'So sánh được độ dài của đường kính và dây.',
       'Mô tả được ba vị trí tương đối của hai đường tròn.',
+    ],
+    requirementRefs: [
+      'SR-TO9-GM03-01',
+      'SR-TO9-GM03-02',
+      'SR-TO9-GM03-03',
     ],
     source: {
       ...toan9Source,
@@ -2105,6 +2587,11 @@ export const toan9RequirementKnowledgeCards:
       'Giải thích được dấu hiệu nhận biết tiếp tuyến của đường tròn.',
       'Giải thích được tính chất của hai tiếp tuyến cắt nhau.',
     ],
+    requirementRefs: [
+      'SR-TO9-GM04-01',
+      'SR-TO9-GM04-02',
+      'SR-TO9-GM04-03',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 74,
@@ -2124,6 +2611,11 @@ export const toan9RequirementKnowledgeCards:
       'Giải thích được mối liên hệ giữa số đo cung với số đo góc ở tâm, góc nội tiếp.',
       'Giải thích được mối liên hệ giữa số đo góc nội tiếp và góc ở tâm cùng chắn một cung.',
     ],
+    requirementRefs: [
+      'SR-TO9-GM05-01',
+      'SR-TO9-GM05-02',
+      'SR-TO9-GM05-03',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 75,
@@ -2142,6 +2634,11 @@ export const toan9RequirementKnowledgeCards:
       'Nhận biết được định nghĩa đường tròn ngoại tiếp và đường tròn nội tiếp tam giác.',
       'Xác định được tâm và bán kính đường tròn ngoại tiếp tam giác trong các trường hợp quy định.',
       'Xác định được tâm và bán kính đường tròn nội tiếp tam giác trong các trường hợp quy định.',
+    ],
+    requirementRefs: [
+      'SR-TO9-GM06-01',
+      'SR-TO9-GM06-02',
+      'SR-TO9-GM06-03',
     ],
     source: {
       ...toan9Source,
@@ -2163,6 +2660,12 @@ export const toan9RequirementKnowledgeCards:
       'Tính được độ dài cung tròn, diện tích hình quạt tròn và diện tích hình vành khuyên.',
       'Giải quyết được một số vấn đề thực tiễn gắn với đường tròn.',
     ],
+    requirementRefs: [
+      'SR-TO9-GM07-01',
+      'SR-TO9-GM07-02',
+      'SR-TO9-GM07-03',
+      'SR-TO9-GM07-04',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 75,
@@ -2183,6 +2686,12 @@ export const toan9RequirementKnowledgeCards:
       'Nhận biết được những hình phẳng đều trong tự nhiên, nghệ thuật, kiến trúc và công nghệ chế tạo.',
       'Nhận biết được vẻ đẹp của thế giới tự nhiên biểu hiện qua tính đều.',
     ],
+    requirementRefs: [
+      'SR-TO9-GM08-01',
+      'SR-TO9-GM08-02',
+      'SR-TO9-GM08-03',
+      'SR-TO9-GM08-04',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 76,
@@ -2201,6 +2710,11 @@ export const toan9RequirementKnowledgeCards:
       'Lí giải và thiết lập được dữ liệu vào bảng thống kê và các dạng biểu đồ thích hợp đã học.',
       'Phát hiện và lí giải được số liệu không chính xác dựa trên mối liên hệ toán học đơn giản giữa các số liệu đã biểu diễn.',
       'Lí giải và thực hiện được cách chuyển dữ liệu từ dạng biểu diễn này sang dạng biểu diễn khác.',
+    ],
+    requirementRefs: [
+      'SR-TO9-SP01-01',
+      'SR-TO9-SP01-02',
+      'SR-TO9-SP01-03',
     ],
     source: {
       ...toan9Source,
@@ -2222,6 +2736,12 @@ export const toan9RequirementKnowledgeCards:
       'Thiết lập được bảng tần số ghép nhóm, bảng tần số tương đối ghép nhóm và biểu đồ tần số tương đối ghép nhóm.',
       'Nhận biết được mối liên hệ giữa thống kê với các môn học khác và thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-TO9-SP02-01',
+      'SR-TO9-SP02-02',
+      'SR-TO9-SP02-03',
+      'SR-TO9-SP02-04',
+    ],
     source: {
       ...toan9Source,
       pageFrom: 77,
@@ -2239,6 +2759,10 @@ export const toan9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được phép thử ngẫu nhiên và không gian mẫu.',
       'Tính được xác suất của biến cố bằng cách kiểm đếm số trường hợp có thể và số trường hợp thuận lợi trong một số mô hình xác suất đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-TO9-SP03-01',
+      'SR-TO9-SP03-02',
     ],
     source: {
       ...toan9Source,
@@ -2289,6 +2813,12 @@ export const nguVan6RequirementKnowledgeCards:
       'Nhận biết được người kể chuyện ngôi thứ nhất, ngôi thứ ba; tóm tắt được văn bản một cách ngắn gọn.',
       'Nêu được bài học về cách nghĩ và cách ứng xử gợi ra từ văn bản.',
     ],
+    requirementRefs: [
+      'SR-NV6-R01-01',
+      'SR-NV6-R01-02',
+      'SR-NV6-R01-03',
+      'SR-NV6-R01-04',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 40,
@@ -2309,6 +2839,12 @@ export const nguVan6RequirementKnowledgeCards:
       'Nhận biết được yếu tố tự sự, miêu tả trong thơ và tác dụng của chúng.',
       'Bước đầu nêu được cảm nhận về giá trị nội dung và hình thức của bài thơ.',
     ],
+    requirementRefs: [
+      'SR-NV6-R02-01',
+      'SR-NV6-R02-02',
+      'SR-NV6-R02-03',
+      'SR-NV6-R02-04',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 40,
@@ -2328,6 +2864,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Nhận biết được tình cảm, cảm xúc của người viết qua ngôn ngữ văn bản.',
       'Tóm tắt được nội dung chính và liên hệ được trải nghiệm của bản thân với văn bản.',
     ],
+    requirementRefs: [
+      'SR-NV6-R03-01',
+      'SR-NV6-R03-02',
+      'SR-NV6-R03-03',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 41,
@@ -2346,6 +2887,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Nhận biết được ý kiến, lí lẽ và bằng chứng trong văn bản nghị luận.',
       'Tóm tắt được nội dung chính; nhận biết được đặc điểm cơ bản của văn bản nghị luận.',
       'Nêu được ý nghĩa của vấn đề đặt ra trong văn bản đối với bản thân.',
+    ],
+    requirementRefs: [
+      'SR-NV6-R04-01',
+      'SR-NV6-R04-02',
+      'SR-NV6-R04-03',
     ],
     source: {
       ...nguVan6Source,
@@ -2367,6 +2913,12 @@ export const nguVan6RequirementKnowledgeCards:
       'Nhận biết được tác dụng của nhan đề, sa pô, đề mục, chữ đậm, số thứ tự, dấu đầu dòng và phương tiện phi ngôn ngữ.',
       'Tóm tắt được từng đoạn và nêu được mối liên hệ giữa thông tin trong văn bản với đời sống.',
     ],
+    requirementRefs: [
+      'SR-NV6-R05-01',
+      'SR-NV6-R05-02',
+      'SR-NV6-R05-03',
+      'SR-NV6-R05-04',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 42,
@@ -2385,6 +2937,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Viết được bài văn kể lại một trải nghiệm của bản thân, dùng ngôi kể phù hợp và thể hiện cảm xúc.',
       'Viết được bài văn kể lại một truyền thuyết hoặc truyện cổ tích.',
       'Bảo đảm bài viết có sự việc, chi tiết tiêu biểu và trình tự kể hợp lí.',
+    ],
+    requirementRefs: [
+      'SR-NV6-W01-01',
+      'SR-NV6-W01-02',
+      'SR-NV6-W01-03',
     ],
     source: {
       ...nguVan6Source,
@@ -2405,6 +2962,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Lựa chọn được chi tiết tiêu biểu và trình bày theo trình tự phù hợp.',
       'Sử dụng được từ ngữ miêu tả để làm rõ hoạt động, không khí và đặc điểm của cảnh.',
     ],
+    requirementRefs: [
+      'SR-NV6-W02-01',
+      'SR-NV6-W02-02',
+      'SR-NV6-W02-03',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 43,
@@ -2424,6 +2986,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Viết được đoạn văn ghi lại cảm xúc sau khi đọc một bài thơ lục bát.',
       'Diễn đạt được cảm xúc, suy nghĩ bằng ngôn ngữ phù hợp.',
     ],
+    requirementRefs: [
+      'SR-NV6-W03-01',
+      'SR-NV6-W03-02',
+      'SR-NV6-W03-03',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 43,
@@ -2442,6 +3009,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Viết được bài văn trình bày ý kiến về một hiện tượng mà bản thân quan tâm.',
       'Nêu được ý kiến rõ ràng và sử dụng lí lẽ, bằng chứng phù hợp để làm sáng tỏ ý kiến.',
       'Tổ chức bài viết mạch lạc, có mở đầu, triển khai và kết thúc.',
+    ],
+    requirementRefs: [
+      'SR-NV6-W04-01',
+      'SR-NV6-W04-02',
+      'SR-NV6-W04-03',
     ],
     source: {
       ...nguVan6Source,
@@ -2463,6 +3035,12 @@ export const nguVan6RequirementKnowledgeCards:
       'Tóm tắt được nội dung chính của một số văn bản đơn giản bằng sơ đồ.',
       'Thực hiện được các bước cơ bản của quy trình viết.',
     ],
+    requirementRefs: [
+      'SR-NV6-W05-01',
+      'SR-NV6-W05-02',
+      'SR-NV6-W05-03',
+      'SR-NV6-W05-04',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 43,
@@ -2481,6 +3059,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Kể được một trải nghiệm đáng nhớ hoặc một truyền thuyết, truyện cổ tích một cách rõ ràng, sinh động.',
       'Trình bày được ý kiến về một vấn đề trong đời sống, có lí lẽ và bằng chứng phù hợp.',
       'Sử dụng lời nói, cử chỉ và phương tiện hỗ trợ phù hợp với mục đích giao tiếp.',
+    ],
+    requirementRefs: [
+      'SR-NV6-SL01-01',
+      'SR-NV6-SL01-02',
+      'SR-NV6-SL01-03',
     ],
     source: {
       ...nguVan6Source,
@@ -2501,6 +3084,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Tóm tắt được nội dung đã nghe bằng hình thức phù hợp.',
       'Biết phản hồi hoặc đặt câu hỏi về những điểm cần làm rõ.',
     ],
+    requirementRefs: [
+      'SR-NV6-SL02-01',
+      'SR-NV6-SL02-02',
+      'SR-NV6-SL02-03',
+    ],
     source: {
       ...nguVan6Source,
       pageFrom: 44,
@@ -2519,6 +3107,11 @@ export const nguVan6RequirementKnowledgeCards:
       'Biết tham gia thảo luận nhóm về một vấn đề cần có giải pháp thống nhất.',
       'Biết nêu câu hỏi, đề xuất và phản hồi ý kiến của người khác.',
       'Tôn trọng nguyên tắc hội thoại và cùng nhóm đi đến phương án thống nhất.',
+    ],
+    requirementRefs: [
+      'SR-NV6-SL03-01',
+      'SR-NV6-SL03-02',
+      'SR-NV6-SL03-03',
     ],
     source: {
       ...nguVan6Source,
@@ -2545,6 +3138,12 @@ export const nguVan7RequirementKnowledgeCards:
       'Nhận biết và nêu được tác dụng của việc thay đổi ngôi kể trong truyện.',
       'Nêu được chủ đề, thông điệp và liên hệ với trải nghiệm của bản thân.',
     ],
+    requirementRefs: [
+      'SR-NV7-R01-01',
+      'SR-NV7-R01-02',
+      'SR-NV7-R01-03',
+      'SR-NV7-R01-04',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 45,
@@ -2563,6 +3162,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Nhận biết được nét độc đáo của bài thơ qua từ ngữ, hình ảnh, vần, nhịp và biện pháp tu từ.',
       'Nhận biết được chủ đề, thông điệp, tình cảm và cảm xúc của người viết.',
       'Nêu được cảm nhận và liên hệ được nội dung bài thơ với trải nghiệm của bản thân.',
+    ],
+    requirementRefs: [
+      'SR-NV7-R02-01',
+      'SR-NV7-R02-02',
+      'SR-NV7-R02-03',
     ],
     source: {
       ...nguVan7Source,
@@ -2583,6 +3187,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Nhận biết được chủ đề, thông điệp và tình cảm, cảm xúc của người viết.',
       'Nêu được ý kiến đồng tình hoặc không đồng tình với quan điểm, cách nhìn trong văn bản và giải thích lí do.',
     ],
+    requirementRefs: [
+      'SR-NV7-R03-01',
+      'SR-NV7-R03-02',
+      'SR-NV7-R03-03',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 45,
@@ -2601,6 +3210,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Nhận biết được một số yếu tố hình thức của tục ngữ như số lượng câu, chữ và vần.',
       'Hiểu được nội dung, ý nghĩa và kinh nghiệm được thể hiện trong câu tục ngữ.',
       'Liên hệ được thông điệp của tục ngữ với đời sống.',
+    ],
+    requirementRefs: [
+      'SR-NV7-R04-01',
+      'SR-NV7-R04-02',
+      'SR-NV7-R04-03',
     ],
     source: {
       ...nguVan7Source,
@@ -2622,6 +3236,12 @@ export const nguVan7RequirementKnowledgeCards:
       'Nhận biết được đặc điểm của văn bản nghị luận về một vấn đề đời sống và phân tích một tác phẩm văn học.',
       'Nêu được mối liên hệ giữa vấn đề trong văn bản với trải nghiệm của bản thân.',
     ],
+    requirementRefs: [
+      'SR-NV7-R05-01',
+      'SR-NV7-R05-02',
+      'SR-NV7-R05-03',
+      'SR-NV7-R05-04',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 46,
@@ -2642,6 +3262,12 @@ export const nguVan7RequirementKnowledgeCards:
       'Nhận biết được tác dụng của cước chú, tài liệu tham khảo và phương tiện phi ngôn ngữ.',
       'Nêu được mối liên hệ giữa thông tin trong văn bản với đời sống.',
     ],
+    requirementRefs: [
+      'SR-NV7-R06-01',
+      'SR-NV7-R06-02',
+      'SR-NV7-R06-03',
+      'SR-NV7-R06-04',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 47,
@@ -2660,6 +3286,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Viết được bài văn kể lại một sự việc có thật liên quan đến nhân vật hoặc sự kiện lịch sử.',
       'Sử dụng được yếu tố miêu tả trong bài viết.',
       'Sắp xếp sự việc và chi tiết theo trình tự hợp lí, bảo đảm tính xác thực cơ bản.',
+    ],
+    requirementRefs: [
+      'SR-NV7-W01-01',
+      'SR-NV7-W01-02',
+      'SR-NV7-W01-03',
     ],
     source: {
       ...nguVan7Source,
@@ -2680,6 +3311,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Bước đầu làm được bài thơ bốn chữ hoặc năm chữ.',
       'Viết được đoạn văn ghi lại cảm xúc sau khi đọc một bài thơ.',
     ],
+    requirementRefs: [
+      'SR-NV7-W02-01',
+      'SR-NV7-W02-02',
+      'SR-NV7-W02-03',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 48,
@@ -2699,6 +3335,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Thể hiện rõ ý kiến đồng tình hoặc không đồng tình.',
       'Sử dụng được lí lẽ và bằng chứng đa dạng, phù hợp để làm sáng tỏ ý kiến.',
     ],
+    requirementRefs: [
+      'SR-NV7-W03-01',
+      'SR-NV7-W03-02',
+      'SR-NV7-W03-03',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 48,
@@ -2717,6 +3358,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Viết được bài văn phân tích đặc điểm của một nhân vật văn học.',
       'Nêu được nhận xét về nhân vật dựa trên chi tiết, hành động, lời nói và các bằng chứng trong tác phẩm.',
       'Tổ chức được lí lẽ và bằng chứng theo trình tự hợp lí.',
+    ],
+    requirementRefs: [
+      'SR-NV7-W04-01',
+      'SR-NV7-W04-02',
+      'SR-NV7-W04-03',
     ],
     source: {
       ...nguVan7Source,
@@ -2738,6 +3384,12 @@ export const nguVan7RequirementKnowledgeCards:
       'Tóm tắt được văn bản theo những yêu cầu khác nhau về độ dài.',
       'Thực hiện được các bước cơ bản của quy trình viết.',
     ],
+    requirementRefs: [
+      'SR-NV7-W05-01',
+      'SR-NV7-W05-02',
+      'SR-NV7-W05-03',
+      'SR-NV7-W05-04',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 48,
@@ -2756,6 +3408,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Trình bày được ý kiến về một vấn đề đời sống, có lí lẽ và bằng chứng; biết bảo vệ ý kiến trước phản hồi.',
       'Kể được một truyện cười rõ ràng, phù hợp ngữ cảnh.',
       'Giải thích được quy tắc hoặc luật lệ của một trò chơi hay hoạt động.',
+    ],
+    requirementRefs: [
+      'SR-NV7-SL01-01',
+      'SR-NV7-SL01-02',
+      'SR-NV7-SL01-03',
     ],
     source: {
       ...nguVan7Source,
@@ -2776,6 +3433,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Tóm tắt được nội dung chính đã nghe.',
       'Biết phản hồi về những nội dung cần làm rõ.',
     ],
+    requirementRefs: [
+      'SR-NV7-SL02-01',
+      'SR-NV7-SL02-02',
+      'SR-NV7-SL02-03',
+    ],
     source: {
       ...nguVan7Source,
       pageFrom: 49,
@@ -2794,6 +3456,11 @@ export const nguVan7RequirementKnowledgeCards:
       'Biết trao đổi một cách xây dựng về một vấn đề trong học tập hoặc đời sống.',
       'Thảo luận được về vấn đề có các ý kiến khác nhau và xác định được điểm thống nhất, khác biệt.',
       'Tôn trọng ý kiến khác biệt và điều chỉnh cách trình bày phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-NV7-SL03-01',
+      'SR-NV7-SL03-02',
+      'SR-NV7-SL03-03',
     ],
     source: {
       ...nguVan7Source,
@@ -2820,6 +3487,12 @@ export const nguVan8RequirementKnowledgeCards:
       'Nhận biết được vai trò của tưởng tượng, hư cấu và tác dụng của một số yếu tố nghệ thuật.',
       'Nêu được thông điệp, tư tưởng hoặc tình cảm của tác giả.',
     ],
+    requirementRefs: [
+      'SR-NV8-R01-01',
+      'SR-NV8-R01-02',
+      'SR-NV8-R01-03',
+      'SR-NV8-R01-04',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 49,
@@ -2840,6 +3513,12 @@ export const nguVan8RequirementKnowledgeCards:
       'Phân tích được tác dụng của một số biện pháp tu từ và yếu tố nghệ thuật trong việc thể hiện nội dung.',
       'Nêu được chủ đề, thông điệp và cảm xúc chủ đạo của bài thơ.',
     ],
+    requirementRefs: [
+      'SR-NV8-R02-01',
+      'SR-NV8-R02-02',
+      'SR-NV8-R02-03',
+      'SR-NV8-R02-04',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 49,
@@ -2858,6 +3537,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Nhận biết và phân tích được xung đột, hành động, nhân vật và lời thoại trong hài kịch.',
       'Nhận biết được thủ pháp gây cười và tác dụng phê phán, châm biếm.',
       'Nêu được chủ đề và thông điệp của văn bản kịch.',
+    ],
+    requirementRefs: [
+      'SR-NV8-R03-01',
+      'SR-NV8-R03-02',
+      'SR-NV8-R03-03',
     ],
     source: {
       ...nguVan8Source,
@@ -2879,6 +3563,12 @@ export const nguVan8RequirementKnowledgeCards:
       'Nêu được mối liên hệ giữa nội dung nghị luận với những vấn đề của đời sống.',
       'Bước đầu đánh giá được tính thuyết phục của lập luận.',
     ],
+    requirementRefs: [
+      'SR-NV8-R04-01',
+      'SR-NV8-R04-02',
+      'SR-NV8-R04-03',
+      'SR-NV8-R04-04',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 51,
@@ -2899,6 +3589,12 @@ export const nguVan8RequirementKnowledgeCards:
       'Phân tích được cách tổ chức thông tin và tác dụng của phương tiện phi ngôn ngữ.',
       'Liên hệ được thông tin trong văn bản với những vấn đề của đời sống.',
     ],
+    requirementRefs: [
+      'SR-NV8-R05-01',
+      'SR-NV8-R05-02',
+      'SR-NV8-R05-03',
+      'SR-NV8-R05-04',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 52,
@@ -2917,6 +3613,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Viết được bài văn kể lại một chuyến đi hoặc một hoạt động xã hội.',
       'Kết hợp được yếu tố miêu tả và biểu cảm.',
       'Lựa chọn, sắp xếp sự việc và chi tiết theo trình tự phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-NV8-W01-01',
+      'SR-NV8-W01-02',
+      'SR-NV8-W01-03',
     ],
     source: {
       ...nguVan8Source,
@@ -2937,6 +3638,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Viết được đoạn văn ghi lại cảm nghĩ về một bài thơ.',
       'Thể hiện được cảm xúc và ý tưởng cá nhân bằng ngôn ngữ phù hợp.',
     ],
+    requirementRefs: [
+      'SR-NV8-W02-01',
+      'SR-NV8-W02-02',
+      'SR-NV8-W02-03',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 53,
@@ -2955,6 +3661,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Viết được bài văn nghị luận về một vấn đề của đời sống.',
       'Nêu rõ ý kiến đồng tình hoặc không đồng tình.',
       'Sử dụng được lí lẽ và bằng chứng xác đáng, có sức thuyết phục.',
+    ],
+    requirementRefs: [
+      'SR-NV8-W03-01',
+      'SR-NV8-W03-02',
+      'SR-NV8-W03-03',
     ],
     source: {
       ...nguVan8Source,
@@ -2975,6 +3686,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Làm rõ được chủ đề và một số nét đặc sắc về hình thức nghệ thuật.',
       'Phân tích được tác dụng của các yếu tố nghệ thuật đối với việc thể hiện nội dung.',
     ],
+    requirementRefs: [
+      'SR-NV8-W04-01',
+      'SR-NV8-W04-02',
+      'SR-NV8-W04-03',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 53,
@@ -2993,6 +3709,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Viết được văn bản thuyết minh giải thích một hiện tượng tự nhiên hoặc giới thiệu một cuốn sách.',
       'Tổ chức thông tin rõ ràng, chính xác và phù hợp với đối tượng người đọc.',
       'Có thể sử dụng phương tiện phi ngôn ngữ phù hợp để hỗ trợ thông tin.',
+    ],
+    requirementRefs: [
+      'SR-NV8-W05-01',
+      'SR-NV8-W05-02',
+      'SR-NV8-W05-03',
     ],
     source: {
       ...nguVan8Source,
@@ -3013,6 +3734,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Trình bày rõ sự việc, lí do, đề xuất và người/đơn vị tiếp nhận.',
       'Sử dụng ngôn ngữ trang trọng, rõ ràng và đúng mục đích.',
     ],
+    requirementRefs: [
+      'SR-NV8-W06-01',
+      'SR-NV8-W06-02',
+      'SR-NV8-W06-03',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 53,
@@ -3031,6 +3757,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Trình bày được ý kiến về một vấn đề xã hội, có luận điểm, lí lẽ và bằng chứng phù hợp.',
       'Biết sử dụng công nghệ thông tin hoặc phương tiện hỗ trợ khi cần thiết.',
       'Giới thiệu được ngắn gọn một cuốn sách, làm rõ nội dung và điểm đáng chú ý.',
+    ],
+    requirementRefs: [
+      'SR-NV8-SL01-01',
+      'SR-NV8-SL01-02',
+      'SR-NV8-SL01-03',
     ],
     source: {
       ...nguVan8Source,
@@ -3051,6 +3782,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Nắm được nội dung trao đổi của nhóm và thuật lại được các ý chính.',
       'Biết phản hồi về những điểm cần làm rõ.',
     ],
+    requirementRefs: [
+      'SR-NV8-SL02-01',
+      'SR-NV8-SL02-02',
+      'SR-NV8-SL02-03',
+    ],
     source: {
       ...nguVan8Source,
       pageFrom: 54,
@@ -3069,6 +3805,11 @@ export const nguVan8RequirementKnowledgeCards:
       'Thảo luận được về một vấn đề đời sống phù hợp với lứa tuổi.',
       'Biết đưa ra ý kiến, lí lẽ và bằng chứng; phản hồi ý kiến của người khác.',
       'Tôn trọng quy tắc thảo luận và hướng tới kết luận hoặc giải pháp phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-NV8-SL03-01',
+      'SR-NV8-SL03-02',
+      'SR-NV8-SL03-03',
     ],
     source: {
       ...nguVan8Source,
@@ -3094,6 +3835,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Nhận biết và phân tích được lời thoại, cách thể hiện nhân vật và mối quan hệ giữa nội dung với hình thức.',
       'Nêu được chủ đề, tư tưởng, thông điệp và giá trị của văn bản.',
     ],
+    requirementRefs: [
+      'SR-NV9-R01-01',
+      'SR-NV9-R01-02',
+      'SR-NV9-R01-03',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 54,
@@ -3113,6 +3859,12 @@ export const nguVan9RequirementKnowledgeCards:
       'Phân biệt được lời người kể chuyện với lời nhân vật; lời đối thoại với lời độc thoại.',
       'Phân tích được vai trò của chi tiết và cách tổ chức truyện trong việc tạo ý nghĩa.',
       'Nêu được chủ đề, tư tưởng, thông điệp của văn bản.',
+    ],
+    requirementRefs: [
+      'SR-NV9-R02-01',
+      'SR-NV9-R02-02',
+      'SR-NV9-R02-03',
+      'SR-NV9-R02-04',
     ],
     source: {
       ...nguVan9Source,
@@ -3134,6 +3886,12 @@ export const nguVan9RequirementKnowledgeCards:
       'Nhận biết được mạch cảm xúc và tác dụng của hình thức thơ trong việc thể hiện nội dung.',
       'Nêu được chủ đề, tư tưởng hoặc tình cảm của tác giả.',
     ],
+    requirementRefs: [
+      'SR-NV9-R03-01',
+      'SR-NV9-R03-02',
+      'SR-NV9-R03-03',
+      'SR-NV9-R03-04',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 55,
@@ -3152,6 +3910,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Nhận biết và phân tích được xung đột, hành động, cốt truyện, nhân vật và lời thoại trong bi kịch.',
       'Phân tích được tác dụng của các yếu tố kịch đối với việc thể hiện nội dung.',
       'Nêu được chủ đề, tư tưởng, tình cảm hoặc thái độ của tác giả.',
+    ],
+    requirementRefs: [
+      'SR-NV9-R04-01',
+      'SR-NV9-R04-02',
+      'SR-NV9-R04-03',
     ],
     source: {
       ...nguVan9Source,
@@ -3173,6 +3936,12 @@ export const nguVan9RequirementKnowledgeCards:
       'Liên hệ được văn bản với bối cảnh lịch sử, văn hoá, xã hội và những cách tiếp nhận khác nhau.',
       'Đánh giá được mức độ thuyết phục của văn bản.',
     ],
+    requirementRefs: [
+      'SR-NV9-R05-01',
+      'SR-NV9-R05-02',
+      'SR-NV9-R05-03',
+      'SR-NV9-R05-04',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 56,
@@ -3193,6 +3962,12 @@ export const nguVan9RequirementKnowledgeCards:
       'Phân tích được mối quan hệ giữa phương tiện ngôn ngữ và phi ngôn ngữ.',
       'Vận dụng được thông tin từ văn bản vào những tình huống phù hợp trong đời sống.',
     ],
+    requirementRefs: [
+      'SR-NV9-R06-01',
+      'SR-NV9-R06-02',
+      'SR-NV9-R06-03',
+      'SR-NV9-R06-04',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 57,
@@ -3211,6 +3986,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Viết được một truyện kể sáng tạo, có thể mô phỏng một truyện đã đọc.',
       'Xây dựng được cốt truyện, nhân vật, chi tiết và ngôi kể phù hợp.',
       'Kết hợp được yếu tố miêu tả và biểu cảm để làm nổi bật nội dung.',
+    ],
+    requirementRefs: [
+      'SR-NV9-W01-01',
+      'SR-NV9-W01-02',
+      'SR-NV9-W01-03',
     ],
     source: {
       ...nguVan9Source,
@@ -3231,6 +4011,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Viết được đoạn văn ghi lại cảm nghĩ về một bài thơ.',
       'Thể hiện được cảm xúc, suy nghĩ bằng ngôn ngữ có tính biểu cảm.',
     ],
+    requirementRefs: [
+      'SR-NV9-W02-01',
+      'SR-NV9-W02-02',
+      'SR-NV9-W02-03',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 58,
@@ -3249,6 +4034,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Viết được bài văn nghị luận về một vấn đề cần giải quyết.',
       'Trình bày rõ quan điểm và hệ thống luận điểm.',
       'Đề xuất được giải pháp khả thi và sử dụng lí lẽ, bằng chứng chính xác, thích hợp, có sức thuyết phục.',
+    ],
+    requirementRefs: [
+      'SR-NV9-W03-01',
+      'SR-NV9-W03-02',
+      'SR-NV9-W03-03',
     ],
     source: {
       ...nguVan9Source,
@@ -3269,6 +4059,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Làm rõ được chủ đề và những nét đặc sắc về hình thức nghệ thuật.',
       'Phân tích được tác dụng thẩm mĩ của các yếu tố nghệ thuật đối với nội dung.',
     ],
+    requirementRefs: [
+      'SR-NV9-W04-01',
+      'SR-NV9-W04-02',
+      'SR-NV9-W04-03',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 58,
@@ -3287,6 +4082,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Viết được văn bản thuyết minh về một danh lam thắng cảnh hoặc di tích lịch sử.',
       'Lựa chọn và tổ chức thông tin chính xác, rõ ràng, phù hợp.',
       'Sử dụng được sơ đồ, bảng biểu, hình ảnh hoặc phương tiện phi ngôn ngữ thích hợp.',
+    ],
+    requirementRefs: [
+      'SR-NV9-W05-01',
+      'SR-NV9-W05-02',
+      'SR-NV9-W05-03',
     ],
     source: {
       ...nguVan9Source,
@@ -3307,6 +4107,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Kết hợp được phương tiện ngôn ngữ và phi ngôn ngữ.',
       'Bảo đảm thông tin rõ ràng, ngắn gọn, phù hợp mục đích và đối tượng.',
     ],
+    requirementRefs: [
+      'SR-NV9-W06-01',
+      'SR-NV9-W06-02',
+      'SR-NV9-W06-03',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 58,
@@ -3325,6 +4130,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Kể được một câu chuyện tưởng tượng có nội dung, nhân vật và diễn biến hợp lí.',
       'Sử dụng ngôn ngữ, giọng điệu, cử chỉ và phương tiện hỗ trợ phù hợp.',
       'Thể hiện được ý tưởng và cảm xúc của người kể.',
+    ],
+    requirementRefs: [
+      'SR-NV9-SL01-01',
+      'SR-NV9-SL01-02',
+      'SR-NV9-SL01-03',
     ],
     source: {
       ...nguVan9Source,
@@ -3345,6 +4155,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Thuyết minh được về một danh lam thắng cảnh hoặc di tích lịch sử.',
       'Biết sử dụng hình ảnh, sơ đồ hoặc phương tiện hỗ trợ phù hợp khi trình bày.',
     ],
+    requirementRefs: [
+      'SR-NV9-SL02-01',
+      'SR-NV9-SL02-02',
+      'SR-NV9-SL02-03',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 59,
@@ -3364,6 +4179,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Đánh giá được mức độ thuyết phục của ý kiến dựa trên lí lẽ và bằng chứng.',
       'Nhận ra được điểm chưa hợp lí hoặc bằng chứng chưa phù hợp và biết phản hồi.',
     ],
+    requirementRefs: [
+      'SR-NV9-SL03-01',
+      'SR-NV9-SL03-02',
+      'SR-NV9-SL03-03',
+    ],
     source: {
       ...nguVan9Source,
       pageFrom: 59,
@@ -3382,6 +4202,11 @@ export const nguVan9RequirementKnowledgeCards:
       'Thảo luận được về một vấn đề phù hợp với lứa tuổi, biết trình bày và bảo vệ ý kiến.',
       'Thực hiện được một cuộc phỏng vấn ngắn, xác định rõ mục đích, nội dung và cách thức.',
       'Tôn trọng người đối thoại, biết hỏi, nghe, phản hồi và điều chỉnh cách trao đổi.',
+    ],
+    requirementRefs: [
+      'SR-NV9-SL04-01',
+      'SR-NV9-SL04-02',
+      'SR-NV9-SL04-03',
     ],
     source: {
       ...nguVan9Source,
@@ -3430,6 +4255,11 @@ export const tiengAnh6RequirementKnowledgeCards:
       'Nghe hiểu được các chỉ dẫn ngắn, đơn giản sử dụng trong hoạt động học tập trong lớp học.',
       'Nghe hiểu được nội dung chính, nội dung tương đối chi tiết của hội thoại, độc thoại đơn giản khoảng 80–100 từ và nội dung chính của câu chuyện đơn giản về chủ đề quen thuộc.',
     ],
+    requirementRefs: [
+      'SR-TA6-L01-01',
+      'SR-TA6-L01-02',
+      'SR-TA6-L01-03',
+    ],
     source: {
       ...tiengAnh6Source,
       pageFrom: 32,
@@ -3450,6 +4280,12 @@ export const tiengAnh6RequirementKnowledgeCards:
       'Hỏi và trả lời ngắn gọn về các chủ đề trong Chương trình như nhà trường, bạn bè, lễ hội, danh lam thắng cảnh.',
       'Trình bày được dự án về chủ đề trong Chương trình khi có chuẩn bị trước và gợi ý.',
     ],
+    requirementRefs: [
+      'SR-TA6-S01-01',
+      'SR-TA6-S01-02',
+      'SR-TA6-S01-03',
+      'SR-TA6-S01-04',
+    ],
     source: {
       ...tiengAnh6Source,
       pageFrom: 33,
@@ -3468,6 +4304,10 @@ export const tiengAnh6RequirementKnowledgeCards:
       'Đọc hiểu được nội dung chính, nội dung tương đối chi tiết của các đoạn hội thoại, độc thoại đơn giản về chủ đề trong Chương trình.',
       'Đọc hiểu được nội dung chính của thư cá nhân, thông báo và đoạn văn ngắn, đơn giản khoảng 100–120 từ thuộc phạm vi chủ đề quen thuộc.',
     ],
+    requirementRefs: [
+      'SR-TA6-R01-01',
+      'SR-TA6-R01-02',
+    ],
     source: {
       ...tiengAnh6Source,
       pageFrom: 33,
@@ -3485,6 +4325,10 @@ export const tiengAnh6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Viết được, có hướng dẫn, một đoạn văn ngắn, đơn giản khoảng 40–60 từ về chủ đề trong Chương trình.',
       'Viết được thư, bưu thiếp, tin nhắn hoặc ghi chép cá nhân ngắn, đơn giản phục vụ nhu cầu giao tiếp hằng ngày trong phạm vi chủ đề trong Chương trình.',
+    ],
+    requirementRefs: [
+      'SR-TA6-W01-01',
+      'SR-TA6-W01-02',
     ],
     source: {
       ...tiengAnh6Source,
@@ -3509,6 +4353,11 @@ export const tiengAnh7RequirementKnowledgeCards:
       'Nghe hiểu được các chỉ dẫn ngắn, đơn giản sử dụng trong hoạt động học tập trong và ngoài lớp học.',
       'Nghe hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 120–140 từ về chủ đề trong Chương trình.',
     ],
+    requirementRefs: [
+      'SR-TA7-L01-01',
+      'SR-TA7-L01-02',
+      'SR-TA7-L01-03',
+    ],
     source: {
       ...tiengAnh7Source,
       pageFrom: 35,
@@ -3529,6 +4378,12 @@ export const tiengAnh7RequirementKnowledgeCards:
       'Trao đổi được các thông tin cơ bản về chủ đề quen thuộc.',
       'Trình bày được dự án về chủ đề trong Chương trình khi có chuẩn bị trước và gợi ý.',
     ],
+    requirementRefs: [
+      'SR-TA7-S01-01',
+      'SR-TA7-S01-02',
+      'SR-TA7-S01-03',
+      'SR-TA7-S01-04',
+    ],
     source: {
       ...tiengAnh7Source,
       pageFrom: 35,
@@ -3547,6 +4402,10 @@ export const tiengAnh7RequirementKnowledgeCards:
       'Đọc hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 120–150 từ về chủ đề trong Chương trình.',
       'Đọc hiểu được nội dung chính của mẩu tin, thực đơn, quảng cáo ngắn, đơn giản thuộc phạm vi chủ đề quen thuộc.',
     ],
+    requirementRefs: [
+      'SR-TA7-R01-01',
+      'SR-TA7-R01-02',
+    ],
     source: {
       ...tiengAnh7Source,
       pageFrom: 35,
@@ -3564,6 +4423,10 @@ export const tiengAnh7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Viết được một đoạn văn ngắn, đơn giản, có gợi ý khoảng 60–80 từ để mô tả sự kiện, hoạt động cá nhân liên quan đến chủ đề trong Chương trình.',
       'Viết được thư, bưu thiếp, tin nhắn hoặc ghi chép cá nhân ngắn, đơn giản phục vụ nhu cầu giao tiếp hằng ngày trong phạm vi chủ đề trong Chương trình.',
+    ],
+    requirementRefs: [
+      'SR-TA7-W01-01',
+      'SR-TA7-W01-02',
     ],
     source: {
       ...tiengAnh7Source,
@@ -3588,6 +4451,11 @@ export const tiengAnh8RequirementKnowledgeCards:
       'Nghe hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 140–160 từ về chủ đề trong Chương trình.',
       'Nghe hiểu được nội dung chính của các thông báo đơn giản, được nói rõ ràng liên quan đến chủ đề trong Chương trình.',
     ],
+    requirementRefs: [
+      'SR-TA8-L01-01',
+      'SR-TA8-L01-02',
+      'SR-TA8-L01-03',
+    ],
     source: {
       ...tiengAnh8Source,
       pageFrom: 37,
@@ -3608,6 +4476,12 @@ export const tiengAnh8RequirementKnowledgeCards:
       'Tham gia được các hội thoại ngắn, đơn giản về chủ điểm quen thuộc.',
       'Trình bày ngắn gọn được dự án về chủ điểm quen thuộc khi có chuẩn bị trước.',
     ],
+    requirementRefs: [
+      'SR-TA8-S01-01',
+      'SR-TA8-S01-02',
+      'SR-TA8-S01-03',
+      'SR-TA8-S01-04',
+    ],
     source: {
       ...tiengAnh8Source,
       pageFrom: 37,
@@ -3627,6 +4501,11 @@ export const tiengAnh8RequirementKnowledgeCards:
       'Đọc hiểu được nội dung chính, nội dung chi tiết của chỉ dẫn, thông báo, biển báo ngắn, đơn giản về chủ đề quen thuộc trong cuộc sống hằng ngày.',
       'Đoán được nghĩa của từ mới dựa vào ngữ cảnh.',
     ],
+    requirementRefs: [
+      'SR-TA8-R01-01',
+      'SR-TA8-R01-02',
+      'SR-TA8-R01-03',
+    ],
     source: {
       ...tiengAnh8Source,
       pageFrom: 37,
@@ -3644,6 +4523,10 @@ export const tiengAnh8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Viết được, có hướng dẫn, một đoạn văn ngắn, đơn giản về chủ đề quen thuộc trong cuộc sống hằng ngày.',
       'Viết được hướng dẫn, chỉ dẫn hoặc thông báo ngắn, đơn giản khoảng 80–100 từ liên quan đến chủ đề quen thuộc.',
+    ],
+    requirementRefs: [
+      'SR-TA8-W01-01',
+      'SR-TA8-W01-02',
     ],
     source: {
       ...tiengAnh8Source,
@@ -3668,6 +4551,11 @@ export const tiengAnh9RequirementKnowledgeCards:
       'Nghe hiểu được nội dung chính, nội dung chi tiết của các đoạn hội thoại, độc thoại đơn giản khoảng 160–180 từ về chủ đề trong Chương trình.',
       'Nghe hiểu và xác định được ý chính trong các giao dịch quen thuộc hằng ngày, thông báo và bản tin ngắn, rõ ràng, đơn giản.',
     ],
+    requirementRefs: [
+      'SR-TA9-L01-01',
+      'SR-TA9-L01-02',
+      'SR-TA9-L01-03',
+    ],
     source: {
       ...tiengAnh9Source,
       pageFrom: 39,
@@ -3688,6 +4576,12 @@ export const tiengAnh9RequirementKnowledgeCards:
       'Trình bày ngắn gọn được dự án về chủ đề quen thuộc khi có chuẩn bị trước; nêu được lí do và giải thích ngắn gọn quan điểm cá nhân.',
       'Trao đổi được ý kiến, thông tin về chủ đề quen thuộc bằng diễn ngôn đơn giản.',
     ],
+    requirementRefs: [
+      'SR-TA9-S01-01',
+      'SR-TA9-S01-02',
+      'SR-TA9-S01-03',
+      'SR-TA9-S01-04',
+    ],
     source: {
       ...tiengAnh9Source,
       pageFrom: 39,
@@ -3707,6 +4601,11 @@ export const tiengAnh9RequirementKnowledgeCards:
       'Đọc hiểu và xác định được thông tin cụ thể trong quảng cáo, biển báo, thông báo và bài báo ngắn mô tả sự kiện.',
       'Đoán được nghĩa của từ mới dựa vào văn cảnh và suy luận; nhận biết được tổ chức của đoạn văn ngắn, đơn giản.',
     ],
+    requirementRefs: [
+      'SR-TA9-R01-01',
+      'SR-TA9-R01-02',
+      'SR-TA9-R01-03',
+    ],
     source: {
       ...tiengAnh9Source,
       pageFrom: 40,
@@ -3724,6 +4623,10 @@ export const tiengAnh9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Viết được, có hướng dẫn, một đoạn văn ngắn khoảng 100–120 từ về gia đình; viết được thư cá nhân hoặc tin nhắn ngắn, đơn giản liên quan đến vấn đề thuộc lĩnh vực quan tâm.',
       'Viết tóm tắt được thông tin và viết được đoạn văn theo lối đơn giản, sử dụng cách hành văn và trình tự như trong văn bản gốc.',
+    ],
+    requirementRefs: [
+      'SR-TA9-W01-01',
+      'SR-TA9-W01-02',
     ],
     source: {
       ...tiengAnh9Source,
@@ -3772,6 +4675,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Phân biệt được các lĩnh vực chủ yếu của Khoa học tự nhiên dựa vào đối tượng nghiên cứu.',
       'Sử dụng được một số dụng cụ đo thông dụng và thực hiện đúng quy tắc an toàn trong phòng thực hành.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-M01-01',
+      'SR-KHTN6-M01-02',
+      'SR-KHTN6-M01-03',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -3790,6 +4698,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Nêu được sự đa dạng của chất và một số tính chất vật lí của chất.',
       'Trình bày được đặc điểm cơ bản của thể rắn, lỏng, khí và sự chuyển thể của chất.',
       'Tiến hành hoặc mô tả được thí nghiệm đơn giản về sự chuyển thể và giải thích được một số hiện tượng gần gũi.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-C01-01',
+      'SR-KHTN6-C01-02',
+      'SR-KHTN6-C01-03',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -3810,6 +4723,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Tiến hành hoặc mô tả được thí nghiệm đơn giản xác định tỉ lệ oxygen trong không khí.',
       'Nhận biết được nguyên nhân, biểu hiện của ô nhiễm không khí và đề xuất được biện pháp bảo vệ môi trường không khí.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-C02-01',
+      'SR-KHTN6-C02-02',
+      'SR-KHTN6-C02-03',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -3829,6 +4747,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Đề xuất và thực hiện được phương án đơn giản để tìm hiểu một số tính chất của vật liệu hoặc nguyên liệu.',
       'Nêu được cách sử dụng vật liệu, nhiên liệu và nguyên liệu an toàn, hiệu quả, hướng tới phát triển bền vững.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-C03-01',
+      'SR-KHTN6-C03-02',
+      'SR-KHTN6-C03-03',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -3847,6 +4770,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Nhận biết được dung môi, chất tan và dung dịch; phân biệt được dung dịch với một số hỗn hợp khác.',
       'Nêu được ảnh hưởng của một số yếu tố đến khả năng hoà tan và liên hệ được với tình huống thực tiễn đơn giản.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-C04-01',
+      'SR-KHTN6-C04-02',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -3864,6 +4791,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Trình bày được một số cách đơn giản để tách chất ra khỏi hỗn hợp dựa trên sự khác nhau về tính chất vật lí.',
       'Lựa chọn và thực hiện được phương pháp tách phù hợp trong một số tình huống quen thuộc.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-C05-01',
+      'SR-KHTN6-C05-02',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -3884,6 +4815,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Trình bày được các thành phần chính và chức năng cơ bản của tế bào; phân biệt sơ lược tế bào thực vật và động vật.',
       'Nêu được mối quan hệ từ tế bào đến mô, cơ quan, hệ cơ quan và cơ thể.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-V01-01',
+      'SR-KHTN6-V01-02',
+      'SR-KHTN6-V01-03',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -3901,6 +4837,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được sự cần thiết của việc phân loại thế giới sống và nhận biết được các bậc phân loại chính.',
       'Sử dụng được khoá lưỡng phân đơn giản để phân loại một số sinh vật.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-V02-01',
+      'SR-KHTN6-V02-02',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -3920,6 +4860,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Mô tả được hình dạng, cấu tạo đơn giản và sự đa dạng của virus, vi khuẩn.',
       'Nêu được một số vai trò có lợi, tác hại và biện pháp phòng tránh bệnh do virus, vi khuẩn gây ra.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-V03-01',
+      'SR-KHTN6-V03-02',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -3937,6 +4881,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được sự đa dạng và một số đại diện của nguyên sinh vật, nấm.',
       'Nêu được vai trò và tác hại của một số nguyên sinh vật, nấm trong tự nhiên và đời sống.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-V04-01',
+      'SR-KHTN6-V04-02',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -3956,6 +4904,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Nhận biết và phân biệt được một số nhóm thực vật, động vật dựa trên đặc điểm cơ bản.',
       'Nêu được vai trò của thực vật, động vật trong tự nhiên và trong thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-V05-01',
+      'SR-KHTN6-V05-02',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -3973,6 +4925,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được vai trò của đa dạng sinh học đối với tự nhiên và đời sống con người.',
       'Giải thích được sự cần thiết phải bảo vệ đa dạng sinh học và đề xuất được một số biện pháp phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-V06-01',
+      'SR-KHTN6-V06-02',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -3993,6 +4949,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Nêu được vai trò của sinh vật trong tự nhiên từ kết quả quan sát hoặc tìm hiểu thực tế.',
       'Làm được báo cáo ngắn về kết quả tìm hiểu sinh vật ngoài thiên nhiên.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-V07-01',
+      'SR-KHTN6-V07-02',
+      'SR-KHTN6-V07-03',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -4011,6 +4972,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Nêu được cách đo và đơn vị đo của một số đại lượng thường dùng trong Khoa học tự nhiên.',
       'Sử dụng được dụng cụ phù hợp để đo chiều dài, khối lượng, thời gian, nhiệt độ và thực hiện được phép đo đúng quy trình.',
       'Nhận biết được sai số đơn giản và ghi được kết quả đo phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-E01-01',
+      'SR-KHTN6-E01-02',
+      'SR-KHTN6-E01-03',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -4031,6 +4997,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Nêu được tác dụng làm thay đổi chuyển động hoặc biến dạng của lực; nhận biết được lực tiếp xúc và lực không tiếp xúc.',
       'Mô tả được một số lực thường gặp như trọng lực, lực đàn hồi, lực ma sát và vận dụng vào tình huống thực tiễn đơn giản.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-E02-01',
+      'SR-KHTN6-E02-02',
+      'SR-KHTN6-E02-03',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -4049,6 +5020,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Nhận biết được một số dạng năng lượng và mô tả được sự chuyển hoá năng lượng trong một số hiện tượng quen thuộc.',
       'Nêu được năng lượng hao phí, một số nguồn năng lượng tái tạo và không tái tạo.',
       'Đề xuất được biện pháp sử dụng năng lượng tiết kiệm, hiệu quả trong đời sống.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-E03-01',
+      'SR-KHTN6-E03-02',
+      'SR-KHTN6-E03-03',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -4069,6 +5045,11 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
       'Phân biệt được thiên thể tự phát sáng và thiên thể phản xạ ánh sáng Mặt Trời.',
       'Thiết kế mô hình hoặc vẽ hình để giải thích được một số hình dạng nhìn thấy của Mặt Trăng trong tuần trăng.',
     ],
+    requirementRefs: [
+      'SR-KHTN6-T01-01',
+      'SR-KHTN6-T01-02',
+      'SR-KHTN6-T01-03',
+    ],
     source: {
       ...khoaHocTuNhien6Source,
       pageFrom: 22,
@@ -4086,6 +5067,10 @@ export const khoaHocTuNhien6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả được sơ lược cấu trúc của hệ Mặt Trời và sự khác nhau về khoảng cách, chu kì chuyển động của các hành tinh.',
       'Sử dụng tranh ảnh hoặc học liệu để chỉ ra được hệ Mặt Trời là một phần nhỏ của Ngân Hà.',
+    ],
+    requirementRefs: [
+      'SR-KHTN6-T02-01',
+      'SR-KHTN6-T02-02',
     ],
     source: {
       ...khoaHocTuNhien6Source,
@@ -4110,6 +5095,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Thực hiện được các kĩ năng tiến trình cơ bản như quan sát, phân loại, liên kết, đo và dự báo.',
       'Sử dụng được một số dụng cụ đo; làm được báo cáo và thuyết trình về kết quả tìm hiểu.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-M01-01',
+      'SR-KHTN7-M01-02',
+      'SR-KHTN7-M01-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4128,6 +5118,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Trình bày được mô hình nguyên tử Rutherford – Bohr và nêu được khối lượng nguyên tử theo đơn vị amu.',
       'Phát biểu được khái niệm nguyên tố hoá học, kí hiệu nguyên tố hoá học.',
       'Viết được kí hiệu và đọc được tên của các nguyên tố phổ biến trong phạm vi chương trình.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-C01-01',
+      'SR-KHTN7-C01-02',
+      'SR-KHTN7-C01-03',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4148,6 +5143,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Mô tả được cấu tạo bảng tuần hoàn gồm ô, nhóm và chu kì.',
       'Sử dụng được bảng tuần hoàn để nhận biết một số nhóm nguyên tố kim loại, phi kim và khí hiếm.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-C02-01',
+      'SR-KHTN7-C02-02',
+      'SR-KHTN7-C02-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4166,6 +5166,10 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Nêu được khái niệm phân tử, đơn chất, hợp chất và đưa ra được ví dụ.',
       'Tính được khối lượng phân tử theo đơn vị amu trong trường hợp phù hợp.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-C03-01',
+      'SR-KHTN7-C03-02',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4183,6 +5187,10 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả được sơ lược sự hình thành liên kết cộng hoá trị bằng sự dùng chung electron trong một số phân tử đơn giản.',
       'Mô tả được sơ lược sự hình thành liên kết ion theo nguyên tắc cho và nhận electron.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-C04-01',
+      'SR-KHTN7-C04-02',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4203,6 +5211,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Viết và đọc được công thức hoá học của một số chất thông dụng trong phạm vi chương trình.',
       'Tính được phần trăm nguyên tố trong hợp chất khi có đủ dữ kiện.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-C05-01',
+      'SR-KHTN7-C05-02',
+      'SR-KHTN7-C05-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4220,6 +5233,10 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Phát biểu được khái niệm trao đổi chất và chuyển hoá năng lượng.',
       'Nêu được vai trò của trao đổi chất và chuyển hoá năng lượng đối với cơ thể sinh vật.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-V01-01',
+      'SR-KHTN7-V01-02',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4240,6 +5257,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Mô tả được khái quát hô hấp tế bào và mối quan hệ với chuyển hoá năng lượng.',
       'Nêu được yếu tố ảnh hưởng và vận dụng hiểu biết về quang hợp, hô hấp vào thực tiễn; thực hiện được thí nghiệm đơn giản phù hợp.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-V02-01',
+      'SR-KHTN7-V02-02',
+      'SR-KHTN7-V02-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4258,6 +5280,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Mô tả được trao đổi khí ở thực vật và động vật bằng hình ảnh hoặc sơ đồ.',
       'Nêu được vai trò của nước, chất dinh dưỡng; mô tả được hấp thụ, vận chuyển nước và chất khoáng ở thực vật.',
       'Mô tả được con đường thu nhận, tiêu hoá, vận chuyển chất ở động vật; vận dụng được vào chăm sóc sinh vật và sức khoẻ.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-V03-01',
+      'SR-KHTN7-V03-02',
+      'SR-KHTN7-V03-03',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4278,6 +5305,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Mô tả được một số hình thức cảm ứng ở thực vật, động vật và tập tính ở động vật.',
       'Vận dụng được hiểu biết về cảm ứng vào một số tình huống thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-V04-01',
+      'SR-KHTN7-V04-02',
+      'SR-KHTN7-V04-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4296,6 +5328,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Nêu được khái niệm, các giai đoạn và đặc điểm cơ bản của sinh trưởng, phát triển ở sinh vật.',
       'Nêu được một số nhân tố ảnh hưởng đến sinh trưởng, phát triển.',
       'Vận dụng được hiểu biết về điều hoà sinh trưởng, phát triển vào thực tiễn phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-V05-01',
+      'SR-KHTN7-V05-02',
+      'SR-KHTN7-V05-03',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4316,6 +5353,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Nêu được một số yếu tố ảnh hưởng đến sinh sản ở sinh vật.',
       'Vận dụng được hiểu biết về điều hoà, điều khiển sinh sản vào thực tiễn phù hợp.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-V06-01',
+      'SR-KHTN7-V06-02',
+      'SR-KHTN7-V06-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4333,6 +5375,10 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được mối quan hệ giữa tế bào, cơ thể và môi trường.',
       'Giải thích được sơ lược mối quan hệ giữa các quá trình sinh lí giúp cơ thể hoạt động như một thể thống nhất.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-V07-01',
+      'SR-KHTN7-V07-02',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4353,6 +5399,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Đọc, vẽ và sử dụng được đồ thị quãng đường – thời gian ở mức độ phù hợp.',
       'Vận dụng được kiến thức về tốc độ để giải thích và xử lí một số tình huống an toàn giao thông.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-E01-01',
+      'SR-KHTN7-E01-02',
+      'SR-KHTN7-E01-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4371,6 +5422,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Mô tả được sóng âm, nguồn âm và sự truyền âm trong các môi trường.',
       'Nêu được mối liên hệ giữa độ to, độ cao của âm với đặc trưng dao động tương ứng.',
       'Giải thích được phản xạ âm và đề xuất được biện pháp hạn chế ô nhiễm tiếng ồn.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-E02-01',
+      'SR-KHTN7-E02-02',
+      'SR-KHTN7-E02-03',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4391,6 +5447,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Phát biểu và vận dụng được định luật phản xạ ánh sáng trong trường hợp đơn giản.',
       'Nêu được tính chất ảnh của vật tạo bởi gương phẳng và dựng được ảnh trong trường hợp đơn giản.',
     ],
+    requirementRefs: [
+      'SR-KHTN7-E03-01',
+      'SR-KHTN7-E03-02',
+      'SR-KHTN7-E03-03',
+    ],
     source: {
       ...khoaHocTuNhien7Source,
       pageFrom: 33,
@@ -4409,6 +5470,11 @@ export const khoaHocTuNhien7RequirementKnowledgeCards:
       'Mô tả được tính chất của nam châm và sự tương tác giữa các cực từ.',
       'Nhận biết và mô tả được từ trường, đường sức từ và từ trường Trái Đất.',
       'Nêu được nguyên tắc cơ bản và một số ứng dụng của nam châm điện.',
+    ],
+    requirementRefs: [
+      'SR-KHTN7-E04-01',
+      'SR-KHTN7-E04-02',
+      'SR-KHTN7-E04-03',
     ],
     source: {
       ...khoaHocTuNhien7Source,
@@ -4432,6 +5498,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Nhận biết và sử dụng được một số dụng cụ, hoá chất, thiết bị điện trong nội dung Khoa học tự nhiên 8.',
       'Thực hiện đúng quy tắc sử dụng hoá chất an toàn và sử dụng điện an toàn.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-M01-01',
+      'SR-KHTN8-M01-02',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4449,6 +5519,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Phân biệt được biến đổi vật lí và biến đổi hoá học dựa trên dấu hiệu phù hợp.',
       'Nhận biết được một số hiện tượng biến đổi vật lí, hoá học trong tự nhiên và đời sống.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-C01-01',
+      'SR-KHTN8-C01-02',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4469,6 +5543,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Nhận biết được một số dấu hiệu có phản ứng hoá học xảy ra.',
       'Phân biệt được sơ lược phản ứng toả nhiệt và thu nhiệt; liên hệ được với hiện tượng thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-C02-01',
+      'SR-KHTN8-C02-02',
+      'SR-KHTN8-C02-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4486,6 +5565,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Phát biểu và vận dụng được định luật bảo toàn khối lượng trong phản ứng hoá học.',
       'Lập và sử dụng được phương trình hoá học đơn giản để biểu diễn phản ứng.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-C03-01',
+      'SR-KHTN8-C03-02',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4506,6 +5589,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Tính được tỉ khối của chất khí trong trường hợp phù hợp.',
       'Thực hiện được một số phép tính theo phương trình hoá học.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-C04-01',
+      'SR-KHTN8-C04-02',
+      'SR-KHTN8-C04-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4525,6 +5613,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Tính được nồng độ phần trăm hoặc nồng độ mol của dung dịch trong bài toán đơn giản.',
       'Pha chế được dung dịch theo nồng độ cho trước khi có hướng dẫn và điều kiện phù hợp.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-C05-01',
+      'SR-KHTN8-C05-02',
+      'SR-KHTN8-C05-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4542,6 +5635,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được khái niệm tốc độ phản ứng và nhận biết được một số yếu tố ảnh hưởng đến tốc độ phản ứng.',
       'Nêu được vai trò của chất xúc tác và vận dụng được hiểu biết về tốc độ phản ứng vào một số tình huống thực tiễn.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-C06-01',
+      'SR-KHTN8-C06-02',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4562,6 +5659,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Sử dụng được thang pH hoặc chất chỉ thị để nhận biết môi trường acid, base, trung tính.',
       'Liên hệ được tính acid, base và pH với một số vấn đề trong đời sống.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-C07-01',
+      'SR-KHTN8-C07-02',
+      'SR-KHTN8-C07-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4580,6 +5682,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Nêu được khái niệm và phân loại cơ bản của oxide, muối; viết được công thức của một số chất thông dụng.',
       'Trình bày được một số tính chất, phản ứng hoá học đặc trưng ở mức độ phù hợp.',
       'Nêu được vai trò, cách sử dụng phân bón hoá học an toàn, hiệu quả và hạn chế tác động môi trường.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-C08-01',
+      'SR-KHTN8-C08-02',
+      'SR-KHTN8-C08-03',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4600,6 +5707,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Mô tả được cấu tạo, chức năng chính của hệ vận động và sự phù hợp giữa cấu tạo với chức năng.',
       'Nêu được biện pháp bảo vệ hệ vận động, vai trò của luyện tập và sức khoẻ học đường.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-V01-01',
+      'SR-KHTN8-V01-02',
+      'SR-KHTN8-V01-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4618,6 +5730,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Mô tả được cấu tạo, chức năng chính của hệ tiêu hoá và sự phù hợp giữa cấu tạo với chức năng.',
       'Nêu được nguyên tắc xây dựng chế độ dinh dưỡng hợp lí và biện pháp bảo vệ hệ tiêu hoá.',
       'Vận dụng được kiến thức về an toàn vệ sinh thực phẩm trong đời sống.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-V02-01',
+      'SR-KHTN8-V02-02',
+      'SR-KHTN8-V02-03',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4638,6 +5755,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Nêu được biện pháp bảo vệ hệ tuần hoàn và phòng tránh một số bệnh thường gặp.',
       'Nêu được khái niệm kháng nguyên, kháng thể, miễn dịch và vai trò của vaccine.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-V03-01',
+      'SR-KHTN8-V03-02',
+      'SR-KHTN8-V03-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4656,6 +5778,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Mô tả được cấu tạo, chức năng chính của hệ hô hấp và sự phù hợp giữa cấu tạo với chức năng.',
       'Nêu được biện pháp bảo vệ hệ hô hấp và vận dụng vào chăm sóc sức khoẻ.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-V04-01',
+      'SR-KHTN8-V04-02',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4673,6 +5799,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được các cơ quan, chức năng chính của hệ bài tiết và biện pháp bảo vệ hệ bài tiết.',
       'Nêu được khái niệm môi trường trong và ý nghĩa của việc duy trì sự ổn định môi trường trong cơ thể.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-V05-01',
+      'SR-KHTN8-V05-02',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4693,6 +5823,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Nêu được biện pháp bảo vệ hệ thần kinh, giác quan và một số vấn đề sức khoẻ học đường liên quan.',
       'Nêu được chức năng của một số tuyến nội tiết và biện pháp bảo vệ hệ nội tiết.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-V06-01',
+      'SR-KHTN8-V06-02',
+      'SR-KHTN8-V06-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4711,6 +5846,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Mô tả được cấu tạo, chức năng cơ bản của da.',
       'Nêu được cơ chế điều hoà thân nhiệt ở mức độ phù hợp và biện pháp chăm sóc, bảo vệ da.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-V07-01',
+      'SR-KHTN8-V07-02',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4728,6 +5867,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả được chức năng và cấu tạo cơ bản của hệ sinh dục nam, nữ.',
       'Nêu được một số biện pháp bảo vệ hệ sinh dục và sức khoẻ sinh sản phù hợp lứa tuổi.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-V08-01',
+      'SR-KHTN8-V08-02',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4748,6 +5891,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Mô tả được áp suất trên bề mặt, áp suất trong chất lỏng và chất khí.',
       'Vận dụng được kiến thức về khối lượng riêng, áp suất để giải thích một số hiện tượng thực tiễn.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-E01-01',
+      'SR-KHTN8-E01-02',
+      'SR-KHTN8-E01-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4766,6 +5914,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Mô tả được tác dụng làm quay của lực và nêu được moment lực trong trường hợp đơn giản.',
       'Nêu được điều kiện cân bằng của đòn bẩy ở mức độ phù hợp.',
       'Vận dụng được kiến thức về đòn bẩy và tác dụng làm quay của lực vào một số dụng cụ, tình huống thực tế.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-E02-01',
+      'SR-KHTN8-E02-02',
+      'SR-KHTN8-E02-03',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4786,6 +5939,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Phân biệt và giải thích được dẫn nhiệt, đối lưu, bức xạ nhiệt qua ví dụ.',
       'Vận dụng được kiến thức về truyền nhiệt vào sử dụng năng lượng hiệu quả và an toàn.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-E03-01',
+      'SR-KHTN8-E03-02',
+      'SR-KHTN8-E03-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4805,6 +5963,11 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
       'Nêu được vai trò của nguồn điện và lắp được mạch điện đơn giản theo sơ đồ.',
       'Đo được cường độ dòng điện và hiệu điện thế bằng dụng cụ phù hợp, tuân thủ an toàn điện.',
     ],
+    requirementRefs: [
+      'SR-KHTN8-E04-01',
+      'SR-KHTN8-E04-02',
+      'SR-KHTN8-E04-03',
+    ],
     source: {
       ...khoaHocTuNhien8Source,
       pageFrom: 43,
@@ -4822,6 +5985,10 @@ export const khoaHocTuNhien8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được khái niệm sinh quyển và nhận biết được một số khu sinh học chủ yếu trên Trái Đất.',
       'Liên hệ được đặc điểm điều kiện tự nhiên với sự phân bố sinh vật ở mức độ phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-KHTN8-T01-01',
+      'SR-KHTN8-T01-02',
     ],
     source: {
       ...khoaHocTuNhien8Source,
@@ -4845,6 +6012,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Sử dụng được một số dụng cụ, hoá chất trong nội dung Khoa học tự nhiên 9 theo quy tắc an toàn.',
       'Thu thập, xử lí thông tin và viết, trình bày được báo cáo ngắn về một vấn đề khoa học.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-M01-01',
+      'SR-KHTN9-M01-02',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -4862,6 +6033,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Trình bày được một số tính chất vật lí, hoá học chung của kim loại và viết được phương trình hoá học minh hoạ phù hợp.',
       'Nêu và sử dụng được dãy hoạt động hoá học của kim loại để dự đoán một số phản ứng đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-C01-01',
+      'SR-KHTN9-C01-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -4882,6 +6057,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Trình bày được khái niệm, một số tính chất và ứng dụng của hợp kim.',
       'Liên hệ được việc khai thác, sử dụng kim loại với tiết kiệm tài nguyên và bảo vệ môi trường.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-C02-01',
+      'SR-KHTN9-C02-02',
+      'SR-KHTN9-C02-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -4899,6 +6079,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được một số tính chất đặc trưng và phân biệt được cơ bản kim loại với phi kim.',
       'Liên hệ được tính chất với một số ứng dụng của kim loại, phi kim trong thực tiễn.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-C03-01',
+      'SR-KHTN9-C03-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -4919,6 +6103,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Trình bày được cấu tạo, tính chất và ứng dụng cơ bản của một số alkane, alkene trong phạm vi chương trình.',
       'Liên hệ được hydrocarbon với nhiên liệu và việc sử dụng nhiên liệu an toàn, hiệu quả.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-C04-01',
+      'SR-KHTN9-C04-02',
+      'SR-KHTN9-C04-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -4937,6 +6126,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Trình bày được một số tính chất, ứng dụng của ethylic alcohol và acetic acid.',
       'Viết được một số phương trình hoá học minh hoạ trong phạm vi chương trình.',
       'Nêu được lưu ý an toàn, sức khoẻ và môi trường khi sử dụng các chất liên quan.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-C05-01',
+      'SR-KHTN9-C05-02',
+      'SR-KHTN9-C05-03',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -4957,6 +6151,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nhận biết được một số nguồn thực phẩm và ứng dụng liên quan đến các hợp chất này.',
       'Liên hệ được kiến thức với dinh dưỡng và sử dụng thực phẩm hợp lí.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-C06-01',
+      'SR-KHTN9-C06-02',
+      'SR-KHTN9-C06-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -4976,6 +6175,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Trình bày được một số tính chất, ứng dụng của vật liệu polymer thông dụng.',
       'Đề xuất được cách sử dụng, tái sử dụng hoặc xử lí vật liệu polymer phù hợp để giảm tác động môi trường.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-C07-01',
+      'SR-KHTN9-C07-02',
+      'SR-KHTN9-C07-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -4993,6 +6197,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được khái niệm môi trường sống và nhân tố sinh thái.',
       'Phân biệt được nhân tố sinh thái vô sinh, hữu sinh và nêu được ảnh hưởng của chúng đến sinh vật.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-V01-01',
+      'SR-KHTN9-V01-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5013,6 +6221,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Mô tả được mối quan hệ giữa các thành phần của hệ sinh thái, chuỗi và lưới thức ăn ở mức độ phù hợp.',
       'Nêu được vai trò của sinh quyển và các chu trình vật chất trong tự nhiên.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-V02-01',
+      'SR-KHTN9-V02-02',
+      'SR-KHTN9-V02-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5031,6 +6244,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nêu được khái niệm, nguyên nhân gây mất cân bằng tự nhiên và biện pháp duy trì cân bằng.',
       'Phân tích được một số tác động của con người, ô nhiễm môi trường và biến đổi khí hậu.',
       'Đề xuất được biện pháp gìn giữ thiên nhiên, hạn chế ô nhiễm và thích ứng phù hợp với biến đổi khí hậu.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-V03-01',
+      'SR-KHTN9-V03-02',
+      'SR-KHTN9-V03-03',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5051,6 +6269,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Trình bày được phương pháp nghiên cứu di truyền của Mendel và khái niệm nhân tố di truyền.',
       'Vận dụng được quy luật phân li ở mức độ đơn giản trong bài toán một cặp tính trạng.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-V04-01',
+      'SR-KHTN9-V04-02',
+      'SR-KHTN9-V04-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5068,6 +6291,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả được thí nghiệm lai hai cặp tính trạng của Mendel ở mức độ chương trình.',
       'Vận dụng được quy luật phân li độc lập trong trường hợp đơn giản và giải thích được kết quả lai phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-V05-01',
+      'SR-KHTN9-V05-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5088,6 +6315,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Mô tả được khái quát quá trình tái bản DNA.',
       'Nêu được khái niệm đột biến gene và một số ý nghĩa, hậu quả của đột biến gene.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-V06-01',
+      'SR-KHTN9-V06-02',
+      'SR-KHTN9-V06-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5106,6 +6338,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Mô tả được khái quát quá trình phiên mã và dịch mã.',
       'Giải thích được mối quan hệ từ gene đến protein và từ protein đến tính trạng ở mức độ phù hợp.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-V07-01',
+      'SR-KHTN9-V07-02',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5123,6 +6359,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được khái niệm, cấu trúc và đặc trưng cơ bản của nhiễm sắc thể; phân biệt được bộ đơn bội và lưỡng bội.',
       'Nêu được khái niệm và nhận biết được một số dạng đột biến nhiễm sắc thể.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-V08-01',
+      'SR-KHTN9-V08-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5143,6 +6383,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nêu được cơ chế xác định giới tính ở mức độ chương trình.',
       'Nêu được khái niệm di truyền liên kết và ý nghĩa cơ bản.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-V09-01',
+      'SR-KHTN9-V09-02',
+      'SR-KHTN9-V09-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5161,6 +6406,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nêu được một số tính trạng, bệnh và tật di truyền ở người trong phạm vi chương trình.',
       'Vận dụng được kiến thức di truyền học để giải thích một số vấn đề liên quan đến hôn nhân, sức khoẻ và tư vấn phù hợp.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-V10-01',
+      'SR-KHTN9-V10-02',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5178,6 +6427,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được một số ứng dụng của công nghệ di truyền trong đời sống và sản xuất.',
       'Nhận biết được một số vấn đề đạo đức sinh học liên quan và thể hiện được quan điểm có căn cứ khoa học.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-V11-01',
+      'SR-KHTN9-V11-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5198,6 +6451,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Trình bày được vai trò của chọn lọc tự nhiên và phân biệt sơ lược với chọn lọc nhân tạo.',
       'Mô tả được khái quát sự phát sinh, phát triển của sự sống trên Trái Đất ở mức độ phù hợp.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-V12-01',
+      'SR-KHTN9-V12-02',
+      'SR-KHTN9-V12-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5215,6 +6473,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được động năng, thế năng và nhận biết được sự chuyển hoá giữa các dạng năng lượng cơ học.',
       'Vận dụng được kiến thức về năng lượng cơ học vào một số tình huống thực tiễn đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-E01-01',
+      'SR-KHTN9-E01-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5235,6 +6497,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Mô tả được sự tán sắc ánh sáng và giải thích được một số hiện tượng về màu sắc.',
       'Nêu được điều kiện, biểu hiện và một số ứng dụng của phản xạ toàn phần.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-E02-01',
+      'SR-KHTN9-E02-02',
+      'SR-KHTN9-E02-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5254,6 +6521,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nêu được đặc điểm của thấu kính hội tụ, phân kì và dựng được ảnh trong trường hợp đơn giản.',
       'Nêu được nguyên tắc sử dụng kính lúp và vận dụng vào quan sát vật nhỏ.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-E03-01',
+      'SR-KHTN9-E03-02',
+      'SR-KHTN9-E03-03',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5271,6 +6543,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nêu được khái niệm điện trở và phát biểu, vận dụng được định luật Ohm.',
       'Phân tích và tính toán được mạch điện một chiều mắc nối tiếp, song song trong trường hợp đơn giản.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-E04-01',
+      'SR-KHTN9-E04-02',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5290,6 +6566,10 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nêu và sử dụng được biểu thức về năng lượng điện, công suất điện trong phạm vi chương trình.',
       'Vận dụng được kiến thức để tính điện năng tiêu thụ và đề xuất được cách sử dụng điện an toàn, tiết kiệm.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-E05-01',
+      'SR-KHTN9-E05-02',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5308,6 +6588,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Mô tả được hiện tượng cảm ứng điện từ và điều kiện xuất hiện dòng điện cảm ứng ở mức độ phù hợp.',
       'Nêu được nguyên tắc tạo ra dòng điện xoay chiều và một số tác dụng của dòng điện xoay chiều.',
       'Liên hệ được kiến thức với một số thiết bị, ứng dụng điện trong thực tiễn.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-E06-01',
+      'SR-KHTN9-E06-02',
+      'SR-KHTN9-E06-03',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5329,6 +6614,12 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nêu được một số ứng dụng của silicon, hợp chất silicon và mô tả sơ lược sản xuất gốm, thuỷ tinh, xi măng.',
       'Nêu được lợi ích của tiết kiệm tài nguyên, sử dụng vật liệu tái chế hướng tới phát triển bền vững.',
     ],
+    requirementRefs: [
+      'SR-KHTN9-T01-01',
+      'SR-KHTN9-T01-02',
+      'SR-KHTN9-T01-03',
+      'SR-KHTN9-T01-04',
+    ],
     source: {
       ...khoaHocTuNhien9Source,
       pageFrom: 59,
@@ -5347,6 +6638,11 @@ export const khoaHocTuNhien9RequirementKnowledgeCards:
       'Nêu được khái niệm nhiên liệu hoá thạch, lợi ích, thực trạng khai thác và giải pháp hạn chế sử dụng.',
       'Nêu được một số dạng tồn tại của carbon trong tự nhiên và mô tả được chu trình carbon.',
       'Giải thích được vai trò của carbon dioxide, methane trong các vấn đề liên quan đến sự ấm lên toàn cầu ở mức độ chương trình.',
+    ],
+    requirementRefs: [
+      'SR-KHTN9-T02-01',
+      'SR-KHTN9-T02-02',
+      'SR-KHTN9-T02-03',
     ],
     source: {
       ...khoaHocTuNhien9Source,
@@ -5395,6 +6691,11 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Giải thích được một cách đơn giản ý nghĩa của truyền thống gia đình, dòng họ.',
       'Biết giữ gìn, phát huy truyền thống gia đình, dòng họ bằng những việc làm cụ thể phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDCD6-DD01-01',
+      'SR-GDCD6-DD01-02',
+      'SR-GDCD6-DD01-03',
+    ],
     source: {
       ...giaoDucCongDan6Source,
       pageFrom: 28,
@@ -5414,6 +6715,12 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Thực hiện được những việc làm thể hiện tình yêu thương con người.',
       'Đánh giá được thái độ, hành vi thể hiện tình yêu thương của người khác.',
       'Phê phán những biểu hiện trái với tình yêu thương con người.',
+    ],
+    requirementRefs: [
+      'SR-GDCD6-DD02-01',
+      'SR-GDCD6-DD02-02',
+      'SR-GDCD6-DD02-03',
+      'SR-GDCD6-DD02-04',
     ],
     source: {
       ...giaoDucCongDan6Source,
@@ -5435,6 +6742,12 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Đánh giá được sự siêng năng, kiên trì của bản thân và người khác.',
       'Quý trọng người siêng năng, kiên trì và góp ý với biểu hiện lười biếng, dễ nản lòng.',
     ],
+    requirementRefs: [
+      'SR-GDCD6-DD03-01',
+      'SR-GDCD6-DD03-02',
+      'SR-GDCD6-DD03-03',
+      'SR-GDCD6-DD03-04',
+    ],
     source: {
       ...giaoDucCongDan6Source,
       pageFrom: 28,
@@ -5453,6 +6766,11 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Nhận biết được một số biểu hiện và hiểu được vì sao phải tôn trọng sự thật.',
       'Luôn nói thật với người thân, thầy cô, bạn bè và người có trách nhiệm.',
       'Không đồng tình với việc nói dối hoặc che giấu sự thật.',
+    ],
+    requirementRefs: [
+      'SR-GDCD6-DD04-01',
+      'SR-GDCD6-DD04-02',
+      'SR-GDCD6-DD04-03',
     ],
     source: {
       ...giaoDucCongDan6Source,
@@ -5474,6 +6792,12 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Tự thực hiện được nhiệm vụ của bản thân trong học tập, sinh hoạt và hoạt động tập thể.',
       'Không dựa dẫm, ỷ lại và phụ thuộc vào người khác.',
     ],
+    requirementRefs: [
+      'SR-GDCD6-DD05-01',
+      'SR-GDCD6-DD05-02',
+      'SR-GDCD6-DD05-03',
+      'SR-GDCD6-DD05-04',
+    ],
     source: {
       ...giaoDucCongDan6Source,
       pageFrom: 29,
@@ -5494,6 +6818,12 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Biết tôn trọng bản thân.',
       'Xây dựng được kế hoạch phát huy điểm mạnh và hạn chế điểm yếu của bản thân.',
     ],
+    requirementRefs: [
+      'SR-GDCD6-KS01-01',
+      'SR-GDCD6-KS01-02',
+      'SR-GDCD6-KS01-03',
+      'SR-GDCD6-KS01-04',
+    ],
     source: {
       ...giaoDucCongDan6Source,
       pageFrom: 29,
@@ -5512,6 +6842,11 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Nhận biết được một số tình huống nguy hiểm và hậu quả của chúng đối với trẻ em.',
       'Nêu được cách ứng phó với một số tình huống nguy hiểm.',
       'Thực hành được cách ứng phó trước một số tình huống nguy hiểm để bảo đảm an toàn.',
+    ],
+    requirementRefs: [
+      'SR-GDCD6-KS02-01',
+      'SR-GDCD6-KS02-02',
+      'SR-GDCD6-KS02-03',
     ],
     source: {
       ...giaoDucCongDan6Source,
@@ -5533,6 +6868,12 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Nhận xét, đánh giá được việc thực hành tiết kiệm của bản thân và những người xung quanh.',
       'Phê phán những biểu hiện lãng phí.',
     ],
+    requirementRefs: [
+      'SR-GDCD6-KT01-01',
+      'SR-GDCD6-KT01-02',
+      'SR-GDCD6-KT01-03',
+      'SR-GDCD6-KT01-04',
+    ],
     source: {
       ...giaoDucCongDan6Source,
       pageFrom: 30,
@@ -5551,6 +6892,11 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Nêu được khái niệm công dân và căn cứ xác định công dân nước Cộng hoà xã hội chủ nghĩa Việt Nam.',
       'Nêu được quy định của Hiến pháp về quyền và nghĩa vụ cơ bản của công dân.',
       'Bước đầu thực hiện được một số quyền và nghĩa vụ cơ bản của công dân.',
+    ],
+    requirementRefs: [
+      'SR-GDCD6-PL01-01',
+      'SR-GDCD6-PL01-02',
+      'SR-GDCD6-PL01-03',
     ],
     source: {
       ...giaoDucCongDan6Source,
@@ -5571,6 +6917,12 @@ export const giaoDucCongDan6RequirementKnowledgeCards:
       'Phân biệt được hành vi thực hiện quyền trẻ em và hành vi vi phạm quyền trẻ em.',
       'Thực hiện tốt quyền và bổn phận của trẻ em.',
       'Nhận xét, đánh giá được việc thực hiện quyền trẻ em và bày tỏ được nhu cầu để thực hiện tốt hơn quyền trẻ em.',
+    ],
+    requirementRefs: [
+      'SR-GDCD6-PL02-01',
+      'SR-GDCD6-PL02-02',
+      'SR-GDCD6-PL02-03',
+      'SR-GDCD6-PL02-04',
     ],
     source: {
       ...giaoDucCongDan6Source,
@@ -5595,6 +6947,11 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Thực hiện được những việc làm phù hợp để giữ gìn, phát huy truyền thống của quê hương.',
       'Phê phán những việc làm trái ngược với truyền thống tốt đẹp của quê hương.',
     ],
+    requirementRefs: [
+      'SR-GDCD7-DD01-01',
+      'SR-GDCD7-DD01-02',
+      'SR-GDCD7-DD01-03',
+    ],
     source: {
       ...giaoDucCongDan7Source,
       pageFrom: 31,
@@ -5615,6 +6972,12 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Khích lệ, động viên bạn bè quan tâm, cảm thông và chia sẻ với người khác.',
       'Phê phán thói ích kỉ, thờ ơ trước khó khăn, mất mát của người khác.',
     ],
+    requirementRefs: [
+      'SR-GDCD7-DD02-01',
+      'SR-GDCD7-DD02-02',
+      'SR-GDCD7-DD02-03',
+      'SR-GDCD7-DD02-04',
+    ],
     source: {
       ...giaoDucCongDan7Source,
       pageFrom: 31,
@@ -5633,6 +6996,11 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Nêu được biểu hiện và giải thích được vì sao phải học tập tự giác, tích cực.',
       'Thực hiện được việc học tập tự giác, tích cực.',
       'Biết góp ý, nhắc nhở bạn chưa tự giác, tích cực học tập.',
+    ],
+    requirementRefs: [
+      'SR-GDCD7-DD03-01',
+      'SR-GDCD7-DD03-02',
+      'SR-GDCD7-DD03-03',
     ],
     source: {
       ...giaoDucCongDan7Source,
@@ -5654,6 +7022,12 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Luôn giữ lời hứa với người thân, thầy cô, bạn bè và người có trách nhiệm.',
       'Phê phán những người không biết giữ chữ tín.',
     ],
+    requirementRefs: [
+      'SR-GDCD7-DD04-01',
+      'SR-GDCD7-DD04-02',
+      'SR-GDCD7-DD04-03',
+      'SR-GDCD7-DD04-04',
+    ],
     source: {
       ...giaoDucCongDan7Source,
       pageFrom: 31,
@@ -5674,6 +7048,12 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Nhận biết được hành vi vi phạm pháp luật về bảo tồn di sản văn hoá và cách đấu tranh, ngăn chặn.',
       'Thực hiện được một số việc phù hợp với lứa tuổi để góp phần bảo vệ di sản văn hoá.',
     ],
+    requirementRefs: [
+      'SR-GDCD7-DD05-01',
+      'SR-GDCD7-DD05-02',
+      'SR-GDCD7-DD05-03',
+      'SR-GDCD7-DD05-04',
+    ],
     source: {
       ...giaoDucCongDan7Source,
       pageFrom: 32,
@@ -5692,6 +7072,11 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Nêu được các tình huống thường gây căng thẳng và nhận biết được biểu hiện của cơ thể khi bị căng thẳng.',
       'Nêu được nguyên nhân và ảnh hưởng của căng thẳng.',
       'Nêu và thực hành được một số cách ứng phó tích cực khi căng thẳng.',
+    ],
+    requirementRefs: [
+      'SR-GDCD7-KS01-01',
+      'SR-GDCD7-KS01-02',
+      'SR-GDCD7-KS01-03',
     ],
     source: {
       ...giaoDucCongDan7Source,
@@ -5713,6 +7098,12 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Biết cách ứng phó trước, trong và sau khi bị bạo lực học đường.',
       'Tham gia tuyên truyền, phê phán và đấu tranh với bạo lực học đường; sống tự chủ, không để bị lôi kéo.',
     ],
+    requirementRefs: [
+      'SR-GDCD7-KS02-01',
+      'SR-GDCD7-KS02-02',
+      'SR-GDCD7-KS02-03',
+      'SR-GDCD7-KS02-04',
+    ],
     source: {
       ...giaoDucCongDan7Source,
       pageFrom: 32,
@@ -5731,6 +7122,11 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Nêu được ý nghĩa của việc quản lí tiền hiệu quả.',
       'Nhận biết được một số nguyên tắc quản lí tiền có hiệu quả.',
       'Bước đầu biết quản lí tiền và tạo nguồn thu nhập của cá nhân.',
+    ],
+    requirementRefs: [
+      'SR-GDCD7-KT01-01',
+      'SR-GDCD7-KT01-02',
+      'SR-GDCD7-KT01-03',
     ],
     source: {
       ...giaoDucCongDan7Source,
@@ -5752,6 +7148,12 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Tham gia được các hoạt động phòng, chống tệ nạn xã hội phù hợp.',
       'Phê phán, đấu tranh và tuyên truyền, vận động mọi người phòng, chống tệ nạn xã hội.',
     ],
+    requirementRefs: [
+      'SR-GDCD7-PL01-01',
+      'SR-GDCD7-PL01-02',
+      'SR-GDCD7-PL01-03',
+      'SR-GDCD7-PL01-04',
+    ],
     source: {
       ...giaoDucCongDan7Source,
       pageFrom: 33,
@@ -5770,6 +7172,11 @@ export const giaoDucCongDan7RequirementKnowledgeCards:
       'Nêu được khái niệm, vai trò của gia đình và quy định cơ bản của pháp luật về quyền, nghĩa vụ của các thành viên trong gia đình.',
       'Nhận xét được việc thực hiện quyền và nghĩa vụ trong gia đình của bản thân và người khác.',
       'Thực hiện được nghĩa vụ của bản thân đối với ông bà, cha mẹ và anh chị em bằng những việc làm cụ thể.',
+    ],
+    requirementRefs: [
+      'SR-GDCD7-PL02-01',
+      'SR-GDCD7-PL02-02',
+      'SR-GDCD7-PL02-03',
     ],
     source: {
       ...giaoDucCongDan7Source,
@@ -5795,6 +7202,12 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Đánh giá được hành vi, việc làm của bản thân và người xung quanh trong việc thể hiện lòng tự hào về truyền thống dân tộc.',
       'Thực hiện được những việc làm cụ thể để giữ gìn, phát huy truyền thống của dân tộc.',
     ],
+    requirementRefs: [
+      'SR-GDCD8-DD01-01',
+      'SR-GDCD8-DD01-02',
+      'SR-GDCD8-DD01-03',
+      'SR-GDCD8-DD01-04',
+    ],
     source: {
       ...giaoDucCongDan8Source,
       pageFrom: 34,
@@ -5813,6 +7226,11 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Nêu được biểu hiện và hiểu được ý nghĩa của sự đa dạng của các dân tộc, các nền văn hoá trên thế giới.',
       'Thể hiện được bằng lời nói, việc làm thái độ tôn trọng sự đa dạng của các dân tộc và các nền văn hoá.',
       'Phê phán những hành vi kì thị, phân biệt chủng tộc và văn hoá.',
+    ],
+    requirementRefs: [
+      'SR-GDCD8-DD02-01',
+      'SR-GDCD8-DD02-02',
+      'SR-GDCD8-DD02-03',
     ],
     source: {
       ...giaoDucCongDan8Source,
@@ -5834,6 +7252,12 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Trân trọng thành quả lao động; quý trọng và học hỏi những tấm gương cần cù, sáng tạo.',
       'Phê phán những biểu hiện chây lười, thụ động trong lao động.',
     ],
+    requirementRefs: [
+      'SR-GDCD8-DD03-01',
+      'SR-GDCD8-DD03-02',
+      'SR-GDCD8-DD03-03',
+      'SR-GDCD8-DD03-04',
+    ],
     source: {
       ...giaoDucCongDan8Source,
       pageFrom: 34,
@@ -5852,6 +7276,11 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Giải thích được một cách đơn giản sự cần thiết phải bảo vệ lẽ phải.',
       'Thực hiện được việc bảo vệ lẽ phải bằng lời nói và hành động cụ thể, phù hợp với lứa tuổi.',
       'Khích lệ hành vi bảo vệ lẽ phải và phê phán những thái độ, hành vi không bảo vệ lẽ phải.',
+    ],
+    requirementRefs: [
+      'SR-GDCD8-DD04-01',
+      'SR-GDCD8-DD04-02',
+      'SR-GDCD8-DD04-03',
     ],
     source: {
       ...giaoDucCongDan8Source,
@@ -5873,6 +7302,12 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Thực hiện được những việc làm phù hợp với lứa tuổi để bảo vệ môi trường và tài nguyên thiên nhiên.',
       'Phê phán, đấu tranh với hành vi gây ô nhiễm môi trường và phá hoại tài nguyên thiên nhiên.',
     ],
+    requirementRefs: [
+      'SR-GDCD8-DD05-01',
+      'SR-GDCD8-DD05-02',
+      'SR-GDCD8-DD05-03',
+      'SR-GDCD8-DD05-04',
+    ],
     source: {
       ...giaoDucCongDan8Source,
       pageFrom: 35,
@@ -5891,6 +7326,11 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Nhận biết được mục tiêu cá nhân, các loại mục tiêu cá nhân và sự cần thiết phải xác định mục tiêu.',
       'Nêu được cách xác định mục tiêu và lập kế hoạch thực hiện mục tiêu cá nhân.',
       'Xây dựng được mục tiêu cá nhân của bản thân và kế hoạch hành động nhằm đạt mục tiêu đó.',
+    ],
+    requirementRefs: [
+      'SR-GDCD8-KS01-01',
+      'SR-GDCD8-KS01-02',
+      'SR-GDCD8-KS01-03',
     ],
     source: {
       ...giaoDucCongDan8Source,
@@ -5912,6 +7352,12 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Biết cách phòng, chống bạo lực gia đình.',
       'Phê phán các hành vi bạo lực gia đình trong gia đình và cộng đồng.',
     ],
+    requirementRefs: [
+      'SR-GDCD8-KS02-01',
+      'SR-GDCD8-KS02-02',
+      'SR-GDCD8-KS02-03',
+      'SR-GDCD8-KS02-04',
+    ],
     source: {
       ...giaoDucCongDan8Source,
       pageFrom: 35,
@@ -5931,6 +7377,12 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Nêu được cách lập kế hoạch chi tiêu.',
       'Lập được kế hoạch chi tiêu và tạo thói quen chi tiêu hợp lí.',
       'Giúp đỡ bạn bè, người thân lập kế hoạch chi tiêu hợp lí.',
+    ],
+    requirementRefs: [
+      'SR-GDCD8-KT01-01',
+      'SR-GDCD8-KT01-02',
+      'SR-GDCD8-KT01-03',
+      'SR-GDCD8-KT01-04',
     ],
     source: {
       ...giaoDucCongDan8Source,
@@ -5952,6 +7404,12 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Thực hiện được việc phòng ngừa tai nạn vũ khí, cháy, nổ và các chất độc hại.',
       'Nhắc nhở, tuyên truyền người thân, bạn bè chủ động phòng ngừa các tai nạn này.',
     ],
+    requirementRefs: [
+      'SR-GDCD8-PL01-01',
+      'SR-GDCD8-PL01-02',
+      'SR-GDCD8-PL01-03',
+      'SR-GDCD8-PL01-04',
+    ],
     source: {
       ...giaoDucCongDan8Source,
       pageFrom: 36,
@@ -5971,6 +7429,12 @@ export const giaoDucCongDan8RequirementKnowledgeCards:
       'Nêu được một số quy định của pháp luật về quyền, nghĩa vụ lao động của công dân và lao động chưa thành niên.',
       'Nêu được quyền, nghĩa vụ cơ bản của các bên tham gia hợp đồng lao động và lập được hợp đồng lao động có nội dung đơn giản.',
       'Tích cực, chủ động tham gia lao động ở gia đình, trường, lớp và cộng đồng phù hợp với lứa tuổi.',
+    ],
+    requirementRefs: [
+      'SR-GDCD8-PL02-01',
+      'SR-GDCD8-PL02-02',
+      'SR-GDCD8-PL02-03',
+      'SR-GDCD8-PL02-04',
     ],
     source: {
       ...giaoDucCongDan8Source,
@@ -5996,6 +7460,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Nhận biết được lí tưởng sống của thanh niên Việt Nam.',
       'Xác định được lí tưởng sống của bản thân và nỗ lực học tập, rèn luyện theo lí tưởng.',
     ],
+    requirementRefs: [
+      'SR-GDCD9-DD01-01',
+      'SR-GDCD9-DD01-02',
+      'SR-GDCD9-DD01-03',
+      'SR-GDCD9-DD01-04',
+    ],
     source: {
       ...giaoDucCongDan9Source,
       pageFrom: 37,
@@ -6014,6 +7484,11 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Nêu được khái niệm, biểu hiện và giá trị của khoan dung.',
       'Thực hiện được những việc làm thể hiện sự khoan dung trong tình huống cụ thể, phù hợp với lứa tuổi.',
       'Phê phán các biểu hiện thiếu khoan dung.',
+    ],
+    requirementRefs: [
+      'SR-GDCD9-DD02-01',
+      'SR-GDCD9-DD02-02',
+      'SR-GDCD9-DD02-03',
     ],
     source: {
       ...giaoDucCongDan9Source,
@@ -6035,6 +7510,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Tham gia tích cực, tự giác các hoạt động chung của cộng đồng phù hợp với lứa tuổi.',
       'Phê phán biểu hiện thờ ơ, thiếu trách nhiệm với các hoạt động cộng đồng.',
     ],
+    requirementRefs: [
+      'SR-GDCD9-DD03-01',
+      'SR-GDCD9-DD03-02',
+      'SR-GDCD9-DD03-03',
+      'SR-GDCD9-DD03-04',
+    ],
     source: {
       ...giaoDucCongDan9Source,
       pageFrom: 37,
@@ -6054,6 +7535,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Hiểu được ý nghĩa của khách quan, công bằng và tác hại của sự thiếu khách quan, công bằng.',
       'Thể hiện được thái độ khách quan, công bằng trong cuộc sống hằng ngày.',
       'Phê phán những biểu hiện không khách quan, công bằng.',
+    ],
+    requirementRefs: [
+      'SR-GDCD9-DD04-01',
+      'SR-GDCD9-DD04-02',
+      'SR-GDCD9-DD04-03',
+      'SR-GDCD9-DD04-04',
     ],
     source: {
       ...giaoDucCongDan9Source,
@@ -6075,6 +7562,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Lựa chọn và tham gia được những hoạt động phù hợp để bảo vệ hoà bình.',
       'Phê phán xung đột sắc tộc và chiến tranh phi nghĩa.',
     ],
+    requirementRefs: [
+      'SR-GDCD9-DD05-01',
+      'SR-GDCD9-DD05-02',
+      'SR-GDCD9-DD05-03',
+      'SR-GDCD9-DD05-04',
+    ],
     source: {
       ...giaoDucCongDan9Source,
       pageFrom: 38,
@@ -6094,6 +7587,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Nhận biết được sự cần thiết phải quản lí thời gian hiệu quả.',
       'Nêu được cách quản lí thời gian hiệu quả.',
       'Thực hiện được kĩ năng quản lí thời gian hiệu quả.',
+    ],
+    requirementRefs: [
+      'SR-GDCD9-KS01-01',
+      'SR-GDCD9-KS01-02',
+      'SR-GDCD9-KS01-03',
+      'SR-GDCD9-KS01-04',
     ],
     source: {
       ...giaoDucCongDan9Source,
@@ -6115,6 +7614,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Nêu được các biện pháp để thích ứng với thay đổi.',
       'Thích ứng được với một số thay đổi trong cuộc sống của bản thân.',
     ],
+    requirementRefs: [
+      'SR-GDCD9-KS02-01',
+      'SR-GDCD9-KS02-02',
+      'SR-GDCD9-KS02-03',
+      'SR-GDCD9-KS02-04',
+    ],
     source: {
       ...giaoDucCongDan9Source,
       pageFrom: 38,
@@ -6134,6 +7639,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Đánh giá được các hành vi tiêu dùng thông minh và kém thông minh.',
       'Nêu được các cách tiêu dùng thông minh, gồm tìm hiểu thông tin sản phẩm, lựa chọn sản phẩm an toàn, nhận biết quảng cáo và phương thức thanh toán phù hợp.',
       'Thực hiện được hành vi tiêu dùng thông minh và khích lệ, giúp đỡ người thân, bạn bè cùng thực hiện.',
+    ],
+    requirementRefs: [
+      'SR-GDCD9-KT01-01',
+      'SR-GDCD9-KT01-02',
+      'SR-GDCD9-KT01-03',
+      'SR-GDCD9-KT01-04',
     ],
     source: {
       ...giaoDucCongDan9Source,
@@ -6155,6 +7666,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Phân tích, đánh giá được hành vi vi phạm pháp luật và trách nhiệm pháp lí trong một số tình huống cụ thể.',
       'Nghiêm chỉnh chấp hành pháp luật; tích cực ngăn ngừa và đấu tranh với hành vi vi phạm pháp luật.',
     ],
+    requirementRefs: [
+      'SR-GDCD9-PL01-01',
+      'SR-GDCD9-PL01-02',
+      'SR-GDCD9-PL01-03',
+      'SR-GDCD9-PL01-04',
+    ],
     source: {
       ...giaoDucCongDan9Source,
       pageFrom: 39,
@@ -6174,6 +7691,12 @@ export const giaoDucCongDan9RequirementKnowledgeCards:
       'Phân tích, đánh giá được hậu quả của hành vi vi phạm pháp luật về quyền tự do kinh doanh và nghĩa vụ đóng thuế.',
       'Nhận biết được trách nhiệm công dân trong việc thực hiện quyền tự do kinh doanh và nghĩa vụ đóng thuế.',
       'Vận động gia đình, người thân thực hiện tốt quyền tự do kinh doanh và nghĩa vụ đóng thuế.',
+    ],
+    requirementRefs: [
+      'SR-GDCD9-PL02-01',
+      'SR-GDCD9-PL02-02',
+      'SR-GDCD9-PL02-03',
+      'SR-GDCD9-PL02-04',
     ],
     source: {
       ...giaoDucCongDan9Source,
@@ -6222,6 +7745,11 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Hiểu được ý nghĩa, sự lí thú của việc học Địa lí.',
       'Nêu được vai trò của Địa lí trong cuộc sống.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-DL01-01',
+      'SR-LSDL6-DL01-02',
+      'SR-LSDL6-DL01-03',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6241,6 +7769,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Đọc được kí hiệu, chú giải; xác định được hướng và tính khoảng cách thực tế theo tỉ lệ bản đồ.',
       'Đọc được một số bản đồ thông dụng, xác định vị trí đối tượng và tìm đường đi trên bản đồ.',
       'Vẽ được lược đồ trí nhớ thể hiện các đối tượng địa lí thân quen.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-DL02-01',
+      'SR-LSDL6-DL02-02',
+      'SR-LSDL6-DL02-03',
+      'SR-LSDL6-DL02-04',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6262,6 +7796,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Nhận biết được giờ địa phương, giờ khu vực và so sánh được giờ của hai địa điểm.',
       'Trình bày được hệ quả chính của chuyển động Trái Đất: ngày đêm luân phiên, lệch hướng chuyển động và ngày đêm dài ngắn theo mùa.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-DL03-01',
+      'SR-LSDL6-DL03-02',
+      'SR-LSDL6-DL03-03',
+      'SR-LSDL6-DL03-04',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6281,6 +7821,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Trình bày được hiện tượng, nguyên nhân của động đất, núi lửa và biết tìm kiếm thông tin về các thảm hoạ liên quan.',
       'Phân biệt được quá trình nội sinh, ngoại sinh và trình bày được tác động đồng thời của chúng trong tạo núi.',
       'Phân biệt được các dạng địa hình chính, đọc được lược đồ/lát cắt địa hình đơn giản và kể được một số loại khoáng sản.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-DL04-01',
+      'SR-LSDL6-DL04-02',
+      'SR-LSDL6-DL04-03',
+      'SR-LSDL6-DL04-04',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6302,6 +7848,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Phân biệt được thời tiết và khí hậu; trình bày được nhiệt độ, mưa, một đới khí hậu và phân tích được biểu đồ nhiệt độ – lượng mưa đơn giản.',
       'Nêu được một số biểu hiện của biến đổi khí hậu và biện pháp phòng tránh thiên tai, ứng phó với biến đổi khí hậu.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-DL05-01',
+      'SR-LSDL6-DL05-02',
+      'SR-LSDL6-DL05-03',
+      'SR-LSDL6-DL05-04',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6321,6 +7873,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Mô tả được các bộ phận của sông, mối quan hệ mùa lũ với nguồn cấp nước và nêu được tầm quan trọng của sử dụng tổng hợp nước sông, hồ.',
       'Xác định được các đại dương; trình bày được sóng, thuỷ triều, dòng biển và một số khác biệt của nước biển.',
       'Nêu được tầm quan trọng của nước ngầm và băng hà.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-DL06-01',
+      'SR-LSDL6-DL06-02',
+      'SR-LSDL6-DL06-03',
+      'SR-LSDL6-DL06-04',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6342,6 +7900,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Nêu được sự đa dạng sinh vật ở lục địa, đại dương và xác định được sự phân bố các đới thiên nhiên.',
       'Trình bày được đặc điểm rừng nhiệt đới và biết tìm hiểu môi trường tự nhiên qua tài liệu, tham quan địa phương.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-DL07-01',
+      'SR-LSDL6-DL07-02',
+      'SR-LSDL6-DL07-03',
+      'SR-LSDL6-DL07-04',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6362,6 +7926,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Nêu được ý nghĩa của bảo vệ tự nhiên, khai thác thông minh tài nguyên vì phát triển bền vững và liên hệ thực tế địa phương.',
       'Biết tìm hiểu môi trường tự nhiên qua tài liệu và tham quan địa phương.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-DL08-01',
+      'SR-LSDL6-DL08-02',
+      'SR-LSDL6-DL08-03',
+      'SR-LSDL6-DL08-04',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6380,6 +7950,11 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Nêu được khái niệm lịch sử, môn Lịch sử và giải thích được vì sao cần học Lịch sử.',
       'Phân biệt được các nguồn sử liệu cơ bản và nêu được ý nghĩa, giá trị của chúng.',
       'Biết được một số khái niệm và cách tính thời gian trong lịch sử.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-LS01-01',
+      'SR-LSDL6-LS01-02',
+      'SR-LSDL6-LS01-03',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6400,6 +7975,11 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Mô tả được các giai đoạn tiến triển và những nét chính về đời sống của xã hội nguyên thuỷ.',
       'Nêu được vai trò của lao động đối với quá trình phát triển của người nguyên thuỷ cũng như của con người và xã hội loài người.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-LS02-01',
+      'SR-LSDL6-LS02-02',
+      'SR-LSDL6-LS02-03',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6418,6 +7998,11 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Trình bày được quá trình phát hiện kim loại và vai trò của kim loại đối với sự chuyển biến xã hội nguyên thuỷ.',
       'Mô tả được sự hình thành xã hội có giai cấp và giải thích được vì sao xã hội nguyên thuỷ tan rã.',
       'Mô tả, giải thích được sự phân hoá không triệt để ở phương Đông và nêu được một số nét cơ bản của xã hội nguyên thuỷ Việt Nam.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-LS03-01',
+      'SR-LSDL6-LS03-02',
+      'SR-LSDL6-LS03-03',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6439,6 +8024,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Giới thiệu được điều kiện tự nhiên và nêu được những thành tựu cơ bản của văn minh Trung Quốc cổ đại.',
       'Vẽ được trục thời gian các giai đoạn phát triển của Trung Quốc thời cổ đại.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-LS04-01',
+      'SR-LSDL6-LS04-02',
+      'SR-LSDL6-LS04-03',
+      'SR-LSDL6-LS04-04',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6457,6 +8048,11 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Giới thiệu và nhận xét được tác động của điều kiện tự nhiên đối với sự hình thành, phát triển văn minh Hy Lạp và La Mã.',
       'Trình bày được tổ chức nhà nước thành bang và nhà nước đế chế.',
       'Nêu được một số thành tựu văn hoá tiêu biểu của Hy Lạp, La Mã.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-LS05-01',
+      'SR-LSDL6-LS05-02',
+      'SR-LSDL6-LS05-03',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6477,6 +8073,11 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Trình bày được quá trình xuất hiện các vương quốc cổ và sự hình thành, phát triển ban đầu của các vương quốc phong kiến Đông Nam Á.',
       'Phân tích được tác động chính của giao lưu thương mại, văn hoá ở Đông Nam Á từ đầu Công nguyên đến thế kỉ X.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-LS06-01',
+      'SR-LSDL6-LS06-02',
+      'SR-LSDL6-LS06-03',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6494,6 +8095,10 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Trình bày được sự thành lập và tổ chức nhà nước của Văn Lang, Âu Lạc.',
       'Mô tả được đời sống vật chất và tinh thần của cư dân Văn Lang, Âu Lạc.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-LS07-01',
+      'SR-LSDL6-LS07-02',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6515,6 +8120,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Trình bày được những nét chính về đấu tranh bảo vệ bản sắc văn hoá và quá trình giành quyền tự chủ đầu thế kỉ X.',
       'Mô tả được trận Bạch Đằng năm 938, nét độc đáo trong cách đánh giặc và nêu được ý nghĩa lịch sử của chiến thắng.',
     ],
+    requirementRefs: [
+      'SR-LSDL6-LS08-01',
+      'SR-LSDL6-LS08-02',
+      'SR-LSDL6-LS08-03',
+      'SR-LSDL6-LS08-04',
+    ],
     source: {
       ...lichSuVaDiaLi6Source,
       pageFrom: 10,
@@ -6534,6 +8145,12 @@ export const lichSuVaDiaLi6RequirementKnowledgeCards:
       'Nêu được một số thành tựu văn hoá của Vương quốc Champa.',
       'Mô tả được sự thành lập, phát triển, suy vong và những nét chính về xã hội, kinh tế của Phù Nam.',
       'Trình bày được một số thành tựu văn hoá của Vương quốc Phù Nam.',
+    ],
+    requirementRefs: [
+      'SR-LSDL6-LS09-01',
+      'SR-LSDL6-LS09-02',
+      'SR-LSDL6-LS09-03',
+      'SR-LSDL6-LS09-04',
     ],
     source: {
       ...lichSuVaDiaLi6Source,
@@ -6558,6 +8175,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được đặc điểm cơ cấu dân cư, di cư, đô thị hoá và lựa chọn được một vấn đề bảo vệ môi trường ở châu Âu.',
       'Nêu được dẫn chứng về Liên minh châu Âu (EU) như một trong các trung tâm kinh tế lớn của thế giới.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-DL01-01',
+      'SR-LSDL7-DL01-02',
+      'SR-LSDL7-DL01-03',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6577,6 +8199,12 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được đặc điểm dân cư, tôn giáo, phân bố dân cư và các đô thị lớn.',
       'Xác định được các khu vực của châu Á và trình bày được đặc điểm tự nhiên của một khu vực.',
       'Sưu tầm tư liệu và trình bày được về một nền kinh tế lớn hoặc mới nổi ở châu Á.',
+    ],
+    requirementRefs: [
+      'SR-LSDL7-DL02-01',
+      'SR-LSDL7-DL02-02',
+      'SR-LSDL7-DL02-03',
+      'SR-LSDL7-DL02-04',
     ],
     source: {
       ...lichSuVaDiaLi7Source,
@@ -6598,6 +8226,12 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được cách thức con người khai thác thiên nhiên ở các môi trường khác nhau.',
       'Sưu tầm tư liệu và trình bày được một số sự kiện lịch sử về Cộng hoà Nam Phi.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-DL03-01',
+      'SR-LSDL7-DL03-02',
+      'SR-LSDL7-DL03-03',
+      'SR-LSDL7-DL03-04',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6618,6 +8252,12 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được sự phân hoá tự nhiên, đặc điểm dân cư, đô thị hoá và văn hoá Mỹ Latinh ở Trung và Nam Mỹ.',
       'Phân tích được vấn đề khai thác, sử dụng và bảo vệ thiên nhiên qua trường hợp rừng Amazon.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-DL04-01',
+      'SR-LSDL7-DL04-02',
+      'SR-LSDL7-DL04-03',
+      'SR-LSDL7-DL04-04',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6637,6 +8277,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Xác định được địa hình, khoáng sản; phân tích được khí hậu và nét đặc sắc tài nguyên sinh vật của Australia.',
       'Trình bày được đặc điểm dân cư, một số nét lịch sử – văn hoá và phân tích được cách con người khai thác, bảo vệ thiên nhiên ở Australia.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-DL05-01',
+      'SR-LSDL7-DL05-02',
+      'SR-LSDL7-DL05-03',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6655,6 +8300,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được đặc điểm vị trí địa lí của châu Nam Cực.',
       'Trình bày được lịch sử khám phá, nghiên cứu châu Nam Cực.',
       'Trình bày được đặc điểm thiên nhiên nổi bật và mô tả được kịch bản thay đổi thiên nhiên khi có biến đổi khí hậu toàn cầu.',
+    ],
+    requirementRefs: [
+      'SR-LSDL7-DL06-01',
+      'SR-LSDL7-DL06-02',
+      'SR-LSDL7-DL06-03',
     ],
     source: {
       ...lichSuVaDiaLi7Source,
@@ -6676,6 +8326,12 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được thành tựu, ý nghĩa của văn hoá Phục hưng và nguyên nhân, nội dung, tác động của Cải cách tôn giáo.',
       'Nhận biết được sự hình thành quan hệ sản xuất tư bản chủ nghĩa ở Tây Âu.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-LS01-01',
+      'SR-LSDL7-LS01-02',
+      'SR-LSDL7-LS01-03',
+      'SR-LSDL7-LS01-04',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6696,6 +8352,12 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Mô tả được sự phát triển kinh tế thời Minh – Thanh.',
       'Giới thiệu, nhận xét được những thành tựu chủ yếu của văn hoá Trung Quốc trong phạm vi chương trình.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-LS02-01',
+      'SR-LSDL7-LS02-02',
+      'SR-LSDL7-LS02-03',
+      'SR-LSDL7-LS02-04',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6714,6 +8376,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Nêu được những nét chính về điều kiện tự nhiên của Ấn Độ.',
       'Trình bày khái quát tình hình chính trị, kinh tế, xã hội dưới các vương triều Gupta, Delhi và đế quốc Mogul.',
       'Giới thiệu, nhận xét được một số thành tựu văn hoá tiêu biểu của Ấn Độ.',
+    ],
+    requirementRefs: [
+      'SR-LSDL7-LS03-01',
+      'SR-LSDL7-LS03-02',
+      'SR-LSDL7-LS03-03',
     ],
     source: {
       ...lichSuVaDiaLi7Source,
@@ -6734,6 +8401,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Mô tả, đánh giá được sự phát triển của Vương quốc Campuchia thời Angkor và nêu được một số nét văn hoá tiêu biểu.',
       'Mô tả, đánh giá được sự phát triển của Vương quốc Lào thời Lan Xang và nêu được một số nét văn hoá tiêu biểu.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-LS04-01',
+      'SR-LSDL7-LS04-02',
+      'SR-LSDL7-LS04-03',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6752,6 +8424,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Nêu được những nét chính về thời Ngô, công cuộc thống nhất đất nước của Đinh Bộ Lĩnh và sự thành lập nhà Đinh.',
       'Mô tả được cuộc kháng chiến chống Tống của Lê Hoàn năm 981.',
       'Giới thiệu được tổ chức chính quyền và nhận biết được đời sống xã hội, văn hoá thời Ngô – Đinh – Tiền Lê.',
+    ],
+    requirementRefs: [
+      'SR-LSDL7-LS05-01',
+      'SR-LSDL7-LS05-02',
+      'SR-LSDL7-LS05-03',
     ],
     source: {
       ...lichSuVaDiaLi7Source,
@@ -6773,6 +8450,12 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Đánh giá được nét độc đáo của cuộc kháng chiến chống Tống và vai trò của Lý Thường Kiệt.',
       'Giới thiệu được một số thành tựu tiêu biểu về văn hoá, giáo dục thời Lý.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-LS06-01',
+      'SR-LSDL7-LS06-02',
+      'SR-LSDL7-LS06-03',
+      'SR-LSDL7-LS06-04',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6793,6 +8476,12 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được sự ra đời nhà Hồ, một số nội dung cải cách của Hồ Quý Ly và tác động của các cải cách.',
       'Mô tả được cuộc kháng chiến chống Minh và giải thích được nguyên nhân thất bại.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-LS07-01',
+      'SR-LSDL7-LS07-02',
+      'SR-LSDL7-LS07-03',
+      'SR-LSDL7-LS07-04',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6811,6 +8500,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Trình bày được sự kiện tiêu biểu, nguyên nhân thắng lợi, ý nghĩa khởi nghĩa Lam Sơn và vai trò của một số nhân vật tiêu biểu.',
       'Mô tả được sự thành lập nhà Lê sơ; nhận biết tình hình kinh tế – xã hội và giới thiệu sự phát triển văn hoá, giáo dục.',
       'Nêu được những nét cơ bản về chính trị, kinh tế, văn hoá ở vùng đất phía nam từ đầu thế kỉ X đến đầu thế kỉ XVI.',
+    ],
+    requirementRefs: [
+      'SR-LSDL7-LS08-01',
+      'SR-LSDL7-LS08-02',
+      'SR-LSDL7-LS08-03',
     ],
     source: {
       ...lichSuVaDiaLi7Source,
@@ -6831,6 +8525,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Mô tả được cuộc phát kiến châu Mỹ của Christopher Colombus và cuộc thám hiểm vòng quanh Trái Đất của Ferdinand Magellan.',
       'Phân tích được tác động của các cuộc đại phát kiến địa lí đối với tiến trình lịch sử.',
     ],
+    requirementRefs: [
+      'SR-LSDL7-CD01-01',
+      'SR-LSDL7-CD01-02',
+      'SR-LSDL7-CD01-03',
+    ],
     source: {
       ...lichSuVaDiaLi7Source,
       pageFrom: 20,
@@ -6849,6 +8548,11 @@ export const lichSuVaDiaLi7RequirementKnowledgeCards:
       'Phân tích được các điều kiện địa lí và lịch sử góp phần hình thành, phát triển một đô thị cổ đại và trung đại.',
       'Trình bày được mối quan hệ giữa đô thị với các nền văn minh cổ đại.',
       'Trình bày được vai trò của giới thương nhân đối với sự phát triển đô thị châu Âu trung đại.',
+    ],
+    requirementRefs: [
+      'SR-LSDL7-CD02-01',
+      'SR-LSDL7-CD02-02',
+      'SR-LSDL7-CD02-03',
     ],
     source: {
       ...lichSuVaDiaLi7Source,
@@ -6872,6 +8576,10 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Trình bày được đặc điểm vị trí địa lí, phạm vi lãnh thổ nước ta và các tỉnh, thành phố.',
       'Phân tích được ảnh hưởng của vị trí địa lí và phạm vi lãnh thổ đối với sự hình thành đặc điểm địa lí tự nhiên Việt Nam.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-DL01-01',
+      'SR-LSDL8-DL01-02',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -6891,6 +8599,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Tìm được ví dụ chứng minh ảnh hưởng của phân hoá địa hình đối với phân hoá tự nhiên và khai thác kinh tế.',
       'Trình bày, giải thích được đặc điểm chung của tài nguyên khoáng sản.',
       'Phân tích được phân bố khoáng sản chủ yếu và vấn đề sử dụng hợp lí tài nguyên khoáng sản.',
+    ],
+    requirementRefs: [
+      'SR-LSDL8-DL02-01',
+      'SR-LSDL8-DL02-02',
+      'SR-LSDL8-DL02-03',
+      'SR-LSDL8-DL02-04',
     ],
     source: {
       ...lichSuVaDiaLi8Source,
@@ -6912,6 +8626,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Xác định, phân tích được mạng lưới và chế độ nước của một số hệ thống sông lớn; phân tích vai trò của hồ, đầm, nước ngầm.',
       'Phân tích được vai trò của tài nguyên khí hậu, nước đối với kinh tế – xã hội và nêu được tầm quan trọng của sử dụng tổng hợp tài nguyên nước.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-DL03-01',
+      'SR-LSDL8-DL03-02',
+      'SR-LSDL8-DL03-03',
+      'SR-LSDL8-DL03-04',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -6932,6 +8652,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Chứng minh được tính cấp thiết của chống thoái hoá đất.',
       'Chứng minh được sự đa dạng sinh vật và tính cấp thiết của bảo tồn đa dạng sinh học ở Việt Nam.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-DL04-01',
+      'SR-LSDL8-DL04-02',
+      'SR-LSDL8-DL04-03',
+      'SR-LSDL8-DL04-04',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -6950,6 +8676,11 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Xác định được phạm vi Biển Đông, các nước/vùng lãnh thổ có chung Biển Đông và trình bày được đặc điểm tự nhiên vùng biển đảo Việt Nam.',
       'Trình bày được các vùng biển nước ta: nội thuỷ, lãnh hải, tiếp giáp lãnh hải, vùng đặc quyền kinh tế, thềm lục địa theo Luật Biển Việt Nam.',
       'Nêu được đặc điểm môi trường, vấn đề bảo vệ môi trường và các tài nguyên biển, thềm lục địa Việt Nam.',
+    ],
+    requirementRefs: [
+      'SR-LSDL8-DL05-01',
+      'SR-LSDL8-DL05-02',
+      'SR-LSDL8-DL05-03',
     ],
     source: {
       ...lichSuVaDiaLi8Source,
@@ -6970,6 +8701,11 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Nêu được một số đặc điểm chính của các cuộc cách mạng tư sản ở Anh, Pháp, Mỹ.',
       'Trình bày được thành tựu tiêu biểu và tác động quan trọng của cách mạng công nghiệp đối với sản xuất, đời sống.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-LS01-01',
+      'SR-LSDL8-LS01-02',
+      'SR-LSDL8-LS01-03',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -6988,6 +8724,11 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Trình bày được những nét chính trong quá trình xâm nhập của tư bản phương Tây vào Đông Nam Á.',
       'Nêu được những nét nổi bật về chính trị, kinh tế, văn hoá – xã hội của các nước Đông Nam Á dưới ách thực dân.',
       'Mô tả được những nét chính về cuộc đấu tranh chống ách đô hộ của thực dân phương Tây ở Đông Nam Á.',
+    ],
+    requirementRefs: [
+      'SR-LSDL8-LS02-01',
+      'SR-LSDL8-LS02-02',
+      'SR-LSDL8-LS02-03',
     ],
     source: {
       ...lichSuVaDiaLi8Source,
@@ -7009,6 +8750,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Nêu được nét chính, tác động của khởi nghĩa nông dân Đàng Ngoài và trình bày một số thắng lợi tiêu biểu của phong trào Tây Sơn.',
       'Nêu được nguyên nhân thắng lợi, ý nghĩa và đánh giá vai trò của Nguyễn Huệ – Quang Trung đối với thống nhất đất nước, chống xâm lược và bước đầu xây dựng đất nước.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-LS03-01',
+      'SR-LSDL8-LS03-02',
+      'SR-LSDL8-LS03-03',
+      'SR-LSDL8-LS03-04',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -7029,6 +8776,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Nêu được nguyên nhân, hậu quả và tác động của Chiến tranh thế giới thứ nhất.',
       'Nêu được những nét chính và ý nghĩa của Cách mạng tháng Mười Nga năm 1917.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-LS04-01',
+      'SR-LSDL8-LS04-02',
+      'SR-LSDL8-LS04-03',
+      'SR-LSDL8-LS04-04',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -7046,6 +8799,10 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Mô tả được một số thành tựu tiêu biểu về khoa học, kĩ thuật, văn học, nghệ thuật trong các thế kỉ XVIII–XIX.',
       'Phân tích được tác động của sự phát triển khoa học, kĩ thuật, văn học, nghệ thuật trong giai đoạn này.',
+    ],
+    requirementRefs: [
+      'SR-LSDL8-LS05-01',
+      'SR-LSDL8-LS05-02',
     ],
     source: {
       ...lichSuVaDiaLi8Source,
@@ -7067,6 +8824,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Trình bày được tình hình chính trị, kinh tế, xã hội Ấn Độ nửa sau thế kỉ XIX.',
       'Nêu được một số sự kiện của phong trào giải phóng dân tộc ở Đông Nam Á.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-LS06-01',
+      'SR-LSDL8-LS06-02',
+      'SR-LSDL8-LS06-03',
+      'SR-LSDL8-LS06-04',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -7087,6 +8850,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Nêu được tác động của cuộc khai thác thuộc địa lần thứ nhất đối với xã hội Việt Nam.',
       'Giới thiệu được những nét chính về hoạt động yêu nước của Phan Bội Châu, Phan Châu Trinh, Nguyễn Tất Thành.',
     ],
+    requirementRefs: [
+      'SR-LSDL8-LS07-01',
+      'SR-LSDL8-LS07-02',
+      'SR-LSDL8-LS07-03',
+      'SR-LSDL8-LS07-04',
+    ],
     source: {
       ...lichSuVaDiaLi8Source,
       pageFrom: 30,
@@ -7104,6 +8873,10 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Trình bày được quá trình hình thành, phát triển châu thổ và mô tả được chế độ nước của các dòng sông chính.',
       'Trình bày được quá trình con người khai khẩn, cải tạo châu thổ, chế ngự và thích ứng với chế độ nước của sông Hồng, sông Cửu Long.',
+    ],
+    requirementRefs: [
+      'SR-LSDL8-CD01-01',
+      'SR-LSDL8-CD01-02',
     ],
     source: {
       ...lichSuVaDiaLi8Source,
@@ -7124,6 +8897,12 @@ export const lichSuVaDiaLi8RequirementKnowledgeCards:
       'Trình bày được những nét chính về môi trường, tài nguyên thiên nhiên biển đảo.',
       'Phân tích được thuận lợi, khó khăn đối với phát triển kinh tế và bảo vệ chủ quyền, các quyền và lợi ích hợp pháp của Việt Nam ở Biển Đông.',
       'Trình bày được quá trình xác lập chủ quyền biển đảo của Việt Nam trong lịch sử.',
+    ],
+    requirementRefs: [
+      'SR-LSDL8-CD02-01',
+      'SR-LSDL8-CD02-02',
+      'SR-LSDL8-CD02-03',
+      'SR-LSDL8-CD02-04',
     ],
     source: {
       ...lichSuVaDiaLi8Source,
@@ -7149,6 +8928,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Phân tích được sự thay đổi cơ cấu tuổi, giới tính và rút ra được đặc điểm phân bố dân cư từ bản đồ.',
       'Trình bày được sự khác biệt giữa quần cư thành thị và quần cư nông thôn.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-DL01-01',
+      'SR-LSDL9-DL01-02',
+      'SR-LSDL9-DL01-03',
+      'SR-LSDL9-DL01-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7168,6 +8953,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được thực trạng vấn đề việc làm và phương hướng giải quyết việc làm ở nước ta.',
       'Nhận xét được sự phân hoá thu nhập theo vùng từ bảng số liệu.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-DL02-01',
+      'SR-LSDL9-DL02-02',
+      'SR-LSDL9-DL02-03',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7186,6 +8976,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Phân tích được một trong các nhân tố chính ảnh hưởng đến sự phát triển và phân bố nông, lâm, thuỷ sản.',
       'Trình bày được sự phát triển và phân bố nông, lâm, thuỷ sản.',
       'Tìm kiếm thông tin, viết được báo cáo ngắn về một số mô hình sản xuất nông nghiệp có hiệu quả.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-DL03-01',
+      'SR-LSDL9-DL03-02',
+      'SR-LSDL9-DL03-03',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7207,6 +9002,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Xác định được trên bản đồ một số hình thức tổ chức lãnh thổ công nghiệp.',
       'Giải thích được vì sao cần phát triển công nghiệp xanh.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-DL04-01',
+      'SR-LSDL9-DL04-02',
+      'SR-LSDL9-DL04-03',
+      'SR-LSDL9-DL04-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7226,6 +9027,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Xác định được các tuyến giao thông huyết mạch, cảng biển lớn, sân bay quốc tế chính trên bản đồ.',
       'Trình bày được sự phát triển và phân bố ngành bưu chính viễn thông.',
       'Phân tích được một số xu hướng phát triển mới trong thương mại và du lịch.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-DL05-01',
+      'SR-LSDL9-DL05-02',
+      'SR-LSDL9-DL05-03',
+      'SR-LSDL9-DL05-04',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7247,6 +9054,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Nhận xét được đặc điểm dân tộc, phân bố dân cư, chất lượng cuộc sống.',
       'Trình bày được sự phát triển và phân bố một ngành kinh tế của vùng bằng bản đồ, bảng số liệu.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-DL06-01',
+      'SR-LSDL9-DL06-02',
+      'SR-LSDL9-DL06-03',
+      'SR-LSDL9-DL06-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7267,6 +9080,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Phân tích được đô thị hoá, vị thế của Thủ đô Hà Nội.',
       'Trình bày được sự phát triển và phân bố kinh tế của vùng bằng bản đồ, bảng số liệu.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-DL07-01',
+      'SR-LSDL9-DL07-02',
+      'SR-LSDL9-DL07-03',
+      'SR-LSDL9-DL07-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7285,6 +9104,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Xác định được vị trí, phạm vi và trình bày được sự phân hoá tự nhiên, ảnh hưởng tới cơ cấu kinh tế.',
       'Trình bày được vấn đề phòng chống thiên tai, ứng phó biến đổi khí hậu và đặc điểm phân bố dân cư.',
       'Phân tích được sự phát triển, phân bố kinh tế; thế mạnh du lịch và vấn đề phát triển kinh tế biển.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-DL08-01',
+      'SR-LSDL9-DL08-02',
+      'SR-LSDL9-DL08-03',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7306,6 +9130,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được sự phân bố dân cư, dân tộc, văn hoá.',
       'Phân tích được tình hình phát triển một số ngành kinh tế thế mạnh bằng bản đồ, bảng số liệu và các vấn đề môi trường trong phát triển.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-DL09-01',
+      'SR-LSDL9-DL09-02',
+      'SR-LSDL9-DL09-03',
+      'SR-LSDL9-DL09-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7325,6 +9155,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được đặc điểm dân cư, đô thị hoá.',
       'Trình bày được sự phát triển, phân bố một ngành kinh tế thế mạnh và phân tích ý nghĩa kết nối liên vùng.',
       'Phân tích được vị thế của Thành phố Hồ Chí Minh.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-DL10-01',
+      'SR-LSDL9-DL10-02',
+      'SR-LSDL9-DL10-03',
+      'SR-LSDL9-DL10-04',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7346,6 +9182,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được sự phát triển, phân bố một số ngành kinh tế thế mạnh.',
       'Phân tích được tác động của biến đổi khí hậu và đề xuất được giải pháp ứng phó.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-DL11-01',
+      'SR-LSDL9-DL11-02',
+      'SR-LSDL9-DL11-03',
+      'SR-LSDL9-DL11-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7364,6 +9206,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được trên sơ đồ các vùng biển quốc gia; xác định trên bản đồ một số đảo và các tỉnh có các đảo đó.',
       'Trình bày được ý nghĩa của phát triển tổng hợp kinh tế biển đảo đối với bảo vệ tài nguyên, môi trường và giữ vững chủ quyền, các quyền và lợi ích hợp pháp của Việt Nam ở Biển Đông.',
       'Phân tích được vấn đề phát triển tổng hợp kinh tế biển và bảo vệ môi trường biển đảo ở Việt Nam.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-DL12-01',
+      'SR-LSDL9-DL12-02',
+      'SR-LSDL9-DL12-03',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7385,6 +9232,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Nêu được những nét chính về châu Á giai đoạn 1918–1945.',
       'Trình bày được nguyên nhân, diễn biến, hậu quả của Chiến tranh thế giới thứ hai và vai trò của Liên Xô, Đồng minh trong chiến thắng chủ nghĩa phát xít.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-LS01-01',
+      'SR-LSDL9-LS01-02',
+      'SR-LSDL9-LS01-03',
+      'SR-LSDL9-LS01-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7404,6 +9257,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Mô tả được những nét chủ yếu của phong trào cách mạng 1930–1931 và 1936–1939.',
       'Nêu được sự chuẩn bị tiến tới khởi nghĩa: chuyển hướng chiến lược của Đảng Cộng sản Đông Dương, chuẩn bị lực lượng và sự ra đời căn cứ địa.',
       'Trình bày được thời cơ, nét chính diễn biến Cách mạng tháng Tám 1945, sự ra đời nước Việt Nam Dân chủ Cộng hoà; nêu nguyên nhân thắng lợi, ý nghĩa và vai trò của Đảng.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-LS02-01',
+      'SR-LSDL9-LS02-02',
+      'SR-LSDL9-LS02-03',
+      'SR-LSDL9-LS02-04',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7425,6 +9284,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Nêu được những nét chính về nước Mỹ, Tây Âu, Mỹ Latinh và cách mạng Cuba.',
       'Giới thiệu được Nhật Bản, Trung Quốc, Ấn Độ; trình bày được đấu tranh giành độc lập, phát triển của Đông Nam Á và sự hình thành, phát triển ASEAN.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-LS03-01',
+      'SR-LSDL9-LS03-02',
+      'SR-LSDL9-LS03-03',
+      'SR-LSDL9-LS03-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7445,6 +9310,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được các thắng lợi quân sự tiêu biểu: chiến đấu ở đô thị phía Bắc vĩ tuyến 16, Việt Bắc 1947, Biên giới 1950, Đông–Xuân 1953–1954 và Điện Biên Phủ; cùng thành tựu kinh tế, văn hoá, ngoại giao.',
       'Nêu được nguyên nhân thắng lợi và ý nghĩa lịch sử của cuộc kháng chiến chống Pháp.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-LS04-01',
+      'SR-LSDL9-LS04-02',
+      'SR-LSDL9-LS04-03',
+      'SR-LSDL9-LS04-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7463,6 +9334,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Giới thiệu được những thành tựu tiêu biểu trong xây dựng miền Bắc xã hội chủ nghĩa và chi viện cho miền Nam.',
       'Trình bày được các thắng lợi quân sự tiêu biểu ở miền Nam: Đồng khởi; chống Chiến tranh đặc biệt, Chiến tranh cục bộ, Việt Nam hoá chiến tranh; Tổng tiến công và nổi dậy Mậu Thân 1968; Tổng tiến công và nổi dậy Xuân 1975.',
       'Nêu được nguyên nhân thắng lợi và ý nghĩa lịch sử của cuộc kháng chiến chống Mỹ, cứu nước.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-LS05-01',
+      'SR-LSDL9-LS05-02',
+      'SR-LSDL9-LS05-03',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7484,6 +9360,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Nêu được nguyên nhân, nội dung đường lối Đổi mới và những thành tựu tiêu biểu từ năm 1986 đến nay trên các lĩnh vực.',
       'Đánh giá được thành tựu và hạn chế trong thực hiện đường lối Đổi mới.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-LS06-01',
+      'SR-LSDL9-LS06-02',
+      'SR-LSDL9-LS06-03',
+      'SR-LSDL9-LS06-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7504,6 +9386,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Giới thiệu được sự phát triển kinh tế – xã hội của Trung Quốc, Nhật Bản, Hàn Quốc.',
       'Mô tả được quá trình phát triển ASEAN từ năm 1991 đến nay và những nét chính của Cộng đồng ASEAN.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-LS07-01',
+      'SR-LSDL9-LS07-02',
+      'SR-LSDL9-LS07-03',
+      'SR-LSDL9-LS07-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7523,6 +9411,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được những nét cơ bản về xu hướng toàn cầu hoá.',
       'Đánh giá được tác động của toàn cầu hoá đối với thế giới và Việt Nam.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-LS08-01',
+      'SR-LSDL9-LS08-02',
+      'SR-LSDL9-LS08-03',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7541,6 +9434,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được vai trò của đô thị đối với sự phát triển vùng với tư cách là trung tâm quyền lực, kinh tế.',
       'Mô tả được quá trình đô thị hoá thời kì xã hội công nghiệp và hậu công nghiệp.',
       'Nêu được tác động của đô thị hoá đối với phát triển kinh tế – xã hội.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-CD01-01',
+      'SR-LSDL9-CD01-02',
+      'SR-LSDL9-CD01-03',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7562,6 +9460,12 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Nêu được tác động của biến đổi khí hậu đối với phát triển kinh tế – xã hội.',
       'Đề xuất được ở mức độ đơn giản một số biện pháp ứng phó với biến đổi khí hậu ở hai vùng châu thổ.',
     ],
+    requirementRefs: [
+      'SR-LSDL9-CD02-01',
+      'SR-LSDL9-CD02-02',
+      'SR-LSDL9-CD02-03',
+      'SR-LSDL9-CD02-04',
+    ],
     source: {
       ...lichSuVaDiaLi9Source,
       pageFrom: 39,
@@ -7580,6 +9484,11 @@ export const lichSuVaDiaLi9RequirementKnowledgeCards:
       'Trình bày được những chứng cứ lịch sử, pháp lí về chủ quyền biển đảo Việt Nam.',
       'Nêu được vai trò chiến lược của biển đảo Việt Nam trong khẳng định, bảo vệ chủ quyền, các quyền và lợi ích hợp pháp ở Biển Đông.',
       'Có hành động cụ thể thể hiện trách nhiệm đối với bảo vệ chủ quyền, các quyền và lợi ích hợp pháp của Việt Nam ở Biển Đông.',
+    ],
+    requirementRefs: [
+      'SR-LSDL9-CD03-01',
+      'SR-LSDL9-CD03-02',
+      'SR-LSDL9-CD03-03',
     ],
     source: {
       ...lichSuVaDiaLi9Source,
@@ -7629,6 +9538,12 @@ export const congNghe6RequirementKnowledgeCards:
       'Mô tả, nhận diện được những đặc điểm của ngôi nhà thông minh.',
       'Thực hiện được một số biện pháp sử dụng năng lượng trong gia đình tiết kiệm, hiệu quả.',
     ],
+    requirementRefs: [
+      'SR-CN6-DS01-01',
+      'SR-CN6-DS01-02',
+      'SR-CN6-DS01-03',
+      'SR-CN6-DS01-04',
+    ],
     source: {
       ...congNghe6Source,
       pageFrom: 17,
@@ -7648,6 +9563,12 @@ export const congNghe6RequirementKnowledgeCards:
       'Trình bày được một số phương pháp bảo quản, chế biến thực phẩm phổ biến và chế biến được món ăn đơn giản không sử dụng nhiệt.',
       'Hình thành thói quen ăn uống khoa học, chế biến thực phẩm bảo đảm an toàn vệ sinh.',
       'Tính toán sơ bộ được dinh dưỡng và chi phí tài chính cho một bữa ăn gia đình.',
+    ],
+    requirementRefs: [
+      'SR-CN6-DS02-01',
+      'SR-CN6-DS02-02',
+      'SR-CN6-DS02-03',
+      'SR-CN6-DS02-04',
     ],
     source: {
       ...congNghe6Source,
@@ -7669,6 +9590,12 @@ export const congNghe6RequirementKnowledgeCards:
       'Lựa chọn được trang phục phù hợp với bản thân, công việc và điều kiện tài chính gia đình.',
       'Sử dụng và bảo quản được một số loại hình trang phục thông dụng.',
     ],
+    requirementRefs: [
+      'SR-CN6-DS03-01',
+      'SR-CN6-DS03-02',
+      'SR-CN6-DS03-03',
+      'SR-CN6-DS03-04',
+    ],
     source: {
       ...congNghe6Source,
       pageFrom: 17,
@@ -7687,6 +9614,11 @@ export const congNghe6RequirementKnowledgeCards:
       'Nhận biết, nêu chức năng các bộ phận chính; vẽ sơ đồ khối và mô tả được nguyên lí làm việc, công dụng của một số đồ dùng điện gia đình.',
       'Sử dụng được một số đồ dùng điện trong gia đình đúng cách, tiết kiệm và an toàn.',
       'Lựa chọn được đồ dùng điện tiết kiệm năng lượng, phù hợp với điều kiện gia đình.',
+    ],
+    requirementRefs: [
+      'SR-CN6-DS04-01',
+      'SR-CN6-DS04-02',
+      'SR-CN6-DS04-03',
     ],
     source: {
       ...congNghe6Source,
@@ -7712,6 +9644,12 @@ export const congNghe7RequirementKnowledgeCards:
       'Trình bày được đặc điểm cơ bản của một số ngành nghề phổ biến trong trồng trọt.',
       'Nhận thức được sở thích và sự phù hợp của bản thân với các ngành nghề trong trồng trọt.',
     ],
+    requirementRefs: [
+      'SR-CN7-SX01-01',
+      'SR-CN7-SX01-02',
+      'SR-CN7-SX01-03',
+      'SR-CN7-SX01-04',
+    ],
     source: {
       ...congNghe7Source,
       pageFrom: 18,
@@ -7732,6 +9670,12 @@ export const congNghe7RequirementKnowledgeCards:
       'Lập được kế hoạch và tính toán chi phí cho việc trồng, chăm sóc một loại cây phổ biến trong gia đình.',
       'Vận dụng kiến thức vào thực tiễn, thực hiện an toàn lao động và bảo vệ môi trường trong trồng trọt.',
     ],
+    requirementRefs: [
+      'SR-CN7-SX02-01',
+      'SR-CN7-SX02-02',
+      'SR-CN7-SX02-03',
+      'SR-CN7-SX02-04',
+    ],
     source: {
       ...congNghe7Source,
       pageFrom: 18,
@@ -7750,6 +9694,11 @@ export const congNghe7RequirementKnowledgeCards:
       'Trình bày được vai trò của rừng và phân biệt được các loại rừng phổ biến ở Việt Nam.',
       'Tóm tắt được quy trình trồng, chăm sóc cây rừng và các biện pháp bảo vệ rừng.',
       'Có ý thức trồng, chăm sóc, bảo vệ rừng và môi trường sinh thái.',
+    ],
+    requirementRefs: [
+      'SR-CN7-SX03-01',
+      'SR-CN7-SX03-02',
+      'SR-CN7-SX03-03',
     ],
     source: {
       ...congNghe7Source,
@@ -7771,6 +9720,12 @@ export const congNghe7RequirementKnowledgeCards:
       'Trình bày được đặc điểm cơ bản của một số ngành nghề phổ biến trong chăn nuôi.',
       'Nhận thức được sở thích và sự phù hợp của bản thân với các ngành nghề trong chăn nuôi.',
     ],
+    requirementRefs: [
+      'SR-CN7-SX04-01',
+      'SR-CN7-SX04-02',
+      'SR-CN7-SX04-03',
+      'SR-CN7-SX04-04',
+    ],
     source: {
       ...congNghe7Source,
       pageFrom: 18,
@@ -7791,6 +9746,12 @@ export const congNghe7RequirementKnowledgeCards:
       'Trình bày được kĩ thuật nuôi, chăm sóc, phòng trị bệnh; lập được kế hoạch và tính chi phí cho một vật nuôi phổ biến.',
       'Vận dụng kiến thức vào thực tiễn và có ý thức bảo vệ môi trường trong chăn nuôi.',
     ],
+    requirementRefs: [
+      'SR-CN7-SX05-01',
+      'SR-CN7-SX05-02',
+      'SR-CN7-SX05-03',
+      'SR-CN7-SX05-04',
+    ],
     source: {
       ...congNghe7Source,
       pageFrom: 18,
@@ -7810,6 +9771,12 @@ export const congNghe7RequirementKnowledgeCards:
       'Nêu được quy trình kĩ thuật nuôi, chăm sóc, phòng trị bệnh và thu hoạch một loại thuỷ sản phổ biến.',
       'Lập được kế hoạch, tính chi phí; đo được nhiệt độ và độ trong của nước nuôi thuỷ sản bằng phương pháp đơn giản.',
       'Có ý thức bảo vệ môi trường nuôi thuỷ sản và nguồn lợi thuỷ sản.',
+    ],
+    requirementRefs: [
+      'SR-CN7-SX06-01',
+      'SR-CN7-SX06-02',
+      'SR-CN7-SX06-03',
+      'SR-CN7-SX06-04',
     ],
     source: {
       ...congNghe7Source,
@@ -7834,6 +9801,11 @@ export const congNghe8RequirementKnowledgeCards:
       'Vẽ được hình chiếu vuông góc của một số khối thường gặp và ghi được kích thước hình chiếu của vật thể đơn giản.',
       'Đọc được bản vẽ chi tiết, bản vẽ lắp và bản vẽ nhà đơn giản.',
     ],
+    requirementRefs: [
+      'SR-CN8-TK01-01',
+      'SR-CN8-TK01-02',
+      'SR-CN8-TK01-03',
+    ],
     source: {
       ...congNghe8Source,
       pageFrom: 20,
@@ -7854,6 +9826,12 @@ export const congNghe8RequirementKnowledgeCards:
       'Tháo lắp và tính toán được tỉ số truyền của một số bộ truyền, cơ cấu biến đổi chuyển động.',
       'Trình bày được đặc điểm cơ bản và nhận biết sự phù hợp của bản thân với một số ngành nghề phổ biến trong lĩnh vực cơ khí.',
     ],
+    requirementRefs: [
+      'SR-CN8-SX01-01',
+      'SR-CN8-SX01-02',
+      'SR-CN8-SX01-03',
+      'SR-CN8-SX01-04',
+    ],
     source: {
       ...congNghe8Source,
       pageFrom: 20,
@@ -7872,6 +9850,11 @@ export const congNghe8RequirementKnowledgeCards:
       'Nhận biết được một số nguyên nhân gây tai nạn điện.',
       'Trình bày được một số biện pháp an toàn điện và sử dụng được một số dụng cụ bảo vệ an toàn điện.',
       'Thực hiện được một số động tác cơ bản sơ cứu người bị tai nạn điện.',
+    ],
+    requirementRefs: [
+      'SR-CN8-DS01-01',
+      'SR-CN8-DS01-02',
+      'SR-CN8-DS01-03',
     ],
     source: {
       ...congNghe8Source,
@@ -7893,6 +9876,12 @@ export const congNghe8RequirementKnowledgeCards:
       'Lắp ráp được mạch điện điều khiển đơn giản sử dụng mô đun cảm biến ánh sáng, nhiệt độ hoặc độ ẩm.',
       'Trình bày được đặc điểm cơ bản và nhận biết sự phù hợp của bản thân với một số ngành nghề phổ biến trong lĩnh vực kĩ thuật điện.',
     ],
+    requirementRefs: [
+      'SR-CN8-SX02-01',
+      'SR-CN8-SX02-02',
+      'SR-CN8-SX02-03',
+      'SR-CN8-SX02-04',
+    ],
     source: {
       ...congNghe8Source,
       pageFrom: 20,
@@ -7912,6 +9901,12 @@ export const congNghe8RequirementKnowledgeCards:
       'Kể tên được một số ngành nghề chính liên quan tới thiết kế.',
       'Mô tả được các bước cơ bản trong thiết kế kĩ thuật.',
       'Thiết kế được một sản phẩm đơn giản theo gợi ý, hướng dẫn.',
+    ],
+    requirementRefs: [
+      'SR-CN8-TK02-01',
+      'SR-CN8-TK02-02',
+      'SR-CN8-TK02-03',
+      'SR-CN8-TK02-04',
     ],
     source: {
       ...congNghe8Source,
@@ -7935,6 +9930,10 @@ export const congNghe9RequirementKnowledgeCards:
       'Trình bày được khái niệm nghề nghiệp, tầm quan trọng của nghề nghiệp và ý nghĩa của việc lựa chọn đúng nghề.',
       'Kể tên và phân tích được đặc điểm, yêu cầu chung của các ngành nghề trong lĩnh vực kĩ thuật, công nghệ.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN01-01',
+      'SR-CN9-HN01-02',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -7953,6 +9952,11 @@ export const congNghe9RequirementKnowledgeCards:
       'Mô tả được cơ cấu hệ thống giáo dục tại Việt Nam.',
       'Nhận ra và giải thích được các thời điểm phân luồng, cơ hội lựa chọn nghề nghiệp kĩ thuật, công nghệ trong hệ thống giáo dục.',
       'Nêu được các hướng đi sau trung học cơ sở liên quan tới nghề nghiệp trong lĩnh vực kĩ thuật, công nghệ.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN02-01',
+      'SR-CN9-HN02-02',
+      'SR-CN9-HN02-03',
     ],
     source: {
       ...congNghe9Source,
@@ -7973,6 +9977,11 @@ export const congNghe9RequirementKnowledgeCards:
       'Mô tả được những vấn đề cơ bản của thị trường lao động tại Việt Nam.',
       'Tìm kiếm được thông tin về thị trường lao động trong lĩnh vực kĩ thuật và công nghệ.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN03-01',
+      'SR-CN9-HN03-02',
+      'SR-CN9-HN03-03',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -7991,6 +10000,11 @@ export const congNghe9RequirementKnowledgeCards:
       'Tóm tắt được một số lí thuyết cơ bản và giải thích được các bước trong quy trình lựa chọn nghề nghiệp.',
       'Tự đánh giá được năng lực, sở thích, cá tính và bối cảnh gia đình về mức độ phù hợp với một số ngành nghề kĩ thuật, công nghệ.',
       'Nhận ra và giải thích được các yếu tố ảnh hưởng tới quyết định lựa chọn nghề nghiệp của bản thân.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN04-01',
+      'SR-CN9-HN04-02',
+      'SR-CN9-HN04-03',
     ],
     source: {
       ...congNghe9Source,
@@ -8012,6 +10026,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Lắp đặt, kiểm tra và thử nghiệm được mạng điện trong nhà theo thiết kế, đúng yêu cầu và an toàn.',
       'Tính toán được chi phí, thực hiện an toàn lao động và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN05-01',
+      'SR-CN9-HN05-02',
+      'SR-CN9-HN05-03',
+      'SR-CN9-HN05-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8031,6 +10051,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Thiết kế được sơ đồ, lựa chọn được linh kiện, dụng cụ, vật liệu và lắp đặt được mạch điện đơn giản theo thiết kế.',
       'Kiểm tra, điều chỉnh được thông số mạch đúng yêu cầu, an toàn và tính toán được chi phí.',
       'Thực hiện an toàn lao động và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN06-01',
+      'SR-CN9-HN06-02',
+      'SR-CN9-HN06-03',
+      'SR-CN9-HN06-04',
     ],
     source: {
       ...congNghe9Source,
@@ -8052,6 +10078,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Lắp đặt, kiểm tra, điều chỉnh được hệ thống đúng yêu cầu, an toàn và tính toán được chi phí.',
       'Thực hiện an toàn lao động và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN07-01',
+      'SR-CN9-HN07-02',
+      'SR-CN9-HN07-03',
+      'SR-CN9-HN07-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8071,6 +10103,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Thiết kế được mạch báo rò khí gas, báo cháy hoặc báo trộm; lựa chọn được linh kiện, dụng cụ, vật liệu phù hợp.',
       'Lắp đặt, kiểm tra, hiệu chỉnh được mạch theo yêu cầu và tính toán được chi phí hệ thống.',
       'Thực hiện an toàn lao động và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN08-01',
+      'SR-CN9-HN08-02',
+      'SR-CN9-HN08-03',
+      'SR-CN9-HN08-04',
     ],
     source: {
       ...congNghe9Source,
@@ -8092,6 +10130,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Lựa chọn linh kiện, lắp đặt, nạp chương trình, kiểm tra và hiệu chỉnh được mạch điện theo yêu cầu.',
       'Thực hiện an toàn lao động và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN09-01',
+      'SR-CN9-HN09-02',
+      'SR-CN9-HN09-03',
+      'SR-CN9-HN09-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8111,6 +10155,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Đọc được bản vẽ lắp, bản vẽ chi tiết của một số sản phẩm gỗ đơn giản.',
       'Gia công, lắp ráp và hoàn thiện được một số sản phẩm gỗ đơn giản.',
       'Thực hiện an toàn lao động và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN10-01',
+      'SR-CN9-HN10-02',
+      'SR-CN9-HN10-03',
+      'SR-CN9-HN10-04',
     ],
     source: {
       ...congNghe9Source,
@@ -8132,6 +10182,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Trồng, chăm sóc được một loại cây ăn quả và tính toán được chi phí, hiệu quả kinh tế.',
       'Thực hiện an toàn lao động, bảo vệ môi trường và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN11-01',
+      'SR-CN9-HN11-02',
+      'SR-CN9-HN11-03',
+      'SR-CN9-HN11-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8151,6 +10207,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Lựa chọn được mô hình chăn nuôi phù hợp và thực hiện được nuôi dưỡng, chăm sóc, phòng trị một số bệnh thường gặp.',
       'Tính toán được chi phí và hiệu quả kinh tế của mô hình nuôi gà lấy thịt.',
       'Thực hiện an toàn lao động, bảo vệ môi trường và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN12-01',
+      'SR-CN9-HN12-02',
+      'SR-CN9-HN12-03',
+      'SR-CN9-HN12-04',
     ],
     source: {
       ...congNghe9Source,
@@ -8172,6 +10234,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Tính toán được chi phí và hiệu quả kinh tế khi nuôi cá nước ngọt.',
       'Thực hiện an toàn lao động, bảo vệ môi trường và đánh giá được khả năng, sở thích nghề nghiệp liên quan.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN13-01',
+      'SR-CN9-HN13-02',
+      'SR-CN9-HN13-03',
+      'SR-CN9-HN13-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8191,6 +10259,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Phân tích được đặc điểm thực vật, yêu cầu ngoại cảnh và thực hiện được nhân giống vô tính một loại cây rừng.',
       'Trồng, chăm sóc được một loại cây rừng phổ biến và có ý thức bảo vệ rừng.',
       'Đánh giá được khả năng và sở thích của bản thân đối với một số ngành nghề liên quan.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN14-01',
+      'SR-CN9-HN14-02',
+      'SR-CN9-HN14-03',
+      'SR-CN9-HN14-04',
     ],
     source: {
       ...congNghe9Source,
@@ -8212,6 +10286,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Thiết kế, lắp đặt, kiểm tra và hiệu chỉnh được mạch điện ứng dụng tưới tiêu tự động trong trồng trọt.',
       'Thực hiện an toàn lao động và đánh giá được xu thế phát triển của nông nghiệp công nghệ cao, thể hiện tinh thần vươn lên, khởi nghiệp.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN15-01',
+      'SR-CN9-HN15-02',
+      'SR-CN9-HN15-03',
+      'SR-CN9-HN15-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8231,6 +10311,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Lập được bản vẽ cắt may và may được một số sản phẩm đơn giản theo mẫu thiết kế, đạt yêu cầu kĩ thuật.',
       'Thực hiện công việc theo quy trình, bảo đảm an toàn lao động; thể hiện sự tỉ mỉ, kiên nhẫn, sáng tạo.',
       'Đánh giá được khả năng và sở thích của bản thân đối với một số ngành nghề liên quan.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN16-01',
+      'SR-CN9-HN16-02',
+      'SR-CN9-HN16-03',
+      'SR-CN9-HN16-04',
     ],
     source: {
       ...congNghe9Source,
@@ -8252,6 +10338,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Tính toán được chi phí bữa ăn; thực hiện an toàn lao động và an toàn vệ sinh thực phẩm.',
       'Đánh giá được khả năng và sở thích của bản thân đối với một số ngành nghề liên quan.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN17-01',
+      'SR-CN9-HN17-02',
+      'SR-CN9-HN17-03',
+      'SR-CN9-HN17-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8272,6 +10364,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Tính toán được chi phí, hiệu quả kinh tế; thể hiện sự kiên nhẫn, tỉ mỉ và sáng tạo.',
       'Đánh giá được khả năng và sở thích của bản thân đối với một số ngành nghề liên quan.',
     ],
+    requirementRefs: [
+      'SR-CN9-HN18-01',
+      'SR-CN9-HN18-02',
+      'SR-CN9-HN18-03',
+      'SR-CN9-HN18-04',
+    ],
     source: {
       ...congNghe9Source,
       pageFrom: 22,
@@ -8291,6 +10389,12 @@ export const congNghe9RequirementKnowledgeCards:
       'Thực hiện được một số bình hoa và bó hoa trang trí đơn giản theo quy trình.',
       'Thực hiện an toàn lao động, bảo vệ môi trường và thể hiện óc thẩm mĩ, sự kiên nhẫn, sáng tạo.',
       'Đánh giá được khả năng và sở thích của bản thân đối với một số ngành nghề liên quan.',
+    ],
+    requirementRefs: [
+      'SR-CN9-HN19-01',
+      'SR-CN9-HN19-02',
+      'SR-CN9-HN19-03',
+      'SR-CN9-HN19-04',
     ],
     source: {
       ...congNghe9Source,
@@ -8337,6 +10441,9 @@ export const giaoDucTheChat6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết được các yếu tố dinh dưỡng cơ bản có ảnh hưởng trong tập luyện và phát triển thể chất.',
     ],
+    requirementRefs: [
+      'SR-GDTC6-KT01-01',
+    ],
     source: {
       ...giaoDucTheChat6Source,
       pageFrom: 13,
@@ -8355,6 +10462,11 @@ export const giaoDucTheChat6RequirementKnowledgeCards:
       'Biết một số điều luật cơ bản của chạy cự li ngắn.',
       'Thực hiện được các động tác bổ trợ kĩ thuật chạy và làm quen với các giai đoạn chạy cự li ngắn 60m.',
       'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC6-VD01-01',
+      'SR-GDTC6-VD01-02',
+      'SR-GDTC6-VD01-03',
     ],
     source: {
       ...giaoDucTheChat6Source,
@@ -8375,6 +10487,11 @@ export const giaoDucTheChat6RequirementKnowledgeCards:
       'Thực hiện được các động tác bổ trợ kĩ thuật và kĩ thuật ném bóng.',
       'Tham gia được một số trò chơi vận động phát triển sức mạnh tay – ngực phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC6-VD02-01',
+      'SR-GDTC6-VD02-02',
+      'SR-GDTC6-VD02-03',
+    ],
     source: {
       ...giaoDucTheChat6Source,
       pageFrom: 13,
@@ -8394,6 +10511,11 @@ export const giaoDucTheChat6RequirementKnowledgeCards:
       'Thực hiện được các động tác bổ trợ kĩ thuật và làm quen với các giai đoạn chạy cự li trung bình.',
       'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC6-VD03-01',
+      'SR-GDTC6-VD03-02',
+      'SR-GDTC6-VD03-03',
+    ],
     source: {
       ...giaoDucTheChat6Source,
       pageFrom: 13,
@@ -8411,6 +10533,10 @@ export const giaoDucTheChat6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Thực hiện đúng các động tác trong bài thể dục liên hoàn dành cho học sinh lớp 6.',
       'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC6-VD04-01',
+      'SR-GDTC6-VD04-02',
     ],
     source: {
       ...giaoDucTheChat6Source,
@@ -8431,6 +10557,12 @@ export const giaoDucTheChat6RequirementKnowledgeCards:
       'Thực hiện được các bài tập bổ trợ và động tác kĩ thuật cơ bản của môn thể thao lựa chọn.',
       'Thực hiện được một số tình huống phối hợp vận động với đồng đội và tham gia trò chơi bổ trợ phù hợp.',
       'Biết điều chỉnh, sửa sai động tác qua nghe, quan sát, tập luyện và vận dụng kiến thức, kĩ năng đã học để rèn luyện hằng ngày.',
+    ],
+    requirementRefs: [
+      'SR-GDTC6-TT01-01',
+      'SR-GDTC6-TT01-02',
+      'SR-GDTC6-TT01-03',
+      'SR-GDTC6-TT01-04',
     ],
     source: {
       ...giaoDucTheChat6Source,
@@ -8453,6 +10585,9 @@ export const giaoDucTheChat7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Biết lựa chọn và sử dụng các yếu tố phù hợp của môi trường tự nhiên trong tập luyện thể dục thể thao.',
     ],
+    requirementRefs: [
+      'SR-GDTC7-KT01-01',
+    ],
     source: {
       ...giaoDucTheChat7Source,
       pageFrom: 15,
@@ -8471,6 +10606,11 @@ export const giaoDucTheChat7RequirementKnowledgeCards:
       'Biết một số điều luật cơ bản của chạy cự li ngắn.',
       'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li ngắn 60m.',
       'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC7-VD01-01',
+      'SR-GDTC7-VD01-02',
+      'SR-GDTC7-VD01-03',
     ],
     source: {
       ...giaoDucTheChat7Source,
@@ -8491,6 +10631,11 @@ export const giaoDucTheChat7RequirementKnowledgeCards:
       'Thực hiện được các động tác bổ trợ và các giai đoạn kĩ thuật nhảy xa kiểu ngồi.',
       'Tham gia được một số trò chơi vận động phát triển sức mạnh phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC7-VD02-01',
+      'SR-GDTC7-VD02-02',
+      'SR-GDTC7-VD02-03',
+    ],
     source: {
       ...giaoDucTheChat7Source,
       pageFrom: 15,
@@ -8509,6 +10654,11 @@ export const giaoDucTheChat7RequirementKnowledgeCards:
       'Biết một số điều luật cơ bản của chạy cự li trung bình.',
       'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li trung bình.',
       'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC7-VD03-01',
+      'SR-GDTC7-VD03-02',
+      'SR-GDTC7-VD03-03',
     ],
     source: {
       ...giaoDucTheChat7Source,
@@ -8529,6 +10679,11 @@ export const giaoDucTheChat7RequirementKnowledgeCards:
       'Hô đúng nhịp động tác của bài thể dục liên hoàn.',
       'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC7-VD04-01',
+      'SR-GDTC7-VD04-02',
+      'SR-GDTC7-VD04-03',
+    ],
     source: {
       ...giaoDucTheChat7Source,
       pageFrom: 15,
@@ -8548,6 +10703,12 @@ export const giaoDucTheChat7RequirementKnowledgeCards:
       'Xử lí được một số tình huống khi phối hợp với đồng đội và tham gia trò chơi bổ trợ phù hợp.',
       'Biết điều chỉnh, sửa sai động tác qua nghe, quan sát và tập luyện.',
       'Tự giác, tích cực, đoàn kết, giúp đỡ bạn; biết điều khiển tổ, nhóm và nhận xét kết quả tập luyện.',
+    ],
+    requirementRefs: [
+      'SR-GDTC7-TT01-01',
+      'SR-GDTC7-TT01-02',
+      'SR-GDTC7-TT01-03',
+      'SR-GDTC7-TT01-04',
     ],
     source: {
       ...giaoDucTheChat7Source,
@@ -8570,6 +10731,9 @@ export const giaoDucTheChat8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Biết lựa chọn và sử dụng chế độ dinh dưỡng thích hợp với bản thân trong tập luyện thể dục thể thao.',
     ],
+    requirementRefs: [
+      'SR-GDTC8-KT01-01',
+    ],
     source: {
       ...giaoDucTheChat8Source,
       pageFrom: 16,
@@ -8589,6 +10753,11 @@ export const giaoDucTheChat8RequirementKnowledgeCards:
       'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li ngắn 100m.',
       'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC8-VD01-01',
+      'SR-GDTC8-VD01-02',
+      'SR-GDTC8-VD01-03',
+    ],
     source: {
       ...giaoDucTheChat8Source,
       pageFrom: 16,
@@ -8607,6 +10776,11 @@ export const giaoDucTheChat8RequirementKnowledgeCards:
       'Biết một số điều luật cơ bản của nội dung nhảy cao.',
       'Thực hiện được các động tác bổ trợ và các giai đoạn kĩ thuật nhảy cao kiểu bước qua.',
       'Tham gia được một số trò chơi vận động phát triển sức mạnh phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC8-VD02-01',
+      'SR-GDTC8-VD02-02',
+      'SR-GDTC8-VD02-03',
     ],
     source: {
       ...giaoDucTheChat8Source,
@@ -8628,6 +10802,12 @@ export const giaoDucTheChat8RequirementKnowledgeCards:
       'Thực hiện được các động tác bổ trợ kĩ thuật và các giai đoạn chạy cự li trung bình.',
       'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC8-VD03-01',
+      'SR-GDTC8-VD03-02',
+      'SR-GDTC8-VD03-03',
+      'SR-GDTC8-VD03-04',
+    ],
     source: {
       ...giaoDucTheChat8Source,
       pageFrom: 16,
@@ -8646,6 +10826,11 @@ export const giaoDucTheChat8RequirementKnowledgeCards:
       'Thực hiện được bài thể dục nhịp điệu dành cho học sinh lớp 8.',
       'Hô đúng nhịp bài tập thể dục nhịp điệu lớp 8.',
       'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC8-VD04-01',
+      'SR-GDTC8-VD04-02',
+      'SR-GDTC8-VD04-03',
     ],
     source: {
       ...giaoDucTheChat8Source,
@@ -8666,6 +10851,12 @@ export const giaoDucTheChat8RequirementKnowledgeCards:
       'Xử lí linh hoạt một số tình huống khi phối hợp với đồng đội và tham gia trò chơi bổ trợ phù hợp.',
       'Biết điều khiển tổ, nhóm, nhận xét kết quả tập luyện và vận dụng hiểu biết về môn thể thao ưa thích khi tham gia thi đấu.',
       'Tham gia tập luyện có trách nhiệm, trung thực, đoàn kết và giúp đỡ bạn.',
+    ],
+    requirementRefs: [
+      'SR-GDTC8-TT01-01',
+      'SR-GDTC8-TT01-02',
+      'SR-GDTC8-TT01-03',
+      'SR-GDTC8-TT01-04',
     ],
     source: {
       ...giaoDucTheChat8Source,
@@ -8688,6 +10879,9 @@ export const giaoDucTheChat9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Bước đầu biết sử dụng các yếu tố tự nhiên và dinh dưỡng để rèn luyện sức khoẻ, phát triển tố chất thể lực.',
     ],
+    requirementRefs: [
+      'SR-GDTC9-KT01-01',
+    ],
     source: {
       ...giaoDucTheChat9Source,
       pageFrom: 18,
@@ -8707,6 +10901,11 @@ export const giaoDucTheChat9RequirementKnowledgeCards:
       'Thực hiện được các động tác bổ trợ kĩ thuật và hoàn thành các giai đoạn chạy cự li ngắn 100m.',
       'Tham gia được một số trò chơi vận động phát triển sức nhanh phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC9-VD01-01',
+      'SR-GDTC9-VD01-02',
+      'SR-GDTC9-VD01-03',
+    ],
     source: {
       ...giaoDucTheChat9Source,
       pageFrom: 18,
@@ -8725,6 +10924,11 @@ export const giaoDucTheChat9RequirementKnowledgeCards:
       'Biết những điều luật cơ bản của nội dung nhảy cao.',
       'Thực hiện được các động tác bổ trợ và hoàn thành các giai đoạn kĩ thuật nhảy cao kiểu nằm nghiêng.',
       'Tham gia được một số trò chơi vận động phát triển sức mạnh phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC9-VD02-01',
+      'SR-GDTC9-VD02-02',
+      'SR-GDTC9-VD02-03',
     ],
     source: {
       ...giaoDucTheChat9Source,
@@ -8746,6 +10950,12 @@ export const giaoDucTheChat9RequirementKnowledgeCards:
       'Thực hiện được các động tác bổ trợ kĩ thuật và hoàn thành các giai đoạn chạy cự li trung bình.',
       'Tham gia được một số trò chơi vận động phát triển sức bền phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDTC9-VD03-01',
+      'SR-GDTC9-VD03-02',
+      'SR-GDTC9-VD03-03',
+      'SR-GDTC9-VD03-04',
+    ],
     source: {
       ...giaoDucTheChat9Source,
       pageFrom: 18,
@@ -8764,6 +10974,11 @@ export const giaoDucTheChat9RequirementKnowledgeCards:
       'Thực hiện được bài thể dục nhịp điệu dành cho học sinh lớp 9.',
       'Hô đúng nhịp động tác của bài thể dục nhịp điệu lớp 9.',
       'Tham gia được trò chơi vận động phát triển sự khéo léo phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDTC9-VD04-01',
+      'SR-GDTC9-VD04-02',
+      'SR-GDTC9-VD04-03',
     ],
     source: {
       ...giaoDucTheChat9Source,
@@ -8784,6 +10999,12 @@ export const giaoDucTheChat9RequirementKnowledgeCards:
       'Phán đoán, xử lí một số tình huống linh hoạt và phối hợp được với đồng đội trong tập luyện, thi đấu.',
       'Biết điều chỉnh, sửa sai động tác; điều khiển tổ, nhóm và nhận xét kết quả tập luyện.',
       'Vận dụng được hiểu biết về môn thể thao ưa thích để tập luyện hằng ngày và tham gia có trách nhiệm, hoà đồng với tập thể.',
+    ],
+    requirementRefs: [
+      'SR-GDTC9-TT01-01',
+      'SR-GDTC9-TT01-02',
+      'SR-GDTC9-TT01-03',
+      'SR-GDTC9-TT01-04',
     ],
     source: {
       ...giaoDucTheChat9Source,
@@ -8857,6 +11078,12 @@ export const ngheThuat6RequirementKnowledgeCards:
       'Cảm nhận được sắc thái, tình cảm của bài hát; biết điều chỉnh giọng hát để tạo sự hài hoà và nhận biết câu, đoạn trong bài hát.',
       'Biết nhận xét việc trình diễn; hát kết hợp gõ đệm, vận động hoặc đánh nhịp và biểu diễn bài hát với hình thức phù hợp.',
     ],
+    requirementRefs: [
+      'SR-NT6-AN-H01-01',
+      'SR-NT6-AN-H01-02',
+      'SR-NT6-AN-H01-03',
+      'SR-NT6-AN-H01-04',
+    ],
     source: {
       ...ngheThuatAmNhac6Source,
       pageFrom: 21,
@@ -8875,6 +11102,11 @@ export const ngheThuat6RequirementKnowledgeCards:
       'Biết lắng nghe, biểu lộ cảm xúc; vận động cơ thể hoặc gõ đệm phù hợp với nhịp điệu.',
       'Cảm nhận được vẻ đẹp của tác phẩm âm nhạc và biết tưởng tượng khi nghe nhạc.',
       'Nêu hoặc nhận ra được tên bản nhạc, tên tác giả theo nội dung đã học.',
+    ],
+    requirementRefs: [
+      'SR-NT6-AN-NG01-01',
+      'SR-NT6-AN-NG01-02',
+      'SR-NT6-AN-NG01-03',
     ],
     source: {
       ...ngheThuatAmNhac6Source,
@@ -8895,6 +11127,11 @@ export const ngheThuat6RequirementKnowledgeCards:
       'Duy trì được tốc độ ổn định và thể hiện được tính chất âm nhạc ở mức độ phù hợp.',
       'Biết vận dụng kiến thức đọc nhạc vào hoạt động hát, gõ đệm hoặc thực hành âm nhạc.',
     ],
+    requirementRefs: [
+      'SR-NT6-AN-DN01-01',
+      'SR-NT6-AN-DN01-02',
+      'SR-NT6-AN-DN01-03',
+    ],
     source: {
       ...ngheThuatAmNhac6Source,
       pageFrom: 21,
@@ -8914,6 +11151,11 @@ export const ngheThuat6RequirementKnowledgeCards:
       'Biết sử dụng nhạc cụ để đệm cho bài hát hoặc tham gia hoà tấu đơn giản.',
       'Biết nhận xét, điều chỉnh cách chơi nhạc cụ của bản thân qua nghe và quan sát.',
     ],
+    requirementRefs: [
+      'SR-NT6-AN-NC01-01',
+      'SR-NT6-AN-NC01-02',
+      'SR-NT6-AN-NC01-03',
+    ],
     source: {
       ...ngheThuatAmNhac6Source,
       pageFrom: 21,
@@ -8931,6 +11173,10 @@ export const ngheThuat6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết và giải thích được một số kí hiệu, thuật ngữ và loại nhịp thuộc nội dung lí thuyết âm nhạc lớp 6.',
       'Biết vận dụng kiến thức lí thuyết vào hát, đọc nhạc và chơi nhạc cụ.',
+    ],
+    requirementRefs: [
+      'SR-NT6-AN-LT01-01',
+      'SR-NT6-AN-LT01-02',
     ],
     source: {
       ...ngheThuatAmNhac6Source,
@@ -8952,6 +11198,12 @@ export const ngheThuat6RequirementKnowledgeCards:
       'Cảm nhận được vẻ đẹp, giá trị của âm nhạc và chia sẻ được hiểu biết, cảm xúc với người khác.',
       'Biết vận dụng kiến thức thường thức âm nhạc vào hoạt động âm nhạc và có ý thức trân trọng giá trị âm nhạc truyền thống.',
     ],
+    requirementRefs: [
+      'SR-NT6-AN-TT01-01',
+      'SR-NT6-AN-TT01-02',
+      'SR-NT6-AN-TT01-03',
+      'SR-NT6-AN-TT01-04',
+    ],
     source: {
       ...ngheThuatAmNhac6Source,
       pageFrom: 21,
@@ -8972,6 +11224,12 @@ export const ngheThuat6RequirementKnowledgeCards:
       'Biết trưng bày, giới thiệu sản phẩm; vận dụng sản phẩm, tác phẩm mĩ thuật vào học tập và đời sống.',
       'Chia sẻ, phân tích và nhận xét được sản phẩm, tác phẩm ở mức độ phù hợp; biết liên hệ với văn hoá, nghệ thuật Tiền sử và Cổ đại.',
     ],
+    requirementRefs: [
+      'SR-NT6-MT-TH01-01',
+      'SR-NT6-MT-TH01-02',
+      'SR-NT6-MT-TH01-03',
+      'SR-NT6-MT-TH01-04',
+    ],
     source: {
       ...ngheThuatMiThuat6Source,
       pageFrom: 25,
@@ -8991,6 +11249,12 @@ export const ngheThuat6RequirementKnowledgeCards:
       'Lựa chọn vật liệu, hình thức và thực hành thiết kế, trang trí sản phẩm theo ý tưởng phù hợp.',
       'Thể hiện và giải thích được tính ứng dụng của sản phẩm thiết kế trong học tập hoặc đời sống.',
       'Trưng bày, giới thiệu, nhận xét được sản phẩm của bản thân và người khác; biết điều chỉnh sản phẩm khi cần.',
+    ],
+    requirementRefs: [
+      'SR-NT6-MT-UD01-01',
+      'SR-NT6-MT-UD01-02',
+      'SR-NT6-MT-UD01-03',
+      'SR-NT6-MT-UD01-04',
     ],
     source: {
       ...ngheThuatMiThuat6Source,
@@ -9016,6 +11280,12 @@ export const ngheThuat7RequirementKnowledgeCards:
       'Cảm nhận, biểu lộ được sắc thái và tình cảm của bài hát; biết điều chỉnh giọng hát để tạo sự hài hoà.',
       'Biết nhận xét việc trình diễn; kết hợp gõ đệm, vận động hoặc đánh nhịp và biểu diễn bài hát với hình thức phù hợp.',
     ],
+    requirementRefs: [
+      'SR-NT7-AN-H01-01',
+      'SR-NT7-AN-H01-02',
+      'SR-NT7-AN-H01-03',
+      'SR-NT7-AN-H01-04',
+    ],
     source: {
       ...ngheThuatAmNhac7Source,
       pageFrom: 23,
@@ -9034,6 +11304,11 @@ export const ngheThuat7RequirementKnowledgeCards:
       'Biết lắng nghe, biểu lộ cảm xúc và vận động cơ thể hoặc gõ đệm phù hợp với nhịp điệu, tính chất âm nhạc.',
       'Cảm nhận được vẻ đẹp của tác phẩm, biết tưởng tượng và chia sẻ cảm xúc khi nghe nhạc.',
       'Nhận ra được tên bản nhạc, tên tác giả hoặc một số nét đặc trưng theo nội dung đã học.',
+    ],
+    requirementRefs: [
+      'SR-NT7-AN-NG01-01',
+      'SR-NT7-AN-NG01-02',
+      'SR-NT7-AN-NG01-03',
     ],
     source: {
       ...ngheThuatAmNhac7Source,
@@ -9054,6 +11329,11 @@ export const ngheThuat7RequirementKnowledgeCards:
       'Duy trì được tốc độ ổn định, thể hiện được tính chất âm nhạc và thực hiện cách đánh nhịp phù hợp.',
       'Biết vận dụng kiến thức đọc nhạc vào các hoạt động thực hành âm nhạc.',
     ],
+    requirementRefs: [
+      'SR-NT7-AN-DN01-01',
+      'SR-NT7-AN-DN01-02',
+      'SR-NT7-AN-DN01-03',
+    ],
     source: {
       ...ngheThuatAmNhac7Source,
       pageFrom: 23,
@@ -9073,6 +11353,11 @@ export const ngheThuat7RequirementKnowledgeCards:
       'Biết đệm cho bài hát, độc tấu hoặc hoà tấu ở mức độ phù hợp.',
       'Biết điều chỉnh, phối hợp và nhận xét phần trình diễn nhạc cụ của bản thân hoặc nhóm.',
     ],
+    requirementRefs: [
+      'SR-NT7-AN-NC01-01',
+      'SR-NT7-AN-NC01-02',
+      'SR-NT7-AN-NC01-03',
+    ],
     source: {
       ...ngheThuatAmNhac7Source,
       pageFrom: 23,
@@ -9090,6 +11375,10 @@ export const ngheThuat7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết, giải thích được một số kí hiệu, thuật ngữ, loại nhịp và kiến thức lí thuyết âm nhạc theo yêu cầu lớp 7.',
       'Vận dụng được kiến thức lí thuyết trong hát, đọc nhạc, nghe nhạc và chơi nhạc cụ.',
+    ],
+    requirementRefs: [
+      'SR-NT7-AN-LT01-01',
+      'SR-NT7-AN-LT01-02',
     ],
     source: {
       ...ngheThuatAmNhac7Source,
@@ -9111,6 +11400,12 @@ export const ngheThuat7RequirementKnowledgeCards:
       'Cảm nhận, chia sẻ được vẻ đẹp và giá trị của âm nhạc trong mối liên hệ với văn hoá, lịch sử và đời sống.',
       'Biết vận dụng hiểu biết âm nhạc vào hoạt động thực hành và có ý thức giữ gìn, phổ biến giá trị âm nhạc truyền thống.',
     ],
+    requirementRefs: [
+      'SR-NT7-AN-TT01-01',
+      'SR-NT7-AN-TT01-02',
+      'SR-NT7-AN-TT01-03',
+      'SR-NT7-AN-TT01-04',
+    ],
     source: {
       ...ngheThuatAmNhac7Source,
       pageFrom: 23,
@@ -9131,6 +11426,12 @@ export const ngheThuat7RequirementKnowledgeCards:
       'Vận dụng được yếu tố, nguyên lí tạo hình, vật liệu và kĩ thuật để phát triển ý tưởng, hoàn thiện sản phẩm.',
       'Phân tích, so sánh và trình bày được cảm nhận, quan điểm về sản phẩm, tác phẩm và quá trình thực hành.',
     ],
+    requirementRefs: [
+      'SR-NT7-MT-TH01-01',
+      'SR-NT7-MT-TH01-02',
+      'SR-NT7-MT-TH01-03',
+      'SR-NT7-MT-TH01-04',
+    ],
     source: {
       ...ngheThuatMiThuat7Source,
       pageFrom: 28,
@@ -9150,6 +11451,12 @@ export const ngheThuat7RequirementKnowledgeCards:
       'Xây dựng được ý tưởng, lựa chọn vật liệu và vận dụng nguyên lí tạo hình để thiết kế, trang trí sản phẩm.',
       'Thể hiện được tính ứng dụng, biết trưng bày và giới thiệu sản phẩm trong bối cảnh phù hợp.',
       'Phân tích, đánh giá được hiệu quả thẩm mĩ và công năng; biết điều chỉnh, hoàn thiện sản phẩm.',
+    ],
+    requirementRefs: [
+      'SR-NT7-MT-UD01-01',
+      'SR-NT7-MT-UD01-02',
+      'SR-NT7-MT-UD01-03',
+      'SR-NT7-MT-UD01-04',
     ],
     source: {
       ...ngheThuatMiThuat7Source,
@@ -9175,6 +11482,12 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Cảm nhận và biểu lộ được sắc thái, tình cảm; biết điều chỉnh giọng hát để tạo sự hài hoà và nhận biết cấu trúc câu, đoạn.',
       'Biết nhận xét, dàn dựng và biểu diễn bài hát trong, ngoài nhà trường với hình thức phù hợp.',
     ],
+    requirementRefs: [
+      'SR-NT8-AN-H01-01',
+      'SR-NT8-AN-H01-02',
+      'SR-NT8-AN-H01-03',
+      'SR-NT8-AN-H01-04',
+    ],
     source: {
       ...ngheThuatAmNhac8Source,
       pageFrom: 26,
@@ -9193,6 +11506,11 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Biết lắng nghe, biểu lộ cảm xúc; vận động cơ thể hoặc gõ đệm phù hợp với nhịp điệu.',
       'Cảm nhận được vẻ đẹp của tác phẩm âm nhạc và biết tưởng tượng khi nghe nhạc.',
       'Nhận ra được tên bản nhạc và tên tác giả từ một vài nét nhạc điển hình.',
+    ],
+    requirementRefs: [
+      'SR-NT8-AN-NG01-01',
+      'SR-NT8-AN-NG01-02',
+      'SR-NT8-AN-NG01-03',
     ],
     source: {
       ...ngheThuatAmNhac8Source,
@@ -9213,6 +11531,11 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Duy trì được tốc độ ổn định, thể hiện được tính chất âm nhạc và đánh nhịp phù hợp.',
       'Nhận biết, vận dụng được một số quãng, mẫu tiết tấu và kiến thức đọc nhạc trong thực hành.',
     ],
+    requirementRefs: [
+      'SR-NT8-AN-DN01-01',
+      'SR-NT8-AN-DN01-02',
+      'SR-NT8-AN-DN01-03',
+    ],
     source: {
       ...ngheThuatAmNhac8Source,
       pageFrom: 26,
@@ -9232,6 +11555,11 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Biết đệm cho bài hát, độc tấu hoặc hoà tấu với hình thức phù hợp.',
       'Biết ứng tác hoặc thay đổi mẫu tiết tấu, giai điệu đơn giản và điều chỉnh phần trình diễn.',
     ],
+    requirementRefs: [
+      'SR-NT8-AN-NC01-01',
+      'SR-NT8-AN-NC01-02',
+      'SR-NT8-AN-NC01-03',
+    ],
     source: {
       ...ngheThuatAmNhac8Source,
       pageFrom: 26,
@@ -9249,6 +11577,10 @@ export const ngheThuat8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết, giải thích được các kí hiệu, thuật ngữ, loại nhịp và kiến thức lí thuyết âm nhạc thuộc nội dung lớp 8.',
       'Vận dụng được kiến thức lí thuyết để phân tích, đọc, hát và thực hành nhạc cụ ở mức độ phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-NT8-AN-LT01-01',
+      'SR-NT8-AN-LT01-02',
     ],
     source: {
       ...ngheThuatAmNhac8Source,
@@ -9270,6 +11602,12 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Cảm nhận được vẻ đẹp của tác phẩm; biết trình bày hiểu biết và quan điểm cá nhân về nội dung âm nhạc.',
       'Biết vận dụng kiến thức vào hoạt động âm nhạc, trân trọng và giới thiệu giá trị âm nhạc, di sản phù hợp.',
     ],
+    requirementRefs: [
+      'SR-NT8-AN-TT01-01',
+      'SR-NT8-AN-TT01-02',
+      'SR-NT8-AN-TT01-03',
+      'SR-NT8-AN-TT01-04',
+    ],
     source: {
       ...ngheThuatAmNhac8Source,
       pageFrom: 26,
@@ -9289,6 +11627,12 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Phát triển được ý tưởng và vận dụng yếu tố, nguyên lí tạo hình, vật liệu, kĩ thuật để thực hành sáng tạo.',
       'Biết lựa chọn, tổ chức hình ảnh, không gian và hình thức thể hiện phù hợp với mục đích sáng tạo.',
       'Phân tích, so sánh được sản phẩm, tác phẩm; trình bày được quan điểm cá nhân và vận dụng hiểu biết vào thực hành.',
+    ],
+    requirementRefs: [
+      'SR-NT8-MT-TH01-01',
+      'SR-NT8-MT-TH01-02',
+      'SR-NT8-MT-TH01-03',
+      'SR-NT8-MT-TH01-04',
     ],
     source: {
       ...ngheThuatMiThuat8Source,
@@ -9310,6 +11654,12 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Thể hiện được tính ứng dụng, biết sử dụng công cụ, thiết bị phù hợp và giới thiệu sản phẩm thiết kế.',
       'Phân tích, đánh giá được hiệu quả thẩm mĩ, công năng và khả năng cải tiến của sản phẩm.',
     ],
+    requirementRefs: [
+      'SR-NT8-MT-UD01-01',
+      'SR-NT8-MT-UD01-02',
+      'SR-NT8-MT-UD01-03',
+      'SR-NT8-MT-UD01-04',
+    ],
     source: {
       ...ngheThuatMiThuat8Source,
       pageFrom: 30,
@@ -9329,6 +11679,12 @@ export const ngheThuat8RequirementKnowledgeCards:
       'Thể hiện được đặc trưng của lĩnh vực nghề qua sản phẩm thực hành hoặc hình thức giới thiệu phù hợp.',
       'Hiểu được vai trò của mĩ thuật trong đời sống văn hoá, xã hội và bước đầu phân tích nhu cầu nghề nghiệp liên quan.',
       'Nhận định được lĩnh vực chuyên ngành phù hợp với sở thích cá nhân và bước đầu định hướng nghề nghiệp.',
+    ],
+    requirementRefs: [
+      'SR-NT8-MT-HN01-01',
+      'SR-NT8-MT-HN01-02',
+      'SR-NT8-MT-HN01-03',
+      'SR-NT8-MT-HN01-04',
     ],
     source: {
       ...ngheThuatMiThuat8Source,
@@ -9354,6 +11710,12 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Cảm nhận và biểu lộ được sắc thái, tình cảm; biết điều chỉnh giọng hát để tạo sự hài hoà và nêu được nội dung hoặc giá trị nghệ thuật của bài hát.',
       'Biết nhận xét, dàn dựng và biểu diễn bài hát với hình thức phù hợp.',
     ],
+    requirementRefs: [
+      'SR-NT9-AN-H01-01',
+      'SR-NT9-AN-H01-02',
+      'SR-NT9-AN-H01-03',
+      'SR-NT9-AN-H01-04',
+    ],
     source: {
       ...ngheThuatAmNhac9Source,
       pageFrom: 29,
@@ -9372,6 +11734,11 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Biết lắng nghe, biểu lộ cảm xúc và vận động hoặc gõ đệm phù hợp với nhịp điệu, tính chất âm nhạc.',
       'Cảm nhận, nhận xét được vẻ đẹp của tác phẩm và biết tưởng tượng khi nghe nhạc.',
       'Nhận ra được tên bản nhạc, tên tác giả hoặc đặc điểm nổi bật từ những nét nhạc điển hình.',
+    ],
+    requirementRefs: [
+      'SR-NT9-AN-NG01-01',
+      'SR-NT9-AN-NG01-02',
+      'SR-NT9-AN-NG01-03',
     ],
     source: {
       ...ngheThuatAmNhac9Source,
@@ -9392,6 +11759,11 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Duy trì được tốc độ ổn định, đánh nhịp phù hợp và vận dụng kiến thức về giọng, quãng, tiết tấu đã học.',
       'Biết nhận xét, điều chỉnh phần đọc nhạc của bản thân hoặc nhóm.',
     ],
+    requirementRefs: [
+      'SR-NT9-AN-DN01-01',
+      'SR-NT9-AN-DN01-02',
+      'SR-NT9-AN-DN01-03',
+    ],
     source: {
       ...ngheThuatAmNhac9Source,
       pageFrom: 29,
@@ -9411,6 +11783,11 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Biết độc tấu, hoà tấu hoặc đệm cho bài hát; phối hợp được với người khác trong trình diễn.',
       'Biết ứng tác hoặc biến tấu đơn giản và vận dụng kĩ năng nhạc cụ vào hoạt động âm nhạc.',
     ],
+    requirementRefs: [
+      'SR-NT9-AN-NC01-01',
+      'SR-NT9-AN-NC01-02',
+      'SR-NT9-AN-NC01-03',
+    ],
     source: {
       ...ngheThuatAmNhac9Source,
       pageFrom: 29,
@@ -9428,6 +11805,10 @@ export const ngheThuat9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Nhận biết, giải thích được các kí hiệu, thuật ngữ, loại nhịp và kiến thức lí thuyết âm nhạc thuộc nội dung lớp 9.',
       'Vận dụng được kiến thức lí thuyết để đọc, hát, chơi nhạc cụ, nghe và nhận xét âm nhạc.',
+    ],
+    requirementRefs: [
+      'SR-NT9-AN-LT01-01',
+      'SR-NT9-AN-LT01-02',
     ],
     source: {
       ...ngheThuatAmNhac9Source,
@@ -9449,6 +11830,12 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Nhận biết, nêu được vài nét và giới thiệu được một số di sản văn hoá phi vật thể liên quan đến âm nhạc đã học.',
       'Biết chia sẻ, phổ biến kiến thức âm nhạc; trân trọng giá trị truyền thống và bước đầu nhận ra khả năng, thị hiếu âm nhạc của bản thân.',
     ],
+    requirementRefs: [
+      'SR-NT9-AN-TT01-01',
+      'SR-NT9-AN-TT01-02',
+      'SR-NT9-AN-TT01-03',
+      'SR-NT9-AN-TT01-04',
+    ],
     source: {
       ...ngheThuatAmNhac9Source,
       pageFrom: 29,
@@ -9468,6 +11855,12 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Biết liên tưởng cảm hứng cá nhân với ý tưởng; vận dụng hình ảnh từ đời sống và mô phỏng đối tượng với tỉ lệ phù hợp.',
       'Vận dụng được yếu tố, nguyên lí tạo hình, vật liệu và kĩ thuật để tạo sản phẩm có ý tưởng, hình thức phù hợp.',
       'Phân tích, đánh giá và trình bày được quan điểm cá nhân về sản phẩm, tác phẩm mĩ thuật trong bối cảnh văn hoá, xã hội.',
+    ],
+    requirementRefs: [
+      'SR-NT9-MT-TH01-01',
+      'SR-NT9-MT-TH01-02',
+      'SR-NT9-MT-TH01-03',
+      'SR-NT9-MT-TH01-04',
     ],
     source: {
       ...ngheThuatMiThuat9Source,
@@ -9489,6 +11882,12 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Thể hiện được tính ứng dụng, khả năng truyền đạt thông tin và giá trị thẩm mĩ của sản phẩm thiết kế.',
       'Phân tích, đánh giá, giới thiệu được sản phẩm và đề xuất điều chỉnh, cải tiến phù hợp với mục đích sử dụng.',
     ],
+    requirementRefs: [
+      'SR-NT9-MT-UD01-01',
+      'SR-NT9-MT-UD01-02',
+      'SR-NT9-MT-UD01-03',
+      'SR-NT9-MT-UD01-04',
+    ],
     source: {
       ...ngheThuatMiThuat9Source,
       pageFrom: 34,
@@ -9508,6 +11907,12 @@ export const ngheThuat9RequirementKnowledgeCards:
       'Thể hiện được đặc trưng nghề qua sản phẩm cụ thể; viết bài luận hoặc thực hiện video ngắn giới thiệu ngành nghề liên quan.',
       'Phân tích được nhu cầu xã hội đối với các ngành nghề mĩ thuật ứng dụng.',
       'Định hướng được nghề nghiệp trong tương lai trên cơ sở hiểu biết, sở thích và khả năng của bản thân.',
+    ],
+    requirementRefs: [
+      'SR-NT9-MT-HN01-01',
+      'SR-NT9-MT-HN01-02',
+      'SR-NT9-MT-HN01-03',
+      'SR-NT9-MT-HN01-04',
     ],
     source: {
       ...ngheThuatMiThuat9Source,
@@ -9538,6 +11943,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Trình bày được nội dung, ý nghĩa hoặc bài học từ một truyện dân gian tiêu biểu.',
       'Biết giới thiệu, kể lại hoặc chia sẻ giá trị của truyện dân gian địa phương bằng hình thức phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDDP6-DL-VH01-01',
+      'SR-GDDP6-DL-VH01-02',
+      'SR-GDDP6-DL-VH01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 1,
@@ -9556,6 +11966,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Nhận biết được một số họa tiết, màu sắc và đặc điểm tạo hình trên thổ cẩm của các dân tộc ở Đắk Lắk.',
       'Nêu được ý nghĩa văn hoá hoặc giá trị thẩm mĩ của một số họa tiết thổ cẩm tiêu biểu.',
       'Vận dụng được họa tiết địa phương vào một sản phẩm tạo hình đơn giản và có ý thức trân trọng nghề dệt truyền thống.',
+    ],
+    requirementRefs: [
+      'SR-GDDP6-DL-VH02-01',
+      'SR-GDDP6-DL-VH02-02',
+      'SR-GDDP6-DL-VH02-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9576,6 +11991,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Khai thác được tư liệu, hình ảnh hoặc hiện vật để nhận biết một số dấu tích khảo cổ tiêu biểu.',
       'Có ý thức trân trọng, bảo vệ các giá trị lịch sử và khảo cổ của địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP6-DL-VH03-01',
+      'SR-GDDP6-DL-VH03-02',
+      'SR-GDDP6-DL-VH03-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 1,
@@ -9594,6 +12014,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Nhận biết được một số dấu tích thời nguyên thủy tiêu biểu trên địa bàn Phú Yên.',
       'Trình bày được những nét khái quát về đời sống cư dân qua tư liệu, di vật hoặc địa điểm khảo cổ.',
       'Có ý thức tìm hiểu và bảo vệ các giá trị lịch sử, khảo cổ của địa phương.',
+    ],
+    requirementRefs: [
+      'SR-GDDP6-PY-VH01-01',
+      'SR-GDDP6-PY-VH01-02',
+      'SR-GDDP6-PY-VH01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9614,6 +12039,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Nêu được giá trị văn hoá, ý nghĩa hoặc bài học được thể hiện qua truyện cổ dân gian.',
       'Biết kể, giới thiệu hoặc chia sẻ một truyện cổ dân gian Phú Yên bằng hình thức phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDDP6-PY-VH02-01',
+      'SR-GDDP6-PY-VH02-02',
+      'SR-GDDP6-PY-VH02-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 1,
@@ -9632,6 +12062,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Nhận biết được một số hình thức ca nhạc cổ truyền tiêu biểu của Phú Yên.',
       'Nêu được một số đặc điểm và giá trị của ca nhạc cổ truyền trong đời sống văn hoá địa phương.',
       'Biết nghe, giới thiệu hoặc tham gia hoạt động tìm hiểu ca nhạc cổ truyền với thái độ trân trọng.',
+    ],
+    requirementRefs: [
+      'SR-GDDP6-PY-VH03-01',
+      'SR-GDDP6-PY-VH03-02',
+      'SR-GDDP6-PY-VH03-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9652,6 +12087,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Nêu được đặc điểm thẩm mĩ và giá trị văn hoá của một số sản phẩm, tác phẩm tiêu biểu.',
       'Biết giới thiệu hoặc vận dụng yếu tố mĩ thuật truyền thống vào sản phẩm học tập phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDDP6-PY-VH04-01',
+      'SR-GDDP6-PY-VH04-02',
+      'SR-GDDP6-PY-VH04-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 1,
@@ -9670,6 +12110,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Trình bày được những đặc điểm chính của địa hình, khí hậu và thuỷ văn Đắk Lắk.',
       'Xác định hoặc nhận biết được một số đối tượng địa lí tiêu biểu trên bản đồ, lược đồ hoặc tư liệu.',
       'Nêu được ảnh hưởng cơ bản của điều kiện tự nhiên đối với đời sống và sản xuất ở địa phương.',
+    ],
+    requirementRefs: [
+      'SR-GDDP6-DL-DK01-01',
+      'SR-GDDP6-DL-DK01-02',
+      'SR-GDDP6-DL-DK01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9690,6 +12135,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Nêu được vai trò của nghề truyền thống đối với đời sống, văn hoá hoặc kinh tế địa phương.',
       'Có ý thức trân trọng, giữ gìn và quảng bá giá trị của nghề truyền thống.',
     ],
+    requirementRefs: [
+      'SR-GDDP6-DL-DK02-01',
+      'SR-GDDP6-DL-DK02-02',
+      'SR-GDDP6-DL-DK02-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 1,
@@ -9709,6 +12159,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Xác định được một số khu vực địa hình hoặc loại khoáng sản tiêu biểu trên bản đồ, lược đồ hay tư liệu.',
       'Nêu được mối liên hệ đơn giản giữa điều kiện tự nhiên với khai thác, sử dụng tài nguyên hợp lí.',
     ],
+    requirementRefs: [
+      'SR-GDDP6-PY-DK01-01',
+      'SR-GDDP6-PY-DK01-02',
+      'SR-GDDP6-PY-DK01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 1,
@@ -9727,6 +12182,11 @@ export const giaoDucDiaPhuong6RequirementKnowledgeCards:
       'Kể tên và xác định được một số khu bảo tồn thiên nhiên, vườn quốc gia tiêu biểu ở Đắk Lắk.',
       'Nêu được giá trị của các khu bảo tồn đối với đa dạng sinh học, môi trường và đời sống.',
       'Đề xuất hoặc thực hiện được hành động phù hợp góp phần bảo vệ thiên nhiên địa phương.',
+    ],
+    requirementRefs: [
+      'SR-GDDP6-DL-XM01-01',
+      'SR-GDDP6-DL-XM01-02',
+      'SR-GDDP6-DL-XM01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9751,6 +12211,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Khai thác được một số tư liệu để nhận biết đời sống, cư dân hoặc dấu ấn lịch sử của địa phương trong giai đoạn này.',
       'Có ý thức trân trọng giá trị lịch sử và văn hoá địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP7-DL-VH01-01',
+      'SR-GDDP7-DL-VH01-02',
+      'SR-GDDP7-DL-VH01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 2,
@@ -9769,6 +12234,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nhận biết được đặc điểm cơ bản và một số hình thức lời nói vần của cộng đồng dân tộc ở Đắk Lắk.',
       'Nêu được nội dung, giá trị văn hoá hoặc vai trò của lời nói vần trong đời sống cộng đồng.',
       'Biết sưu tầm, giới thiệu hoặc trình bày một ví dụ phù hợp với thái độ trân trọng di sản.',
+    ],
+    requirementRefs: [
+      'SR-GDDP7-DL-VH02-01',
+      'SR-GDDP7-DL-VH02-02',
+      'SR-GDDP7-DL-VH02-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9789,6 +12259,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nêu được giá trị văn hoá, điều kiện tự nhiên hoặc sinh hoạt cộng đồng thể hiện qua ẩm thực địa phương.',
       'Có ý thức giữ gìn, thực hành văn hoá ẩm thực phù hợp và quảng bá nét đẹp địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP7-DL-VH03-01',
+      'SR-GDDP7-DL-VH03-02',
+      'SR-GDDP7-DL-VH03-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 2,
@@ -9807,6 +12282,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nhận biết và giới thiệu được một số di tích lịch sử thời Champa tiêu biểu ở Phú Yên.',
       'Nêu được đặc điểm, giá trị lịch sử hoặc văn hoá của một số di tích.',
       'Có ý thức bảo tồn, giữ gìn và ứng xử phù hợp với di sản địa phương.',
+    ],
+    requirementRefs: [
+      'SR-GDDP7-PY-VH01-01',
+      'SR-GDDP7-PY-VH01-02',
+      'SR-GDDP7-PY-VH01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9827,6 +12307,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nêu được giá trị văn hoá, tình cảm quê hương hoặc đời sống được phản ánh qua một số bài ca dao tiêu biểu.',
       'Biết sưu tầm, đọc, giới thiệu hoặc trình bày ca dao địa phương bằng hình thức phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDDP7-PY-VH02-01',
+      'SR-GDDP7-PY-VH02-02',
+      'SR-GDDP7-PY-VH02-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 2,
@@ -9845,6 +12330,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nhận biết và giới thiệu được một số nhạc cụ truyền thống tiêu biểu của Phú Yên.',
       'Nêu được đặc điểm âm thanh, cách sử dụng hoặc vai trò văn hoá của một số nhạc cụ.',
       'Biết nghe, quan sát và chia sẻ hiểu biết với thái độ trân trọng giá trị âm nhạc truyền thống.',
+    ],
+    requirementRefs: [
+      'SR-GDDP7-PY-VH03-01',
+      'SR-GDDP7-PY-VH03-02',
+      'SR-GDDP7-PY-VH03-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9865,6 +12355,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nêu được đặc điểm vật liệu, tạo hình, công năng hoặc giá trị văn hoá của sản phẩm.',
       'Biết vận dụng ý tưởng mĩ nghệ truyền thống vào sản phẩm học tập và có ý thức giữ gìn nghề truyền thống.',
     ],
+    requirementRefs: [
+      'SR-GDDP7-PY-VH04-01',
+      'SR-GDDP7-PY-VH04-02',
+      'SR-GDDP7-PY-VH04-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 2,
@@ -9883,6 +12378,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Trình bày được một số nét khái quát về cộng đồng các dân tộc đang sinh sống ở Đắk Lắk.',
       'Nhận biết được sự đa dạng về văn hoá, phong tục và đóng góp của các cộng đồng dân tộc.',
       'Thể hiện thái độ tôn trọng, đoàn kết và giữ gìn bản sắc văn hoá trong cộng đồng.',
+    ],
+    requirementRefs: [
+      'SR-GDDP7-DL-DK01-01',
+      'SR-GDDP7-DL-DK01-02',
+      'SR-GDDP7-DL-DK01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9903,6 +12403,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Liên hệ được sở thích, năng lực của bản thân với yêu cầu cơ bản của một số nghề.',
       'Bước đầu xác định được hướng tìm hiểu hoặc lựa chọn nghề nghiệp phù hợp.',
     ],
+    requirementRefs: [
+      'SR-GDDP7-DL-DK02-01',
+      'SR-GDDP7-DL-DK02-02',
+      'SR-GDDP7-DL-DK02-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 3,
@@ -9921,6 +12426,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Trình bày được đặc điểm khái quát của khí hậu và sông ngòi Phú Yên.',
       'Xác định được một số sông chính hoặc đặc điểm khí hậu trên bản đồ, biểu đồ và tư liệu phù hợp.',
       'Nêu được ảnh hưởng của khí hậu, sông ngòi đối với đời sống, sản xuất và phòng tránh thiên tai.',
+    ],
+    requirementRefs: [
+      'SR-GDDP7-PY-DK01-01',
+      'SR-GDDP7-PY-DK01-02',
+      'SR-GDDP7-PY-DK01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9941,6 +12451,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nhận biết được một số biểu hiện của tinh thần đoàn kết, tôn trọng và hỗ trợ nhau trong cộng đồng.',
       'Thực hiện được hành vi phù hợp góp phần xây dựng đoàn kết trong trường học và địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP7-DL-XM01-01',
+      'SR-GDDP7-DL-XM01-02',
+      'SR-GDDP7-DL-XM01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 3,
@@ -9959,6 +12474,11 @@ export const giaoDucDiaPhuong7RequirementKnowledgeCards:
       'Nêu được vai trò của tài nguyên rừng đối với tự nhiên, kinh tế và đời sống ở Đắk Lắk.',
       'Nhận biết được một số nguy cơ suy giảm tài nguyên rừng và nguyên tắc sử dụng bền vững.',
       'Đề xuất hoặc thực hiện được hành động phù hợp góp phần bảo vệ rừng ở địa phương.',
+    ],
+    requirementRefs: [
+      'SR-GDDP7-DL-XM02-01',
+      'SR-GDDP7-DL-XM02-02',
+      'SR-GDDP7-DL-XM02-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -9983,6 +12503,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Khai thác được tư liệu để nhận biết một số sự kiện, nhân vật hoặc chuyển biến tiêu biểu của địa phương.',
       'Nhận xét được ý nghĩa của một số sự kiện đối với lịch sử Đắk Lắk.',
     ],
+    requirementRefs: [
+      'SR-GDDP8-DL-VH01-01',
+      'SR-GDDP8-DL-VH01-02',
+      'SR-GDDP8-DL-VH01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 3,
@@ -10001,6 +12526,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Giới thiệu được một số lễ hội truyền thống tiêu biểu ở Đắk Lắk.',
       'Nêu được đặc điểm, ý nghĩa văn hoá và vai trò cộng đồng của một số lễ hội.',
       'Biết ứng xử phù hợp, trân trọng và góp phần bảo tồn giá trị lễ hội truyền thống.',
+    ],
+    requirementRefs: [
+      'SR-GDDP8-DL-VH02-01',
+      'SR-GDDP8-DL-VH02-02',
+      'SR-GDDP8-DL-VH02-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10021,6 +12551,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Nêu được đặc điểm hoặc giá trị của dân ca trong đời sống văn hoá cộng đồng.',
       'Biết nghe, trình bày hoặc tham gia hoạt động tìm hiểu dân ca với thái độ trân trọng.',
     ],
+    requirementRefs: [
+      'SR-GDDP8-DL-VH03-01',
+      'SR-GDDP8-DL-VH03-02',
+      'SR-GDDP8-DL-VH03-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 3,
@@ -10039,6 +12574,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Nhận biết được đặc điểm cơ bản của trang phục truyền thống một số dân tộc ở Đắk Lắk.',
       'Nêu được ý nghĩa của màu sắc, hoa văn, chất liệu hoặc cách sử dụng trang phục trong đời sống văn hoá.',
       'Biết giới thiệu và có ý thức trân trọng, giữ gìn giá trị trang phục truyền thống.',
+    ],
+    requirementRefs: [
+      'SR-GDDP8-DL-VH04-01',
+      'SR-GDDP8-DL-VH04-02',
+      'SR-GDDP8-DL-VH04-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10059,6 +12599,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Nhận biết được một số sự kiện, nhân vật hoặc địa điểm tiêu biểu qua tư liệu lịch sử.',
       'Nêu được ý nghĩa của phong trào đối với truyền thống yêu nước của địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP8-PY-VH01-01',
+      'SR-GDDP8-PY-VH01-02',
+      'SR-GDDP8-PY-VH01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 4,
@@ -10077,6 +12622,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Nhận biết được một số tác giả, tác phẩm hoặc nét đặc trưng của thơ ca trên vùng đất Phú Yên.',
       'Nêu được nội dung, giá trị văn hoá hoặc hình ảnh quê hương được thể hiện qua tác phẩm tiêu biểu.',
       'Biết đọc, cảm nhận và giới thiệu một tác phẩm thơ phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDDP8-PY-VH02-01',
+      'SR-GDDP8-PY-VH02-02',
+      'SR-GDDP8-PY-VH02-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10097,6 +12647,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Phân tích được vai trò của âm nhạc truyền thống trong sinh hoạt văn hoá và đời sống cộng đồng.',
       'Biết giới thiệu và có ý thức bảo tồn, phát huy giá trị âm nhạc truyền thống.',
     ],
+    requirementRefs: [
+      'SR-GDDP8-PY-VH03-01',
+      'SR-GDDP8-PY-VH03-02',
+      'SR-GDDP8-PY-VH03-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 4,
@@ -10115,6 +12670,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Trình bày được đặc điểm và phân bố cơ bản của ngành nông, lâm, thuỷ sản ở Đắk Lắk.',
       'Phân tích được một số điều kiện, thế mạnh hoặc hạn chế ảnh hưởng đến phát triển ngành.',
       'Nhận xét được vai trò và định hướng phát triển bền vững của ngành đối với kinh tế địa phương.',
+    ],
+    requirementRefs: [
+      'SR-GDDP8-DL-DK01-01',
+      'SR-GDDP8-DL-DK01-02',
+      'SR-GDDP8-DL-DK01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10135,6 +12695,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Giải thích được mối liên hệ giữa nguồn nguyên liệu địa phương với công nghiệp chế biến thực phẩm, đồ uống và lâm sản.',
       'Nhận xét được cơ hội, vấn đề môi trường hoặc yêu cầu phát triển bền vững của ngành.',
     ],
+    requirementRefs: [
+      'SR-GDDP8-DL-DK02-01',
+      'SR-GDDP8-DL-DK02-02',
+      'SR-GDDP8-DL-DK02-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 4,
@@ -10154,6 +12719,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Nhận biết được sự phân bố hoặc giá trị của một số loại đất, hệ sinh thái và sinh vật tiêu biểu.',
       'Nêu được yêu cầu sử dụng hợp lí tài nguyên đất và bảo vệ đa dạng sinh học địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP8-PY-DK01-01',
+      'SR-GDDP8-PY-DK01-02',
+      'SR-GDDP8-PY-DK01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 4,
@@ -10172,6 +12742,11 @@ export const giaoDucDiaPhuong8RequirementKnowledgeCards:
       'Nhận biết được một số thiên tai thường xảy ra ở Đắk Lắk và nguyên nhân, biểu hiện cơ bản.',
       'Nêu được hậu quả của thiên tai đối với con người, sản xuất và môi trường địa phương.',
       'Biết lựa chọn, thực hiện hoặc tuyên truyền một số biện pháp phòng tránh, giảm nhẹ rủi ro thiên tai phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-GDDP8-DL-XM01-01',
+      'SR-GDDP8-DL-XM01-02',
+      'SR-GDDP8-DL-XM01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10196,6 +12771,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Khai thác được tư liệu để nhận biết một số phong trào, sự kiện hoặc nhân vật tiêu biểu.',
       'Nêu được đóng góp của địa phương trong tiến trình cách mạng giai đoạn này.',
     ],
+    requirementRefs: [
+      'SR-GDDP9-DL-VH01-01',
+      'SR-GDDP9-DL-VH01-02',
+      'SR-GDDP9-DL-VH01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 5,
@@ -10214,6 +12794,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Trình bày được những nét chính về lịch sử Đắk Lắk giai đoạn 1945–1975.',
       'Nhận biết được một số sự kiện, địa điểm hoặc đóng góp tiêu biểu của nhân dân các dân tộc Đắk Lắk.',
       'Nêu được ý nghĩa của truyền thống đấu tranh đối với giáo dục lòng yêu quê hương, đất nước.',
+    ],
+    requirementRefs: [
+      'SR-GDDP9-DL-VH02-01',
+      'SR-GDDP9-DL-VH02-02',
+      'SR-GDDP9-DL-VH02-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10234,6 +12819,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Nhận xét được một số thay đổi về kinh tế, xã hội, văn hoá hoặc đời sống địa phương.',
       'Liên hệ được trách nhiệm của học sinh đối với xây dựng và phát triển quê hương.',
     ],
+    requirementRefs: [
+      'SR-GDDP9-DL-VH03-01',
+      'SR-GDDP9-DL-VH03-02',
+      'SR-GDDP9-DL-VH03-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 5,
@@ -10252,6 +12842,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Nhận biết và giới thiệu được một số di sản văn hoá tiêu biểu của địa phương.',
       'Phân tích được giá trị và một số nguy cơ, thách thức đối với việc bảo tồn di sản.',
       'Đề xuất hoặc thực hiện được hoạt động phù hợp nhằm bảo tồn, quảng bá và phát huy giá trị di sản.',
+    ],
+    requirementRefs: [
+      'SR-GDDP9-DL-VH04-01',
+      'SR-GDDP9-DL-VH04-02',
+      'SR-GDDP9-DL-VH04-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10272,6 +12867,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Nhận biết được một số sự kiện, nhân vật hoặc địa điểm tiêu biểu qua tư liệu lịch sử.',
       'Nêu được ý nghĩa, đóng góp của phong trào đối với truyền thống cách mạng của địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP9-PY-VH01-01',
+      'SR-GDDP9-PY-VH01-02',
+      'SR-GDDP9-PY-VH01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 5,
@@ -10290,6 +12890,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Nhận biết được một số tác giả, tác phẩm hoặc đặc điểm tiêu biểu của văn xuôi trên vùng đất Phú Yên.',
       'Phân tích được một số nội dung, hình ảnh quê hương hoặc giá trị văn hoá trong tác phẩm phù hợp.',
       'Biết giới thiệu, cảm nhận hoặc trình bày quan điểm về một tác phẩm văn xuôi tiêu biểu.',
+    ],
+    requirementRefs: [
+      'SR-GDDP9-PY-VH02-01',
+      'SR-GDDP9-PY-VH02-02',
+      'SR-GDDP9-PY-VH02-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10310,6 +12915,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Nhận biết, cảm nhận hoặc nêu được giá trị của một số tác phẩm âm nhạc tiêu biểu.',
       'Biết chia sẻ, quảng bá giá trị âm nhạc và trân trọng đóng góp của văn nghệ sĩ địa phương.',
     ],
+    requirementRefs: [
+      'SR-GDDP9-PY-VH03-01',
+      'SR-GDDP9-PY-VH03-02',
+      'SR-GDDP9-PY-VH03-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 5,
@@ -10328,6 +12938,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Trình bày được tài nguyên, hiện trạng và một số loại hình du lịch tiêu biểu của Đắk Lắk.',
       'Phân tích được một số điều kiện, thế mạnh và hạn chế ảnh hưởng đến phát triển du lịch địa phương.',
       'Đề xuất được giải pháp hoặc ý tưởng đơn giản góp phần phát triển du lịch bền vững.',
+    ],
+    requirementRefs: [
+      'SR-GDDP9-DL-DK01-01',
+      'SR-GDDP9-DL-DK01-02',
+      'SR-GDDP9-DL-DK01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10348,6 +12963,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Xây dựng và trình bày được sản phẩm giới thiệu, quảng bá du lịch địa phương bằng hình thức phù hợp.',
       'Thể hiện được ý thức bảo vệ tài nguyên, môi trường và văn hoá khi tham gia hoạt động du lịch.',
     ],
+    requirementRefs: [
+      'SR-GDDP9-DL-DK02-01',
+      'SR-GDDP9-DL-DK02-02',
+      'SR-GDDP9-DL-DK02-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 5,
@@ -10367,6 +12987,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Xây dựng được nội dung hoặc sản phẩm truyền thông đơn giản để giới thiệu, quảng bá du lịch địa phương.',
       'Đề xuất được cách quảng bá gắn với bảo vệ tài nguyên, môi trường và giá trị văn hoá.',
     ],
+    requirementRefs: [
+      'SR-GDDP9-PY-DK01-01',
+      'SR-GDDP9-PY-DK01-02',
+      'SR-GDDP9-PY-DK01-03',
+    ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
       pageFrom: 6,
@@ -10385,6 +13010,11 @@ export const giaoDucDiaPhuong9RequirementKnowledgeCards:
       'Nhận biết và trình bày được một số vấn đề môi trường nổi bật ở Đắk Lắk.',
       'Phân tích được nguyên nhân, hậu quả hoặc mối liên hệ giữa hoạt động kinh tế – xã hội với môi trường địa phương.',
       'Đề xuất hoặc thực hiện được giải pháp phù hợp góp phần bảo vệ môi trường và phát triển bền vững.',
+    ],
+    requirementRefs: [
+      'SR-GDDP9-DL-XM01-01',
+      'SR-GDDP9-DL-XM01-02',
+      'SR-GDDP9-DL-XM01-03',
     ],
     source: {
       ...giaoDucDiaPhuongDakLakSauHopNhatSource,
@@ -10414,6 +13044,10 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
       'Nhận ra được sự thay đổi tích cực và giới thiệu được đức tính đặc trưng của bản thân.',
       'Phát hiện được sở thích, khả năng và những giá trị khác của bản thân; tự tin với sở thích, khả năng của mình.',
     ],
+    requirementRefs: [
+      'SR-HDTN6-BT-KP01-01',
+      'SR-HDTN6-BT-KP01-02',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 23,
@@ -10434,6 +13068,12 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
       'Nhận biết được dấu hiệu của thiên tai và biết cách tự bảo vệ trong một số tình huống cụ thể.',
       'Xác định được những khoản chi ưu tiên khi số tiền của mình hạn chế.',
     ],
+    requirementRefs: [
+      'SR-HDTN6-BT-RL01-01',
+      'SR-HDTN6-BT-RL01-02',
+      'SR-HDTN6-BT-RL01-03',
+      'SR-HDTN6-BT-RL01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 23,
@@ -10452,6 +13092,11 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
       'Thể hiện được sự động viên, chăm sóc người thân bằng lời nói và hành động cụ thể.',
       'Chủ động, tự giác thực hiện được một số công việc trong gia đình.',
       'Biết tham gia giải quyết một số vấn đề nảy sinh trong quan hệ gia đình.',
+    ],
+    requirementRefs: [
+      'SR-HDTN6-XH-GD01-01',
+      'SR-HDTN6-XH-GD01-02',
+      'SR-HDTN6-XH-GD01-03',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10473,6 +13118,12 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
       'Giới thiệu được những nét nổi bật và chủ động tham gia xây dựng truyền thống nhà trường.',
       'Tham gia hoạt động giáo dục theo chủ đề của Đội Thiếu niên Tiền phong Hồ Chí Minh và của nhà trường.',
     ],
+    requirementRefs: [
+      'SR-HDTN6-XH-NT01-01',
+      'SR-HDTN6-XH-NT01-02',
+      'SR-HDTN6-XH-NT01-03',
+      'SR-HDTN6-XH-NT01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 23,
@@ -10493,6 +13144,12 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
       'Lập và thực hiện được kế hoạch thiện nguyện tại địa phương; vận động người thân, bạn bè cùng tham gia.',
       'Giới thiệu được một số truyền thống của địa phương.',
     ],
+    requirementRefs: [
+      'SR-HDTN6-XH-CD01-01',
+      'SR-HDTN6-XH-CD01-02',
+      'SR-HDTN6-XH-CD01-03',
+      'SR-HDTN6-XH-CD01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 24,
@@ -10510,6 +13167,10 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
     suggestedRequirements: [
       'Thể hiện được cảm xúc, hứng thú với việc khám phá cảnh quan thiên nhiên.',
       'Thực hiện được những việc làm cụ thể để bảo tồn cảnh quan thiên nhiên.',
+    ],
+    requirementRefs: [
+      'SR-HDTN6-TN-CQ01-01',
+      'SR-HDTN6-TN-CQ01-02',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10530,6 +13191,11 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
       'Tuyên truyền, vận động người thân, bạn bè thực hiện các việc làm giảm thiểu biến đổi khí hậu.',
       'Vận động người thân, bạn bè không sử dụng đồ dùng có nguồn gốc từ động vật quý hiếm.',
     ],
+    requirementRefs: [
+      'SR-HDTN6-TN-MT01-01',
+      'SR-HDTN6-TN-MT01-02',
+      'SR-HDTN6-TN-MT01-03',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 24,
@@ -10549,6 +13215,12 @@ export const hoatDongTraiNghiemHuongNghiep6RequirementKnowledgeCards:
       'Nhận biết được một số đặc điểm của bản thân phù hợp hoặc chưa phù hợp với công việc của nghề truyền thống.',
       'Nhận biết được yêu cầu an toàn khi sử dụng công cụ lao động trong nghề truyền thống.',
       'Nhận diện được giá trị của các nghề trong xã hội và có thái độ tôn trọng đối với lao động nghề nghiệp.',
+    ],
+    requirementRefs: [
+      'SR-HDTN6-HN-TN01-01',
+      'SR-HDTN6-HN-TN01-02',
+      'SR-HDTN6-HN-TN01-03',
+      'SR-HDTN6-HN-TN01-04',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10572,6 +13244,10 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
       'Nhận diện được điểm mạnh, điểm hạn chế của bản thân trong học tập và cuộc sống.',
       'Nhận ra được khả năng kiểm soát cảm xúc của bản thân.',
     ],
+    requirementRefs: [
+      'SR-HDTN7-BT-KP01-01',
+      'SR-HDTN7-BT-KP01-02',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 25,
@@ -10591,6 +13267,12 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
       'Biết cách vượt qua khó khăn; rèn luyện được tính kiên trì và sự chăm chỉ trong công việc.',
       'Xác định được một số tình huống nguy hiểm và biết cách tự bảo vệ trong các tình huống đó.',
       'Biết kiểm soát các khoản chi và biết tiết kiệm tiền.',
+    ],
+    requirementRefs: [
+      'SR-HDTN7-BT-RL01-01',
+      'SR-HDTN7-BT-RL01-02',
+      'SR-HDTN7-BT-RL01-03',
+      'SR-HDTN7-BT-RL01-04',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10612,6 +13294,12 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
       'Lập và thực hiện được kế hoạch lao động tại gia đình.',
       'Lập được kế hoạch chi tiêu cho một số sự kiện trong gia đình phù hợp với lứa tuổi.',
     ],
+    requirementRefs: [
+      'SR-HDTN7-XH-GD01-01',
+      'SR-HDTN7-XH-GD01-02',
+      'SR-HDTN7-XH-GD01-03',
+      'SR-HDTN7-XH-GD01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 26,
@@ -10631,6 +13319,12 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
       'Hợp tác được với thầy cô, bạn bè để thực hiện nhiệm vụ chung và giải quyết vấn đề nảy sinh.',
       'Giới thiệu được những nét nổi bật, tự hào về nhà trường.',
       'Tham gia hoạt động giáo dục theo chủ đề của Đội Thiếu niên Tiền phong Hồ Chí Minh và của nhà trường.',
+    ],
+    requirementRefs: [
+      'SR-HDTN7-XH-NT01-01',
+      'SR-HDTN7-XH-NT01-02',
+      'SR-HDTN7-XH-NT01-03',
+      'SR-HDTN7-XH-NT01-04',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10652,6 +13346,12 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
       'Tham gia hoạt động thiện nguyện, nhân đạo và vận động người thân, bạn bè cùng tham gia.',
       'Giới thiệu được những truyền thống đáng tự hào của địa phương.',
     ],
+    requirementRefs: [
+      'SR-HDTN7-XH-CD01-01',
+      'SR-HDTN7-XH-CD01-02',
+      'SR-HDTN7-XH-CD01-03',
+      'SR-HDTN7-XH-CD01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 26,
@@ -10670,6 +13370,10 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
       'Thiết kế được sản phẩm thể hiện sự hiểu biết, cảm xúc của bản thân sau chuyến tham quan cảnh quan thiên nhiên.',
       'Thực hiện được hành vi, việc làm bảo vệ di tích, danh lam thắng cảnh tại nơi đến tham quan.',
     ],
+    requirementRefs: [
+      'SR-HDTN7-TN-CQ01-01',
+      'SR-HDTN7-TN-CQ01-02',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 27,
@@ -10687,6 +13391,10 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
     suggestedRequirements: [
       'Tìm hiểu được ảnh hưởng của hiệu ứng nhà kính đến sự sống trên Trái Đất.',
       'Thực hiện được chiến dịch truyền thông bảo vệ môi trường thiên nhiên, giảm thiểu hiệu ứng nhà kính bằng hình thức phù hợp.',
+    ],
+    requirementRefs: [
+      'SR-HDTN7-TN-MT01-01',
+      'SR-HDTN7-TN-MT01-02',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10707,6 +13415,12 @@ export const hoatDongTraiNghiemHuongNghiep7RequirementKnowledgeCards:
       'Nêu được những phẩm chất và năng lực cần có của người làm một số nghề ở địa phương.',
       'Chỉ ra được một số phẩm chất, năng lực của bản thân phù hợp hoặc chưa phù hợp với yêu cầu của một số nghề.',
       'Nhận diện được những nguy hiểm có thể xảy ra và cách giữ an toàn khi làm một số nghề ở địa phương.',
+    ],
+    requirementRefs: [
+      'SR-HDTN7-HN-TN01-01',
+      'SR-HDTN7-HN-TN01-02',
+      'SR-HDTN7-HN-TN01-03',
+      'SR-HDTN7-HN-TN01-04',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10731,6 +13445,11 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Nhận diện được sự thay đổi cảm xúc của bản thân và biết điều chỉnh theo hướng tích cực.',
       'Nhận diện được khả năng tranh biện, thương thuyết của bản thân để bảo vệ quan điểm trong một số tình huống.',
     ],
+    requirementRefs: [
+      'SR-HDTN8-BT-KP01-01',
+      'SR-HDTN8-BT-KP01-02',
+      'SR-HDTN8-BT-KP01-03',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 28,
@@ -10750,6 +13469,12 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Nhận biết được tình huống cần từ chối và thực hiện được kĩ năng từ chối trong một số tình huống cụ thể.',
       'Nhận ra ảnh hưởng của tiếp thị, quảng cáo đến quyết định chi tiêu cá nhân để có lựa chọn phù hợp.',
       'Thể hiện được sự tự chủ trong các mối quan hệ trong đời sống và trên mạng xã hội.',
+    ],
+    requirementRefs: [
+      'SR-HDTN8-BT-RL01-01',
+      'SR-HDTN8-BT-RL01-02',
+      'SR-HDTN8-BT-RL01-03',
+      'SR-HDTN8-BT-RL01-04',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10771,6 +13496,12 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Thể hiện cách sống tiết kiệm trong sinh hoạt gia đình.',
       'Lập được kế hoạch kinh doanh của bản thân phù hợp với lứa tuổi.',
     ],
+    requirementRefs: [
+      'SR-HDTN8-XH-GD01-01',
+      'SR-HDTN8-XH-GD01-02',
+      'SR-HDTN8-XH-GD01-03',
+      'SR-HDTN8-XH-GD01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 28,
@@ -10791,6 +13522,12 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Thực hiện được việc làm cụ thể góp phần xây dựng truyền thống nhà trường.',
       'Tham gia hoạt động giáo dục theo chủ đề của Đoàn, Đội và nhà trường.',
     ],
+    requirementRefs: [
+      'SR-HDTN8-XH-NT01-01',
+      'SR-HDTN8-XH-NT01-02',
+      'SR-HDTN8-XH-NT01-03',
+      'SR-HDTN8-XH-NT01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 29,
@@ -10810,6 +13547,11 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Lập và thực hiện được kế hoạch hoạt động thiện nguyện.',
       'Tham gia các hoạt động giáo dục truyền thống và phát triển cộng đồng ở địa phương.',
     ],
+    requirementRefs: [
+      'SR-HDTN8-XH-CD01-01',
+      'SR-HDTN8-XH-CD01-02',
+      'SR-HDTN8-XH-CD01-03',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 29,
@@ -10828,6 +13570,10 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Thiết kế được sản phẩm thể hiện vẻ đẹp danh lam thắng cảnh, cảnh quan thiên nhiên của địa phương.',
       'Tổ chức được sự kiện giới thiệu vẻ đẹp cảnh quan thiên nhiên, danh lam thắng cảnh của địa phương và cách bảo tồn.',
     ],
+    requirementRefs: [
+      'SR-HDTN8-TN-CQ01-01',
+      'SR-HDTN8-TN-CQ01-02',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 29,
@@ -10845,6 +13591,10 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Sưu tầm được tài liệu và viết được báo cáo về thiên tai, thiệt hại do thiên tai gây ra cho địa phương.',
       'Xây dựng và thực hiện được kế hoạch truyền thông về biện pháp đề phòng thiên tai và giảm nhẹ rủi ro.',
+    ],
+    requirementRefs: [
+      'SR-HDTN8-TN-MT01-01',
+      'SR-HDTN8-TN-MT01-02',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10865,6 +13615,11 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Nêu được việc làm đặc trưng, trang thiết bị, dụng cụ lao động cơ bản của những nghề phổ biến.',
       'Nêu được những thách thức, phẩm chất và năng lực cần có của người làm nghề trong xã hội hiện đại.',
     ],
+    requirementRefs: [
+      'SR-HDTN8-HN-TN01-01',
+      'SR-HDTN8-HN-TN01-02',
+      'SR-HDTN8-HN-TN01-03',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 30,
@@ -10884,6 +13639,11 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
       'Rèn luyện được sức khoẻ, độ bền, tính kiên trì, sự chăm chỉ và thái độ tôn trọng lao động nghề nghiệp.',
       'Tự đánh giá được việc rèn luyện phẩm chất, năng lực của bản thân phù hợp với yêu cầu của người lao động trong xã hội hiện đại.',
     ],
+    requirementRefs: [
+      'SR-HDTN8-HN-RL01-01',
+      'SR-HDTN8-HN-RL01-02',
+      'SR-HDTN8-HN-RL01-03',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 30,
@@ -10901,6 +13661,10 @@ export const hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards:
     suggestedRequirements: [
       'Định hướng được các nhóm môn học ở trung học phổ thông liên quan đến hướng nghiệp.',
       'Xây dựng được kế hoạch học tập hướng nghiệp.',
+    ],
+    requirementRefs: [
+      'SR-HDTN8-HN-LC01-01',
+      'SR-HDTN8-HN-LC01-02',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10924,6 +13688,10 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Nhận diện được điểm tích cực và điểm chưa tích cực trong hành vi giao tiếp, ứng xử của bản thân.',
       'Khám phá được khả năng thích nghi của bản thân với sự thay đổi trong một số tình huống của cuộc sống.',
     ],
+    requirementRefs: [
+      'SR-HDTN9-BT-KP01-01',
+      'SR-HDTN9-BT-KP01-02',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 30,
@@ -10943,6 +13711,12 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Ứng phó được với căng thẳng trong quá trình học tập và trước các áp lực của cuộc sống.',
       'Biết cách tạo động lực cho bản thân để thực hiện hoạt động.',
       'Xây dựng được ngân sách cá nhân hợp lí, tính đến các khoản thu, chi, tiết kiệm, cho, tặng.',
+    ],
+    requirementRefs: [
+      'SR-HDTN9-BT-RL01-01',
+      'SR-HDTN9-BT-RL01-02',
+      'SR-HDTN9-BT-RL01-03',
+      'SR-HDTN9-BT-RL01-04',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -10964,6 +13738,12 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Tổ chức, sắp xếp được các công việc trong gia đình một cách khoa học.',
       'Đề xuất được một số biện pháp phát triển kinh tế gia đình.',
     ],
+    requirementRefs: [
+      'SR-HDTN9-XH-GD01-01',
+      'SR-HDTN9-XH-GD01-02',
+      'SR-HDTN9-XH-GD01-03',
+      'SR-HDTN9-XH-GD01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 31,
@@ -10983,6 +13763,12 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Xây dựng, tham gia thực hiện và đánh giá được hiệu quả hoạt động phòng chống bắt nạt học đường.',
       'Xác định được mục tiêu, lập kế hoạch lao động công ích và làm được sản phẩm góp phần xây dựng truyền thống nhà trường.',
       'Tham gia các hoạt động của Đoàn Thanh niên Cộng sản Hồ Chí Minh.',
+    ],
+    requirementRefs: [
+      'SR-HDTN9-XH-NT01-01',
+      'SR-HDTN9-XH-NT01-02',
+      'SR-HDTN9-XH-NT01-03',
+      'SR-HDTN9-XH-NT01-04',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -11004,6 +13790,12 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Xây dựng và thực hiện được kế hoạch truyền thông trong cộng đồng về những vấn đề học đường.',
       'Tham gia các hoạt động giáo dục truyền thống và phát triển cộng đồng ở địa phương.',
     ],
+    requirementRefs: [
+      'SR-HDTN9-XH-CD01-01',
+      'SR-HDTN9-XH-CD01-02',
+      'SR-HDTN9-XH-CD01-03',
+      'SR-HDTN9-XH-CD01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 32,
@@ -11022,6 +13814,10 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Thiết kế được sản phẩm thể hiện vẻ đẹp danh lam thắng cảnh, cảnh quan thiên nhiên của đất nước.',
       'Xây dựng và thực hiện được kế hoạch quảng bá cảnh quan thiên nhiên, danh lam thắng cảnh của đất nước.',
     ],
+    requirementRefs: [
+      'SR-HDTN9-TN-CQ01-01',
+      'SR-HDTN9-TN-CQ01-02',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 32,
@@ -11039,6 +13835,10 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
     suggestedRequirements: [
       'Thực hiện được đề tài khảo sát về nguyên nhân ô nhiễm môi trường tại địa bàn sinh sống.',
       'Tham gia tuyên truyền tới người dân địa phương các biện pháp phòng chống ô nhiễm và bảo vệ môi trường.',
+    ],
+    requirementRefs: [
+      'SR-HDTN9-TN-MT01-01',
+      'SR-HDTN9-TN-MT01-02',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
@@ -11060,6 +13860,12 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Nêu được những phẩm chất và năng lực cần có của người làm những nghề mình quan tâm.',
       'Nhận diện được những nguy hiểm có thể có và cách giữ an toàn khi làm những nghề mình quan tâm.',
     ],
+    requirementRefs: [
+      'SR-HDTN9-HN-TN01-01',
+      'SR-HDTN9-HN-TN01-02',
+      'SR-HDTN9-HN-TN01-03',
+      'SR-HDTN9-HN-TN01-04',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 32,
@@ -11079,6 +13885,11 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Thực hiện được kế hoạch phát triển bản thân để đạt yêu cầu của định hướng nghề nghiệp.',
       'Tự đánh giá được hiệu quả của việc rèn luyện phẩm chất và năng lực cần có của người lao động.',
     ],
+    requirementRefs: [
+      'SR-HDTN9-HN-RL01-01',
+      'SR-HDTN9-HN-RL01-02',
+      'SR-HDTN9-HN-RL01-03',
+    ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,
       pageFrom: 33,
@@ -11097,6 +13908,11 @@ export const hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards:
       'Tìm hiểu được hệ thống các trường trung học chuyên nghiệp và đào tạo nghề của trung ương, địa phương.',
       'Tham vấn được ý kiến của người thân, thầy cô về con đường tiếp theo sau trung học cơ sở.',
       'Ra quyết định lựa chọn con đường học tập, làm việc sau trung học cơ sở.',
+    ],
+    requirementRefs: [
+      'SR-HDTN9-HN-LC01-01',
+      'SR-HDTN9-HN-LC01-02',
+      'SR-HDTN9-HN-LC01-03',
     ],
     source: {
       ...hoatDongTraiNghiemHuongNghiepSource,

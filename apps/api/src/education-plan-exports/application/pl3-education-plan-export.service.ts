@@ -1,9 +1,15 @@
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import type {
+  Pl3EducationPlanApprovedAiEducationIntegration,
   Pl3EducationPlanApprovedDigitalIntegration,
   Pl3EducationPlanDocument,
 } from './pl3-education-plan-document';
+import {
+  aiEducationFrameworkVersion,
+  findMappedAiEducationRequirement,
+} from '../../ai-education-suggestions/application/ai-education-knowledge';
 import type {
+  Pl3EducationPlanExportAiReviewSuggestionSource,
   Pl3EducationPlanExportRepository,
   Pl3EducationPlanExportReviewSuggestionSource,
   Pl3EducationPlanExportSource,
@@ -164,7 +170,7 @@ function mapAcceptedReview(
 function mapApprovedDigitalIntegrations(
   source: Pl3EducationPlanExportSource,
 ): readonly Pl3EducationPlanApprovedDigitalIntegration[] {
-  const review = source.review;
+  const review = source.digitalReview;
 
   if (
     source.plan.structuredContent === null ||
@@ -203,6 +209,137 @@ function mapApprovedDigitalIntegrations(
     }
 
     integrations.push(mapAcceptedReview(source, suggestion));
+  }
+
+  return integrations;
+}
+
+interface AiCandidateExportReference {
+  readonly componentCode: 'NLa' | 'NLb' | 'NLc' | 'NLd';
+  readonly componentName: string;
+  readonly requirementCode: string;
+  readonly requirementText: string;
+}
+
+function parseAiCandidateReference(value: unknown): AiCandidateExportReference | null {
+  if (
+    !isRecord(value) ||
+    value['kind'] !== 'AI_EDUCATION' ||
+    value['frameworkVersion'] !== aiEducationFrameworkVersion
+  ) {
+    return null;
+  }
+
+  const componentCode = readCandidateString(value, 'componentCode', 16);
+  const componentName = readCandidateString(value, 'componentName', 500);
+  const requirementCode = readCandidateString(value, 'requirementCode', 64);
+  const requirementText = readCandidateString(value, 'requirementText', pedagogicalTextMaximumLength);
+
+  if (
+    componentCode === null ||
+    !['NLa', 'NLb', 'NLc', 'NLd'].includes(componentCode) ||
+    componentName === null ||
+    requirementCode === null ||
+    requirementText === null
+  ) {
+    return null;
+  }
+
+  const canonical = findMappedAiEducationRequirement(requirementCode);
+
+  if (
+    canonical === null ||
+    canonical.componentCode !== componentCode ||
+    canonical.componentName !== componentName ||
+    canonical.requirementText !== requirementText
+  ) {
+    return null;
+  }
+
+  return {
+    componentCode: componentCode as AiCandidateExportReference['componentCode'],
+    componentName,
+    requirementCode,
+    requirementText,
+  };
+}
+
+function mapAcceptedAiEducationReview(
+  source: Pl3EducationPlanExportSource,
+  review: Pl3EducationPlanExportAiReviewSuggestionSource,
+): Pl3EducationPlanApprovedAiEducationIntegration {
+  const structuredContent = source.plan.structuredContent;
+  const target = review.target;
+
+  if (
+    structuredContent === null ||
+    target === null ||
+    target.kind !== 'PL3_DISTRIBUTION' ||
+    !Number.isSafeInteger(target.distributionIndex) ||
+    target.distributionIndex < 0 ||
+    target.lessonNameSnapshot.trim().length === 0
+  ) {
+    throw new Pl3EducationPlanExportInvalidStateError();
+  }
+
+  const distributionItem = structuredContent.distribution[target.distributionIndex];
+
+  if (distributionItem === undefined || distributionItem.lessonName !== target.lessonNameSnapshot) {
+    throw new Pl3EducationPlanExportInvalidStateError();
+  }
+
+  const candidate = parseAiCandidateReference(review.candidate);
+
+  if (candidate === null || review.safetyEthicsNote === null) {
+    throw new Pl3EducationPlanExportInvalidStateError();
+  }
+
+  return {
+    distributionIndex: target.distributionIndex,
+    lessonName: distributionItem.lessonName,
+    componentCode: candidate.componentCode,
+    componentName: candidate.componentName,
+    requirementCode: candidate.requirementCode,
+    requirementText: candidate.requirementText,
+    integrationSuggestion: readPedagogicalText(review.integrationSuggestion),
+    learningActivity: readPedagogicalText(review.learningActivity),
+    studentAction: readPedagogicalText(review.studentAction),
+    productEvidence: readPedagogicalText(review.productEvidence),
+    assessmentSuggestion: readPedagogicalText(review.assessmentSuggestion),
+    rationale: readPedagogicalText(review.rationale),
+    safetyEthicsNote: readPedagogicalText(review.safetyEthicsNote),
+  };
+}
+
+function mapApprovedAiEducationIntegrations(
+  source: Pl3EducationPlanExportSource,
+): readonly Pl3EducationPlanApprovedAiEducationIntegration[] {
+  const review = source.aiEducationReview;
+
+  if (
+    review === null ||
+    source.plan.structuredContent === null ||
+    source.plan.revision < 2 ||
+    review.planRevision !== source.plan.revision - 1
+  ) {
+    return [];
+  }
+
+  if (
+    review.frameworkVersion !== aiEducationFrameworkVersion ||
+    review.status === 'INSUFFICIENT_BASIS'
+  ) {
+    return [];
+  }
+
+  const integrations: Pl3EducationPlanApprovedAiEducationIntegration[] = [];
+
+  for (const suggestion of review.suggestions) {
+    if (suggestion.decision !== 'ACCEPTED') {
+      continue;
+    }
+
+    integrations.push(mapAcceptedAiEducationReview(source, suggestion));
   }
 
   return integrations;
@@ -313,6 +450,7 @@ export class Pl3EducationPlanExportService {
       })),
       otherDuties: [...structuredContent.otherDuties],
       approvedDigitalIntegrations: mapApprovedDigitalIntegrations(source),
+      approvedAiEducationIntegrations: mapApprovedAiEducationIntegrations(source),
       signingPlace,
       signingDateText,
     };

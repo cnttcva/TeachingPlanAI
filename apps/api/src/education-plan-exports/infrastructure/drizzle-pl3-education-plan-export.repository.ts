@@ -20,7 +20,7 @@ export class DrizzlePl3EducationPlanExportRepository implements Pl3EducationPlan
   async readSource(
     scope: Pl3EducationPlanExportScope,
   ): Promise<Pl3EducationPlanExportSource | null> {
-    const [plan, currentContext, reviewResult] = await Promise.all([
+    const [plan, currentContext, digitalReviewResult, aiEducationReviewResult] = await Promise.all([
       readEducationPlanById(this.databaseService.database, {
         id: scope.educationPlanId,
         schoolUnitId: scope.schoolUnitId,
@@ -35,6 +35,13 @@ export class DrizzlePl3EducationPlanExportRepository implements Pl3EducationPlan
         educationPlanId: scope.educationPlanId,
         schoolUnitId: scope.schoolUnitId,
         ownerMembershipId: scope.ownerMembershipId,
+        integrationKind: 'DIGITAL_COMPETENCY',
+      }),
+      readLatestEducationPlanPedagogicalReview(this.databaseService.database, {
+        educationPlanId: scope.educationPlanId,
+        schoolUnitId: scope.schoolUnitId,
+        ownerMembershipId: scope.ownerMembershipId,
+        integrationKind: 'AI_EDUCATION',
       }),
     ]);
 
@@ -42,12 +49,12 @@ export class DrizzlePl3EducationPlanExportRepository implements Pl3EducationPlan
       return null;
     }
 
-    const review =
-      reviewResult.kind === 'OK'
+    const digitalReview =
+      digitalReviewResult.kind === 'OK'
         ? {
-            planRevision: reviewResult.value.run.planRevision,
-            status: reviewResult.value.run.resultStatus,
-            suggestions: reviewResult.value.suggestions.map((suggestion) => ({
+            planRevision: digitalReviewResult.value.run.planRevision,
+            status: digitalReviewResult.value.run.resultStatus,
+            suggestions: digitalReviewResult.value.suggestions.map((suggestion) => ({
               candidate: suggestion.candidate,
               target: suggestion.target,
               integrationSuggestion: suggestion.integrationSuggestion,
@@ -56,6 +63,27 @@ export class DrizzlePl3EducationPlanExportRepository implements Pl3EducationPlan
               productEvidence: suggestion.productEvidence,
               assessmentSuggestion: suggestion.assessmentSuggestion,
               rationale: suggestion.rationale,
+              decision: suggestion.decision,
+            })),
+          }
+        : null;
+
+    const aiEducationReview =
+      aiEducationReviewResult.kind === 'OK'
+        ? {
+            planRevision: aiEducationReviewResult.value.run.planRevision,
+            status: aiEducationReviewResult.value.run.resultStatus,
+            frameworkVersion: aiEducationReviewResult.value.run.frameworkVersion,
+            suggestions: aiEducationReviewResult.value.suggestions.map((suggestion) => ({
+              candidate: suggestion.candidate,
+              target: suggestion.target,
+              integrationSuggestion: suggestion.integrationSuggestion,
+              learningActivity: suggestion.learningActivity,
+              studentAction: suggestion.studentAction,
+              productEvidence: suggestion.productEvidence,
+              assessmentSuggestion: suggestion.assessmentSuggestion,
+              rationale: suggestion.rationale,
+              safetyEthicsNote: suggestion.safetyEthicsNote,
               decision: suggestion.decision,
             })),
           }
@@ -75,7 +103,8 @@ export class DrizzlePl3EducationPlanExportRepository implements Pl3EducationPlan
         revision: plan.revision,
         structuredContent: plan.structuredContent,
       },
-      review,
+      digitalReview,
+      aiEducationReview,
     };
   }
 }

@@ -30,6 +30,7 @@ const document = {
   electiveTopics: [],
   otherDuties: [],
   approvedDigitalIntegrations: [],
+      approvedAiEducationIntegrations: [],
   signingPlace: '',
   signingDateText: '',
 };

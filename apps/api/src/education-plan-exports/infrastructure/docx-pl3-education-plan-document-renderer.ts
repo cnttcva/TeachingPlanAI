@@ -16,6 +16,7 @@ import {
 
 import type { EducationPlanDocumentRenderer } from '../application/education-plan-document-renderer-port';
 import type {
+  Pl3EducationPlanApprovedAiEducationIntegration,
   Pl3EducationPlanApprovedDigitalIntegration,
   Pl3EducationPlanDistributionItem,
   Pl3EducationPlanDocument,
@@ -411,6 +412,34 @@ function createApprovedDigitalIntegrationTable(integration: Pl3EducationPlanAppr
   });
 }
 
+function createApprovedAiEducationIntegrationTable(
+  integration: Pl3EducationPlanApprovedAiEducationIntegration,
+): Table {
+  return new Table({
+    width: {
+      size: 100,
+      type: WidthType.PERCENTAGE,
+    },
+    layout: TableLayoutType.FIXED,
+    rows: [
+      createSupplementaryRow(
+        'Dòng Phụ lục III',
+        `STT ${integration.distributionIndex + 1} — ${integration.lessonName}`,
+      ),
+      createSupplementaryRow(
+        'Năng lực AI',
+        `${integration.componentCode} — ${integration.componentName}`,
+      ),
+      createSupplementaryRow('Yêu cầu cần đạt', `${integration.requirementCode} — ${integration.requirementText}`),
+      createSupplementaryRow('Nội dung tích hợp đã duyệt', integration.integrationSuggestion),
+      createSupplementaryRow('Hoạt động học tập', integration.learningActivity),
+      createSupplementaryRow('Sản phẩm / minh chứng', integration.productEvidence),
+      createSupplementaryRow('Gợi ý đánh giá', integration.assessmentSuggestion),
+      createSupplementaryRow('Lưu ý an toàn / đạo đức', integration.safetyEthicsNote),
+    ],
+  });
+}
+
 function createApprovedDigitalIntegrationSupplement(
   document: Pl3EducationPlanDocument,
 ): Array<Paragraph | Table> {
@@ -483,6 +512,79 @@ function createApprovedDigitalIntegrationSupplement(
 
   return children;
 }
+function createApprovedAiEducationIntegrationSupplement(
+  document: Pl3EducationPlanDocument,
+): Array<Paragraph | Table> {
+  if (document.approvedAiEducationIntegrations.length === 0) {
+    return [];
+  }
+
+  const children: Array<Paragraph | Table> = [
+    new Paragraph({
+      pageBreakBefore: true,
+      alignment: AlignmentType.CENTER,
+      spacing: {
+        after: 120,
+      },
+      children: [
+        new TextRun({
+          text: 'PHỤ TRANG',
+          bold: true,
+          size: 28,
+        }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.CENTER,
+      spacing: {
+        after: 240,
+      },
+      children: [
+        new TextRun({
+          text: 'NỘI DUNG TÍCH HỢP GIÁO DỤC AI ĐÃ ĐƯỢC GIÁO VIÊN DUYỆT',
+          bold: true,
+          size: 24,
+        }),
+      ],
+    }),
+    new Paragraph({
+      alignment: AlignmentType.LEFT,
+      spacing: {
+        after: 160,
+      },
+      children: [
+        new TextRun({
+          text: 'Phần này là thông tin bổ sung ngoài bảng Phụ lục III chính thức; chỉ ghi nhận nội dung giáo dục AI đã được giáo viên chấp nhận và không làm thay đổi yêu cầu cần đạt của môn học.',
+          italics: true,
+          size: 20,
+        }),
+      ],
+    }),
+  ];
+
+  for (const [index, integration] of document.approvedAiEducationIntegrations.entries()) {
+    children.push(
+      new Paragraph({
+        alignment: AlignmentType.LEFT,
+        spacing: {
+          before: index === 0 ? 0 : 180,
+          after: 80,
+        },
+        children: [
+          new TextRun({
+            text: `Nội dung tích hợp AI ${index + 1}`,
+            bold: true,
+            size: 22,
+          }),
+        ],
+      }),
+      createApprovedAiEducationIntegrationTable(integration),
+    );
+  }
+
+  return children;
+}
+
 export class DocxPl3EducationPlanDocumentRenderer implements EducationPlanDocumentRenderer<Pl3EducationPlanDocument> {
   async render(document: Pl3EducationPlanDocument): Promise<Uint8Array> {
     const minimumOtherDutyRows = 5;
@@ -619,6 +721,7 @@ export class DocxPl3EducationPlanDocumentRenderer implements EducationPlanDocume
             createSignatureTable(document),
 
             ...createApprovedDigitalIntegrationSupplement(document),
+            ...createApprovedAiEducationIntegrationSupplement(document),
           ],
         },
       ],

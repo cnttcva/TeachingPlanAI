@@ -1,4 +1,5 @@
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
+import { findMappedAiEducationRequirement } from '../../ai-education-suggestions/application/ai-education-knowledge';
 import {
   Pl3EducationPlanExportInvalidStateError,
   Pl3EducationPlanExportNotFinalizedError,
@@ -53,7 +54,7 @@ const source: Pl3EducationPlanExportSource = {
       otherDuties: ['Bồi dưỡng học sinh giỏi'],
     },
   },
-  review: {
+  digitalReview: {
     planRevision: 4,
     status: 'SUGGESTIONS_GENERATED',
     suggestions: [
@@ -93,6 +94,7 @@ const source: Pl3EducationPlanExportSource = {
       },
     ],
   },
+  aiEducationReview: null,
 };
 
 function createHarness(value: Pl3EducationPlanExportSource | null = source) {
@@ -146,9 +148,125 @@ describe('Pl3EducationPlanExportService', () => {
           rationale: 'Hoạt động phù hợp với mục tiêu bài học.',
         },
       ],
+      approvedAiEducationIntegrations: [],
       signingPlace: 'Ea Kar',
       signingDateText: 'ngày 12 tháng 8 năm 2026',
     });
+  });
+
+  it('exports only ACCEPTED AI Education integrations and keeps AI review optional', async () => {
+    const aiRequirement = findMappedAiEducationRequirement('6.A3.3');
+
+    if (aiRequirement === null) {
+      throw new Error('Expected canonical 6.A3.3 requirement.');
+    }
+
+    const acceptedCandidate = {
+      kind: 'AI_EDUCATION' as const,
+      frameworkVersion: '2422/2026' as const,
+      requirementId: 'AI-2422-6.A3.3',
+      requirementCode: aiRequirement.requirementCode,
+      requirementText: aiRequirement.requirementText,
+      componentCode: aiRequirement.componentCode,
+      componentName: aiRequirement.componentName,
+      gradeLevel: aiRequirement.gradeLevel,
+      sourceReference: aiRequirement.sourceReference,
+      sourcePageFrom: aiRequirement.sourcePageFrom,
+      sourcePageTo: aiRequirement.sourcePageTo,
+      basis: {
+        subjectRequirementRefs: ['SR-TH6-D1-02'],
+        contentAnchors: ['Bài 1. Tìm kiếm thông tin số'],
+        activityAnchors: ['TEACHER_CONFIRMED_AI_CONTEXT'],
+        ruleIds: ['AI-MAP-001'],
+      },
+    };
+
+    const harness = createHarness({
+      ...source,
+      aiEducationReview: {
+        planRevision: 4,
+        status: 'SUGGESTIONS_GENERATED',
+        frameworkVersion: '2422/2026',
+        suggestions: [
+          {
+            candidate: acceptedCandidate,
+            target: {
+              kind: 'PL3_DISTRIBUTION',
+              distributionIndex: 0,
+              lessonNameSnapshot: 'Bài 1. Tìm kiếm thông tin số',
+            },
+            integrationSuggestion: 'Tích hợp bảo vệ dữ liệu cá nhân khi sử dụng AI.',
+            learningActivity: 'Phân loại thông tin có thể và không thể chia sẻ cho công cụ AI.',
+            studentAction: 'Giải thích lựa chọn mà không cung cấp dữ liệu cá nhân thật.',
+            productEvidence: 'Phiếu phân loại thông tin an toàn.',
+            assessmentSuggestion: 'Nhận xét quá trình và sản phẩm học tập.',
+            rationale: 'Địa chỉ tích hợp đã được giáo viên xác nhận.',
+            safetyEthicsNote: 'Không yêu cầu tài khoản trả phí hoặc dữ liệu cá nhân thật.',
+            decision: 'ACCEPTED',
+          },
+          {
+            candidate: acceptedCandidate,
+            target: {
+              kind: 'PL3_DISTRIBUTION',
+              distributionIndex: 0,
+              lessonNameSnapshot: 'Bài 1. Tìm kiếm thông tin số',
+            },
+            integrationSuggestion: 'Đang chờ duyệt.',
+            learningActivity: 'Đang chờ duyệt.',
+            studentAction: 'Đang chờ duyệt.',
+            productEvidence: 'Đang chờ duyệt.',
+            assessmentSuggestion: 'Đang chờ duyệt.',
+            rationale: 'Đang chờ duyệt.',
+            safetyEthicsNote: 'Đang chờ duyệt.',
+            decision: 'PENDING',
+          },
+          {
+            candidate: acceptedCandidate,
+            target: null,
+            integrationSuggestion: 'Đã bỏ qua.',
+            learningActivity: 'Đã bỏ qua.',
+            studentAction: 'Đã bỏ qua.',
+            productEvidence: 'Đã bỏ qua.',
+            assessmentSuggestion: 'Đã bỏ qua.',
+            rationale: 'Đã bỏ qua.',
+            safetyEthicsNote: 'Đã bỏ qua.',
+            decision: 'REJECTED',
+          },
+        ],
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).resolves.toEqual(
+      expect.objectContaining({
+        approvedAiEducationIntegrations: [
+          expect.objectContaining({
+            distributionIndex: 0,
+            requirementCode: '6.A3.3',
+            requirementText: aiRequirement.requirementText,
+            componentCode: 'NLa',
+            productEvidence: 'Phiếu phân loại thông tin an toàn.',
+          }),
+        ],
+      }),
+    );
+  });
+
+  it('ignores a stale AI Education review without blocking PL III export', async () => {
+    const harness = createHarness({
+      ...source,
+      aiEducationReview: {
+        planRevision: 3,
+        status: 'SUGGESTIONS_GENERATED',
+        frameworkVersion: '2422/2026',
+        suggestions: [],
+      },
+    });
+
+    await expect(harness.service.buildDocument(principal, planId)).resolves.toEqual(
+      expect.objectContaining({
+        approvedAiEducationIntegrations: [],
+      }),
+    );
   });
 
   it('maps persisted administrative metadata into the PL III document', async () => {
@@ -191,7 +309,7 @@ describe('Pl3EducationPlanExportService', () => {
   it('does not invent digital integrations for an insufficient-basis review', async () => {
     const harness = createHarness({
       ...source,
-      review: {
+      digitalReview: {
         planRevision: 4,
         status: 'INSUFFICIENT_BASIS',
         suggestions: [],
@@ -222,8 +340,8 @@ describe('Pl3EducationPlanExportService', () => {
   it('requires the review revision immediately preceding finalization', async () => {
     const harness = createHarness({
       ...source,
-      review: {
-        ...source.review!,
+      digitalReview: {
+        ...source.digitalReview!,
         planRevision: 3,
       },
     });
@@ -236,11 +354,11 @@ describe('Pl3EducationPlanExportService', () => {
   it('fails closed when an ACCEPTED target no longer matches PL III', async () => {
     const harness = createHarness({
       ...source,
-      review: {
-        ...source.review!,
+      digitalReview: {
+        ...source.digitalReview!,
         suggestions: [
           {
-            ...source.review!.suggestions[0]!,
+            ...source.digitalReview!.suggestions[0]!,
             target: {
               kind: 'PL3_DISTRIBUTION',
               distributionIndex: 1,
@@ -259,11 +377,11 @@ describe('Pl3EducationPlanExportService', () => {
   it('fails closed when persisted candidate export metadata is malformed', async () => {
     const harness = createHarness({
       ...source,
-      review: {
-        ...source.review!,
+      digitalReview: {
+        ...source.digitalReview!,
         suggestions: [
           {
-            ...source.review!.suggestions[0]!,
+            ...source.digitalReview!.suggestions[0]!,
             candidate: {
               componentCode: '1.1',
               componentName: 'Thành phần không có chỉ báo',
