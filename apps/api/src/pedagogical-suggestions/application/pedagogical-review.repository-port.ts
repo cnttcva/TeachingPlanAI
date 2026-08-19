@@ -3,6 +3,7 @@ import type {
   EducationPlanDetail,
   EducationPlanPedagogicalReviewRun,
   EducationPlanPedagogicalSuggestionResult,
+  EducationPlanPedagogicalSuggestionTarget,
   UpdateEducationPlanPedagogicalSuggestionReviewRequest,
 } from '@teaching-plan-ai/contracts';
 
@@ -13,10 +14,12 @@ export interface EducationPlanPedagogicalReviewScope {
 }
 
 export interface EducationPlanPedagogicalReviewGenerationContext {
+  readonly planRevision: number;
   readonly subjectName: string;
   readonly gradeLevel: number;
   readonly contentText: string;
   readonly conditions: EducationPlanConditions;
+  readonly distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[];
 }
 
 export type ReadEducationPlanPedagogicalReviewGenerationContextResult =

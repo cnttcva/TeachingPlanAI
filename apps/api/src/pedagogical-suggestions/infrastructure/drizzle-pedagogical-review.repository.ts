@@ -34,6 +34,7 @@ function toReviewContract(
   return {
     id: row.id,
     candidate: row.candidate as unknown as EducationPlanDigitalCompetencyComponentCandidate,
+    suggestedTarget: row.target,
     target: row.target,
     integrationSuggestion: row.integrationSuggestion,
     learningActivity: row.learningActivity,
@@ -126,10 +127,23 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
     return {
       kind: 'OK',
       value: {
+        planRevision: plan.revision,
         subjectName: plan.subjectName,
         gradeLevel: plan.gradeLevel,
         contentText: plan.contentText,
         conditions: plan.conditions,
+        distributionTargets:
+          plan.structuredContent?.distribution.flatMap((item, distributionIndex) =>
+            item.lessonName.trim().length === 0
+              ? []
+              : [
+                  {
+                    kind: 'PL3_DISTRIBUTION' as const,
+                    distributionIndex,
+                    lessonNameSnapshot: item.lessonName,
+                  },
+                ],
+          ) ?? [],
       },
     };
   }
@@ -147,7 +161,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
       mappingRules: input.result.mappingRules,
       suggestions: input.result.suggestions.map((suggestion) => ({
         candidate: suggestion.candidate as unknown as Record<string, unknown>,
-        target: null,
+        target: suggestion.suggestedTarget,
         integrationSuggestion: suggestion.integrationSuggestion,
         learningActivity: suggestion.learningActivity,
         studentDigitalAction: suggestion.studentDigitalAction,
@@ -199,7 +213,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
             studentDigitalAction: request.studentDigitalAction,
             studentAction: request.studentDigitalAction,
             safetyEthicsNote: null,
-            target: null,
+            target: request.target,
             productEvidence: request.productEvidence,
             assessmentSuggestion: request.assessmentSuggestion,
             rationale: request.rationale,

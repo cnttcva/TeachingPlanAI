@@ -1,4 +1,7 @@
-import type { EducationPlanPedagogicalSuggestionResult } from '@teaching-plan-ai/contracts';
+import type {
+  EducationPlanPedagogicalSuggestionResult,
+  EducationPlanPedagogicalSuggestionTarget,
+} from '@teaching-plan-ai/contracts';
 import { HttpException } from '@nestjs/common';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
@@ -17,6 +20,7 @@ import {
   EducationPlanPedagogicalSuggestionProviderRequestFailedError,
   EducationPlanPedagogicalSuggestionProviderUnavailableError,
 } from '../application/education-plan-pedagogical-suggestion-orchestration.service';
+import type { EducationPlanPedagogicalReviewService } from '../application/education-plan-pedagogical-review.service';
 import { EducationPlanPedagogicalSuggestionController } from './education-plan-pedagogical-suggestion.controller';
 
 const principal: AuthenticatedPrincipal = {
@@ -65,7 +69,11 @@ async function expectHttpError(
 function createHarness() {
   const generate = jest.fn<
     Promise<EducationPlanPedagogicalSuggestionResult>,
-    [AuthenticatedPrincipal, string]
+    [
+      principal: AuthenticatedPrincipal,
+      id: string,
+      distributionTargets?: readonly EducationPlanPedagogicalSuggestionTarget[],
+    ]
   >();
 
   const service = {
@@ -88,7 +96,59 @@ describe('EducationPlanPedagogicalSuggestionController', () => {
 
     await expect(harness.controller.generate(request, planId)).resolves.toEqual(successResult);
 
-    expect(harness.generate).toHaveBeenCalledWith(principal, planId);
+    expect(harness.generate).toHaveBeenCalledWith(principal, planId, []);
+  });
+
+  it('passes persisted PL III distribution targets into AI generation', async () => {
+    const harness = createHarness();
+    const distributionTargets = [
+      {
+        kind: 'PL3_DISTRIBUTION' as const,
+        distributionIndex: 1,
+        lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
+      },
+    ];
+    const generationContext = {
+      planRevision: 3,
+      subjectName: 'Tin học',
+      gradeLevel: 6,
+      contentText: 'Nội dung đã lưu.',
+      conditions: {
+        internetAccess: 'STABLE' as const,
+        studentDeviceAccess: 'SHARED' as const,
+        teacherDeviceAvailable: true,
+        classroomDisplayAvailable: true,
+        computerLabAvailable: false,
+        studentDigitalReadiness: 'MIXED' as const,
+        classSize: 40,
+        additionalNotes: '',
+      },
+      distributionTargets,
+    };
+    const captureGenerationContext = jest.fn().mockResolvedValue(generationContext);
+    const persistGeneratedResult = jest.fn().mockResolvedValue(undefined);
+    const reviewService = {
+      captureGenerationContext,
+      persistGeneratedResult,
+    } as unknown as EducationPlanPedagogicalReviewService;
+    const controller = new EducationPlanPedagogicalSuggestionController(
+      {
+        generate: harness.generate,
+      } as unknown as EducationPlanPedagogicalSuggestionOrchestrationService,
+      reviewService,
+    );
+
+    harness.generate.mockResolvedValue(successResult);
+
+    await expect(controller.generate(request, planId)).resolves.toEqual(successResult);
+
+    expect(harness.generate).toHaveBeenCalledWith(principal, planId, distributionTargets);
+    expect(persistGeneratedResult).toHaveBeenCalledWith(
+      principal,
+      planId,
+      generationContext,
+      successResult,
+    );
   });
 
   it('maps an inaccessible or invalid plan to HTTP 404', async () => {

@@ -7,8 +7,19 @@ import type {
 export type EducationPlanPedagogicalSuggestionStatus =
   'SUGGESTIONS_GENERATED' | 'INSUFFICIENT_BASIS';
 
+export interface EducationPlanPedagogicalSuggestionDistributionTarget {
+  readonly kind: 'PL3_DISTRIBUTION';
+  readonly distributionIndex: number;
+  readonly lessonNameSnapshot: string;
+}
+
+export type EducationPlanPedagogicalSuggestionTarget =
+  EducationPlanPedagogicalSuggestionDistributionTarget;
+
 export interface EducationPlanPedagogicalSuggestion {
   readonly candidate: EducationPlanDigitalCompetencyComponentCandidate;
+
+  readonly suggestedTarget: EducationPlanPedagogicalSuggestionTarget | null;
 
   readonly integrationSuggestion: string;
 

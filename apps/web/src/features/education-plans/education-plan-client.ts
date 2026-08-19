@@ -678,6 +678,7 @@ function isEducationPlanPedagogicalSuggestion(
 
   return (
     isDigitalCompetencyComponentCandidate(candidate['candidate']) &&
+    isEducationPlanPedagogicalReviewTarget(candidate['suggestedTarget']) &&
     typeof candidate['integrationSuggestion'] === 'string' &&
     typeof candidate['learningActivity'] === 'string' &&
     typeof candidate['studentDigitalAction'] === 'string' &&
@@ -775,6 +776,7 @@ function isEducationPlanPedagogicalSuggestionReview(value: unknown): boolean {
   return (
     typeof value['id'] === 'string' &&
     isDigitalCompetencyComponentCandidate(value['candidate']) &&
+    isEducationPlanPedagogicalReviewTarget(value['suggestedTarget']) &&
     isEducationPlanPedagogicalReviewTarget(value['target']) &&
     typeof value['integrationSuggestion'] === 'string' &&
     typeof value['learningActivity'] === 'string' &&

@@ -3,6 +3,7 @@ import type {
   EducationPlanDigitalCompetencySuggestionResult,
   EducationPlanPedagogicalSuggestion,
   EducationPlanPedagogicalSuggestionResult,
+  EducationPlanPedagogicalSuggestionTarget,
 } from '@teaching-plan-ai/contracts';
 
 import type {
@@ -13,6 +14,7 @@ import type {
 type UnknownRecord = Record<string, unknown>;
 
 interface GeneratedPedagogicalContent {
+  readonly suggestedDistributionIndex: number | null;
   readonly integrationSuggestion: string;
   readonly learningActivity: string;
   readonly studentDigitalAction: string;
@@ -31,6 +33,8 @@ export interface EducationPlanPedagogicalSuggestionInput {
   readonly conditions: EducationPlanConditions;
 
   readonly retrievalResult: EducationPlanDigitalCompetencySuggestionResult;
+
+  readonly distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[];
 }
 
 export class EducationPlanPedagogicalSuggestionGenerationInvalidError extends Error {
@@ -49,6 +53,8 @@ export class EducationPlanPedagogicalSuggestionContextInvalidError extends Error
   }
 }
 
+const maximumGeneratedSuggestions = 3;
+
 const generatedPedagogicalKeys = [
   'assessmentSuggestion',
   'integrationSuggestion',
@@ -56,6 +62,7 @@ const generatedPedagogicalKeys = [
   'productEvidence',
   'rationale',
   'studentDigitalAction',
+  'suggestedDistributionIndex',
 ] as const;
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -76,6 +83,18 @@ function readGeneratedText(value: unknown): string {
   return normalized;
 }
 
+function readSuggestedDistributionIndex(value: unknown): number | null {
+  if (value === null) {
+    return null;
+  }
+
+  if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
+    throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+  }
+
+  return value;
+}
+
 function parseGeneratedPedagogicalContent(value: unknown): GeneratedPedagogicalContent {
   if (!isRecord(value)) {
     throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
@@ -91,6 +110,8 @@ function parseGeneratedPedagogicalContent(value: unknown): GeneratedPedagogicalC
   }
 
   return {
+    suggestedDistributionIndex: readSuggestedDistributionIndex(value['suggestedDistributionIndex']),
+
     integrationSuggestion: readGeneratedText(value['integrationSuggestion']),
 
     learningActivity: readGeneratedText(value['learningActivity']),
@@ -103,6 +124,21 @@ function parseGeneratedPedagogicalContent(value: unknown): GeneratedPedagogicalC
 
     rationale: readGeneratedText(value['rationale']),
   };
+}
+
+function resolveSuggestedTarget(
+  suggestedDistributionIndex: number | null,
+  distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[],
+): EducationPlanPedagogicalSuggestionTarget | null {
+  if (suggestedDistributionIndex === null || suggestedDistributionIndex < 0) {
+    return null;
+  }
+
+  return (
+    distributionTargets.find(
+      (target) => target.distributionIndex === suggestedDistributionIndex,
+    ) ?? null
+  );
 }
 
 function validateRetrievalContext(
@@ -164,35 +200,49 @@ export class EducationPlanPedagogicalSuggestionService {
       };
     }
 
-    const suggestions: EducationPlanPedagogicalSuggestion[] = [];
+    const selectedCandidates = retrievalResult.candidates.slice(0, maximumGeneratedSuggestions);
 
-    for (const candidate of retrievalResult.candidates) {
-      const generatorInput: PedagogicalSuggestionGeneratorInput = {
-        subjectName: input.subjectName,
+    const suggestions: EducationPlanPedagogicalSuggestion[] = await Promise.all(
+      selectedCandidates.map(async (candidate) => {
+        const generatorInput: PedagogicalSuggestionGeneratorInput = {
+          subjectName: input.subjectName,
 
-        gradeLevel: input.gradeLevel,
+          gradeLevel: input.gradeLevel,
 
-        contentText: input.contentText,
+          contentText: input.contentText,
 
-        conditions: input.conditions,
+          conditions: input.conditions,
 
-        frameworkVersion: retrievalResult.frameworkVersion,
+          frameworkVersion: retrievalResult.frameworkVersion,
 
-        mappingRules: retrievalResult.mappingRules,
+          mappingRules: retrievalResult.mappingRules,
 
-        candidate,
-      };
+          candidate,
 
-      const generated = parseGeneratedPedagogicalContent(
-        await this.generator.generate(generatorInput),
-      );
+          distributionTargets: input.distributionTargets,
+        };
 
-      suggestions.push({
-        candidate,
+        const generated = parseGeneratedPedagogicalContent(
+          await this.generator.generate(generatorInput),
+        );
 
-        ...generated,
-      });
-    }
+        const {
+          suggestedDistributionIndex,
+          ...pedagogicalContent
+        } = generated;
+
+        return {
+          candidate,
+
+          suggestedTarget: resolveSuggestedTarget(
+            suggestedDistributionIndex,
+            input.distributionTargets,
+          ),
+
+          ...pedagogicalContent,
+        };
+      }),
+    );
 
     return {
       status: 'SUGGESTIONS_GENERATED',

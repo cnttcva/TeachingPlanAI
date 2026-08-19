@@ -80,9 +80,23 @@ const generatorInput: PedagogicalSuggestionGeneratorInput = {
   ],
 
   candidate,
+
+  distributionTargets: [
+    {
+      kind: 'PL3_DISTRIBUTION',
+      distributionIndex: 0,
+      lessonNameSnapshot: 'Bài 1. Khởi động',
+    },
+    {
+      kind: 'PL3_DISTRIBUTION',
+      distributionIndex: 1,
+      lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
+    },
+  ],
 };
 
 const generatedContent = {
+  suggestedDistributionIndex: 1,
   integrationSuggestion:
     'Tích hợp nhiệm vụ tìm kiếm và lựa chọn nguồn thông tin vào hoạt động học tập.',
 
@@ -113,7 +127,7 @@ class FakeGeminiInteractionsClient implements GeminiInteractionsClient {
 }
 
 describe('GeminiPedagogicalSuggestionGenerator', () => {
-  it('sends one structured-output interaction constrained to exactly six pedagogical fields', async () => {
+  it('sends one structured-output interaction with six pedagogical fields and one target index', async () => {
     const client = new FakeGeminiInteractionsClient({
       output_text: JSON.stringify(generatedContent),
     });
@@ -140,6 +154,7 @@ describe('GeminiPedagogicalSuggestionGenerator', () => {
         'productEvidence',
         'rationale',
         'studentDigitalAction',
+        'suggestedDistributionIndex',
       ].sort(),
     );
 
@@ -151,6 +166,7 @@ describe('GeminiPedagogicalSuggestionGenerator', () => {
         'productEvidence',
         'rationale',
         'studentDigitalAction',
+        'suggestedDistributionIndex',
       ].sort(),
     );
   });
@@ -171,6 +187,8 @@ describe('GeminiPedagogicalSuggestionGenerator', () => {
     expect(prompt).toContain('"code": "1.1.TC1b"');
     expect(prompt).toContain('Học sinh phải trực tiếp thực hiện hành động số.');
     expect(prompt).toContain('"studentDeviceAccess": "SHARED"');
+    expect(prompt).toContain('"distributionIndex": 1');
+    expect(prompt).toContain('Không ghi cứng số bài, STT hoặc tên bài học');
   });
 
   it('rejects an empty Gemini output before it reaches the application validator', async () => {

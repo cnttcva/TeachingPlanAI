@@ -142,6 +142,7 @@ export function EducationPlanPedagogicalSuggestions({
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [editingReviewId, setEditingReviewId] = useState<string | null>(null);
   const [draft, setDraft] = useState<ReviewDraft | null>(null);
+  const [showAllReviews, setShowAllReviews] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -152,6 +153,7 @@ export function EducationPlanPedagogicalSuggestions({
 
         if (!cancelled) {
           setState({ status: 'ready', run });
+          setShowAllReviews(false);
           setTargetSelections((current) => {
             const next: Record<string, string> = {};
 
@@ -174,6 +176,7 @@ export function EducationPlanPedagogicalSuggestions({
         ) {
           setState({ status: 'idle' });
           setTargetSelections({});
+          setShowAllReviews(false);
           return;
         }
 
@@ -300,6 +303,11 @@ export function EducationPlanPedagogicalSuggestions({
     acceptedTargetsValid &&
     busyAction === null;
 
+  const reviewSuggestions =
+    run?.status === 'SUGGESTIONS_GENERATED' ? run.suggestions : [];
+  const visibleReviews = showAllReviews ? reviewSuggestions : reviewSuggestions.slice(0, 3);
+  const hiddenReviewCount = Math.max(0, reviewSuggestions.length - visibleReviews.length);
+
   async function refreshReview() {
     const latest = await getEducationPlanPedagogicalReview(plan.id);
     setState({ status: 'ready', run: latest });
@@ -319,6 +327,7 @@ export function EducationPlanPedagogicalSuggestions({
       await refreshReview();
       setEditingReviewId(null);
       setDraft(null);
+      setShowAllReviews(false);
     } catch (error: unknown) {
       setState({
         status: 'error',
@@ -383,10 +392,12 @@ export function EducationPlanPedagogicalSuggestions({
     try {
       const latest = await updateEducationPlanPedagogicalReview(plan.id, review.id, {
         action: 'EDIT',
+        target: getSelectedTarget(review.id),
         ...draft,
       });
 
       setState({ status: 'ready', run: latest });
+      setTargetSelections(createTargetSelections(latest));
       setEditingReviewId(null);
       setDraft(null);
     } catch (error: unknown) {
@@ -553,12 +564,25 @@ export function EducationPlanPedagogicalSuggestions({
       ) : null}
 
       {run?.status === 'SUGGESTIONS_GENERATED' ? (
-        <div className="mt-6 space-y-6">
-          {run.suggestions.map((review) => {
+        <div className="mt-6 space-y-4">
+          {visibleReviews.map((review) => {
             const editing = editingReviewId === review.id;
             const activeDraft = editing && draft !== null ? draft : toDraft(review);
             const reviewBusy = busyAction !== null && busyAction.endsWith(review.id);
             const selectedTarget = getSelectedTarget(review.id);
+            const selectedTargetIndex = targetSelections[review.id] ?? '';
+            const persistedTargetIndex =
+              review.target === null ? '' : String(review.target.distributionIndex);
+            const targetLabel =
+              review.decision === 'ACCEPTED'
+                ? 'Giáo viên đã xác nhận'
+                : review.revision === 1 &&
+                    review.target !== null &&
+                    selectedTargetIndex === persistedTargetIndex
+                  ? 'Hệ thống gợi ý'
+                  : selectedTarget === null
+                    ? 'Chưa chọn bài học'
+                    : 'Giáo viên đang chọn';
 
             return (
               <article key={review.id} className="rounded-3xl border border-slate-200 p-5">
@@ -573,10 +597,6 @@ export function EducationPlanPedagogicalSuggestions({
                       </h3>
                       <DecisionBadge decision={review.decision} />
                     </div>
-                    <p className="mt-2 text-xs text-slate-500">
-                      Mã NLS do deterministic retrieval xác định. Giáo viên chỉ rà soát nội dung sư
-                      phạm.
-                    </p>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -641,123 +661,169 @@ export function EducationPlanPedagogicalSuggestions({
                       onClick={() => {
                         void handleDecision(review, 'REJECT');
                       }}
-                      className="rounded-lg bg-rose-700 px-3 py-2 text-xs font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       Từ chối
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-5 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
-                  <label className="block">
+                <div className="mt-4 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold text-slate-900">
                       Áp dụng cho bài học
                     </span>
-                    <select
-                      value={targetSelections[review.id] ?? ''}
-                      disabled={
-                        isFinalized ||
-                        isStale ||
-                        busyAction !== null ||
-                        editing ||
-                        structuredContentState.status !== 'ready' ||
-                        structuredContentState.content === null
-                      }
-                      onChange={(event) => {
-                        setTargetSelections((current) => ({
-                          ...current,
-                          [review.id]: event.target.value,
-                        }));
-                      }}
-                      className="mt-2 w-full rounded-xl border border-indigo-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-100"
-                    >
-                      <option value="">-- Chọn bài học trong Phụ lục III --</option>
-                      {structuredContentState.status === 'ready' &&
-                      structuredContentState.content !== null
-                        ? structuredContentState.content.distribution.map((item, index) => (
-                            <option key={`review-target-${index}`} value={String(index)}>
-                              {index + 1}. {item.lessonName}
-                            </option>
-                          ))
-                        : null}
-                    </select>
-                  </label>
+                    <span className="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                      {targetLabel}
+                    </span>
+                  </div>
+                  <select
+                    value={selectedTargetIndex}
+                    disabled={
+                      isFinalized ||
+                      isStale ||
+                      busyAction !== null ||
+                      editing ||
+                      structuredContentState.status !== 'ready' ||
+                      structuredContentState.content === null
+                    }
+                    onChange={(event) => {
+                      setTargetSelections((current) => ({
+                        ...current,
+                        [review.id]: event.target.value,
+                      }));
+                    }}
+                    className="mt-2 w-full rounded-xl border border-indigo-200 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                  >
+                    <option value="">-- Chọn bài học trong Phụ lục III --</option>
+                    {structuredContentState.status === 'ready' &&
+                    structuredContentState.content !== null
+                      ? structuredContentState.content.distribution.map((item, index) => (
+                          <option key={`review-target-${index}`} value={String(index)}>
+                            {index + 1}. {item.lessonName}
+                          </option>
+                        ))
+                      : null}
+                  </select>
                   <p className="mt-2 text-xs leading-5 text-slate-600">
-                    Giáo viên tự xác nhận bài học đích. AI không tự chọn dòng Phụ lục III.
+                    Hệ thống điền trước khi có đủ căn cứ. Giáo viên có thể giữ nguyên, thay đổi hoặc từ chối.
                   </p>
-                  {review.decision === 'ACCEPTED' && review.target !== null ? (
-                    <p className="mt-2 text-xs font-semibold text-emerald-700">
-                      Đã lưu: STT {review.target.distributionIndex + 1} —{' '}
-                      {review.target.lessonNameSnapshot}
-                    </p>
-                  ) : null}
                 </div>
 
-                <div className="mt-5 grid gap-3 lg:grid-cols-2">
-                  <ReviewTextarea
-                    label="1. Cách tích hợp đề xuất"
-                    value={activeDraft.integrationSuggestion}
-                    disabled={!editing}
-                    onChange={(value) => {
-                      if (draft !== null) {
-                        setDraft({ ...draft, integrationSuggestion: value });
-                      }
-                    }}
-                  />
-                  <ReviewTextarea
-                    label="2. Hoạt động học tập"
-                    value={activeDraft.learningActivity}
-                    disabled={!editing}
-                    onChange={(value) => {
-                      if (draft !== null) {
-                        setDraft({ ...draft, learningActivity: value });
-                      }
-                    }}
-                  />
-                  <ReviewTextarea
-                    label="3. Hành động số trực tiếp của học sinh"
-                    value={activeDraft.studentDigitalAction}
-                    disabled={!editing}
-                    onChange={(value) => {
-                      if (draft !== null) {
-                        setDraft({ ...draft, studentDigitalAction: value });
-                      }
-                    }}
-                  />
-                  <ReviewTextarea
-                    label="4. Sản phẩm / minh chứng"
-                    value={activeDraft.productEvidence}
-                    disabled={!editing}
-                    onChange={(value) => {
-                      if (draft !== null) {
-                        setDraft({ ...draft, productEvidence: value });
-                      }
-                    }}
-                  />
-                  <ReviewTextarea
-                    label="5. Gợi ý đánh giá"
-                    value={activeDraft.assessmentSuggestion}
-                    disabled={!editing}
-                    onChange={(value) => {
-                      if (draft !== null) {
-                        setDraft({ ...draft, assessmentSuggestion: value });
-                      }
-                    }}
-                  />
-                  <ReviewTextarea
-                    label="6. Lý do đề xuất"
-                    value={activeDraft.rationale}
-                    disabled={!editing}
-                    onChange={(value) => {
-                      if (draft !== null) {
-                        setDraft({ ...draft, rationale: value });
-                      }
-                    }}
-                  />
-                </div>
+                {editing ? (
+                  <div className="mt-5 grid gap-3 lg:grid-cols-2">
+                    <ReviewTextarea
+                      label="1. Cách tích hợp đề xuất"
+                      value={activeDraft.integrationSuggestion}
+                      disabled={false}
+                      onChange={(value) => {
+                        if (draft !== null) {
+                          setDraft({ ...draft, integrationSuggestion: value });
+                        }
+                      }}
+                    />
+                    <ReviewTextarea
+                      label="2. Hoạt động học tập"
+                      value={activeDraft.learningActivity}
+                      disabled={false}
+                      onChange={(value) => {
+                        if (draft !== null) {
+                          setDraft({ ...draft, learningActivity: value });
+                        }
+                      }}
+                    />
+                    <ReviewTextarea
+                      label="3. Hành động số trực tiếp của học sinh"
+                      value={activeDraft.studentDigitalAction}
+                      disabled={false}
+                      onChange={(value) => {
+                        if (draft !== null) {
+                          setDraft({ ...draft, studentDigitalAction: value });
+                        }
+                      }}
+                    />
+                    <ReviewTextarea
+                      label="4. Sản phẩm / minh chứng"
+                      value={activeDraft.productEvidence}
+                      disabled={false}
+                      onChange={(value) => {
+                        if (draft !== null) {
+                          setDraft({ ...draft, productEvidence: value });
+                        }
+                      }}
+                    />
+                    <ReviewTextarea
+                      label="5. Gợi ý đánh giá"
+                      value={activeDraft.assessmentSuggestion}
+                      disabled={false}
+                      onChange={(value) => {
+                        if (draft !== null) {
+                          setDraft({ ...draft, assessmentSuggestion: value });
+                        }
+                      }}
+                    />
+                    <ReviewTextarea
+                      label="6. Lý do đề xuất"
+                      value={activeDraft.rationale}
+                      disabled={false}
+                      onChange={(value) => {
+                        if (draft !== null) {
+                          setDraft({ ...draft, rationale: value });
+                        }
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <>
+                    <div className="mt-4 space-y-2 text-sm leading-6 text-slate-700">
+                      <p>
+                        <strong>Hoạt động:</strong> {review.learningActivity}
+                      </p>
+                      <p>
+                        <strong>Minh chứng:</strong> {review.productEvidence}
+                      </p>
+                    </div>
+
+                    <details className="mt-3 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+                      <summary className="cursor-pointer font-semibold text-slate-800">
+                        Xem chi tiết
+                      </summary>
+                      <div className="mt-3 space-y-2 leading-6">
+                        <p><strong>Cách tích hợp:</strong> {review.integrationSuggestion}</p>
+                        <p><strong>Hành động số:</strong> {review.studentDigitalAction}</p>
+                        <p><strong>Đánh giá:</strong> {review.assessmentSuggestion}</p>
+                        <p><strong>Cơ sở đề xuất:</strong> {review.rationale}</p>
+                      </div>
+                    </details>
+                  </>
+                )}
               </article>
             );
           })}
+
+          {hiddenReviewCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAllReviews(true);
+              }}
+              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+            >
+              Xem thêm {hiddenReviewCount} đề xuất
+            </button>
+          ) : null}
+
+          {showAllReviews && reviewSuggestions.length > 3 ? (
+            <button
+              type="button"
+              onClick={() => {
+                setShowAllReviews(false);
+              }}
+              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700"
+            >
+              Thu gọn
+            </button>
+          ) : null}
         </div>
       ) : null}
 

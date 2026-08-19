@@ -10,6 +10,11 @@ interface GeminiStringSchema {
   description: string;
 }
 
+interface GeminiIntegerSchema {
+  type: 'integer';
+  description: string;
+}
+
 interface GeminiPedagogicalResponseSchema {
   type: 'object';
   properties: {
@@ -19,6 +24,7 @@ interface GeminiPedagogicalResponseSchema {
     productEvidence: GeminiStringSchema;
     assessmentSuggestion: GeminiStringSchema;
     rationale: GeminiStringSchema;
+    suggestedDistributionIndex: GeminiIntegerSchema;
   };
   required: string[];
 }
@@ -100,6 +106,12 @@ const pedagogicalResponseSchema: GeminiPedagogicalResponseSchema = {
       description:
         'Giải thích ngắn gọn vì sao phương án tích hợp phù hợp với bài học, ứng viên năng lực số và điều kiện thực tế.',
     },
+
+    suggestedDistributionIndex: {
+      type: 'integer',
+      description:
+        'Chỉ số distributionIndex của bài học phù hợp nhất trong danh sách được cung cấp; trả -1 nếu không đủ căn cứ để gợi ý bài học đích.',
+    },
   },
 
   required: [
@@ -109,6 +121,7 @@ const pedagogicalResponseSchema: GeminiPedagogicalResponseSchema = {
     'productEvidence',
     'assessmentSuggestion',
     'rationale',
+    'suggestedDistributionIndex',
   ],
 };
 
@@ -135,8 +148,10 @@ function buildPrompt(input: PedagogicalSuggestionGeneratorInput): string {
     '3. Học sinh phải trực tiếp thực hiện hành động số; giáo viên thao tác thay không được xem là năng lực số của học sinh.',
     '4. Phương án phải khả thi với điều kiện thực tế của lớp và nhà trường.',
     '5. Phải có sản phẩm hoặc minh chứng quan sát được.',
-    '6. Nội dung trả về chỉ gồm sáu trường sư phạm được yêu cầu bởi JSON Schema.',
-    '7. Không đưa dữ liệu cá nhân, mật khẩu hoặc thông tin nhạy cảm vào nhiệm vụ học tập.',
+    '6. Chỉ chọn suggestedDistributionIndex từ danh sách bài học được cung cấp; trả -1 nếu không có bài học phù hợp rõ ràng.',
+    '7. Không ghi cứng số bài, STT hoặc tên bài học vào sáu trường nội dung sư phạm; bài học đích được quản lý riêng bằng suggestedDistributionIndex.',
+    '8. Hoạt động và minh chứng phải ngắn gọn, đủ để giáo viên hiểu nhanh; phần giải thích chi tiết giữ ở rationale.',
+    '9. Không đưa dữ liệu cá nhân, mật khẩu hoặc thông tin nhạy cảm vào nhiệm vụ học tập.',
     '',
     'THÔNG TIN KẾ HOẠCH:',
     `Môn học: ${input.subjectName}`,
@@ -150,6 +165,9 @@ function buildPrompt(input: PedagogicalSuggestionGeneratorInput): string {
     '',
     'ỨNG VIÊN NĂNG LỰC SỐ ĐÃ ĐƯỢC XÁC ĐỊNH:',
     JSON.stringify(input.candidate, null, 2),
+    '',
+    'DANH SÁCH BÀI HỌC ĐÍCH HỢP LỆ:',
+    JSON.stringify(input.distributionTargets, null, 2),
     '',
     'QUY TẮC ÁNH XẠ:',
     JSON.stringify(input.mappingRules, null, 2),

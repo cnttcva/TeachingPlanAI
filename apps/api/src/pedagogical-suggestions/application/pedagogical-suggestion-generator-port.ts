@@ -1,6 +1,7 @@
 import type {
   EducationPlanConditions,
   EducationPlanDigitalCompetencyComponentCandidate,
+  EducationPlanPedagogicalSuggestionTarget,
 } from '@teaching-plan-ai/contracts';
 
 export interface PedagogicalSuggestionGeneratorInput {
@@ -17,6 +18,8 @@ export interface PedagogicalSuggestionGeneratorInput {
   readonly mappingRules: readonly string[];
 
   readonly candidate: EducationPlanDigitalCompetencyComponentCandidate;
+
+  readonly distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[];
 }
 
 export interface PedagogicalSuggestionGenerator {

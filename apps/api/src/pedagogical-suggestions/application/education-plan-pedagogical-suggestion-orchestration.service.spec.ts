@@ -95,6 +95,7 @@ const candidateContext: EducationPlanDigitalCompetencyContext = {
 };
 
 const generatedContent = {
+  suggestedDistributionIndex: -1,
   integrationSuggestion: 'Tích hợp nhiệm vụ tìm kiếm và lựa chọn nguồn vào hoạt động học tập.',
   learningActivity: 'Học sinh làm việc theo nhóm để xác định từ khóa và tìm kiếm nguồn.',
   studentDigitalAction: 'Học sinh trực tiếp nhập từ khóa, mở kết quả và lọc nguồn.',

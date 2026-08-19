@@ -163,7 +163,7 @@ function mapAcceptedReview(
     studentDigitalAction: readPedagogicalText(review.studentDigitalAction),
     productEvidence: readPedagogicalText(review.productEvidence),
     assessmentSuggestion: readPedagogicalText(review.assessmentSuggestion),
-    rationale: readPedagogicalText(review.rationale),
+    rationale: readPedagogicalText(review.rationale).replace(/\s*\(SHARED\)\s*/g, ' ').trim(),
   };
 }
 

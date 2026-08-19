@@ -53,6 +53,7 @@ const insufficient: EducationPlanPedagogicalSuggestionResult = {
 const generationContext: ReadEducationPlanPedagogicalReviewGenerationContextResult = {
   kind: 'OK',
   value: {
+    planRevision: 3,
     subjectName: 'Tin học',
     gradeLevel: 6,
     contentText: 'Nội dung đã lưu.',
@@ -66,6 +67,13 @@ const generationContext: ReadEducationPlanPedagogicalReviewGenerationContextResu
       classSize: 40,
       additionalNotes: '',
     },
+    distributionTargets: [
+      {
+        kind: 'PL3_DISTRIBUTION',
+        distributionIndex: 0,
+        lessonNameSnapshot: 'Bài 1. An toàn số',
+      },
+    ],
   },
 };
 
@@ -132,6 +140,7 @@ describe('EducationPlanPedagogicalReviewService', () => {
     await expect(
       service.updateReview(principal, planId, reviewId, {
         action: 'EDIT',
+        target: null,
         integrationSuggestion: ' ',
         learningActivity: 'A',
         studentDigitalAction: 'B',
@@ -208,6 +217,54 @@ describe('EducationPlanPedagogicalReviewService', () => {
           distributionIndex: 2,
           lessonNameSnapshot: 'Bài 3. An toàn số',
         },
+      },
+      expect.any(Date),
+    );
+  });
+
+  it('preserves the selected PL III target when teacher edits pedagogical content', async () => {
+    const updateReview = jest.fn().mockResolvedValue({
+      kind: 'OK',
+      value: run,
+    });
+
+    const repository = createRepository();
+    repository.updateReview = updateReview;
+
+    const service = createService(repository);
+    const target = {
+      kind: 'PL3_DISTRIBUTION' as const,
+      distributionIndex: 0,
+      lessonNameSnapshot: 'Bài 1. An toàn số',
+    };
+
+    await service.updateReview(principal, planId, reviewId, {
+      action: 'EDIT',
+      target,
+      integrationSuggestion: 'A',
+      learningActivity: 'B',
+      studentDigitalAction: 'C',
+      productEvidence: 'D',
+      assessmentSuggestion: 'E',
+      rationale: 'F',
+    });
+
+    expect(updateReview).toHaveBeenCalledWith(
+      {
+        educationPlanId: planId,
+        schoolUnitId: principal.schoolUnitId,
+        ownerMembershipId: principal.schoolUnitMembershipId,
+      },
+      reviewId,
+      {
+        action: 'EDIT',
+        target,
+        integrationSuggestion: 'A',
+        learningActivity: 'B',
+        studentDigitalAction: 'C',
+        productEvidence: 'D',
+        assessmentSuggestion: 'E',
+        rationale: 'F',
       },
       expect.any(Date),
     );

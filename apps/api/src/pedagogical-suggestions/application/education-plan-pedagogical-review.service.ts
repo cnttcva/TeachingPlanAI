@@ -124,6 +124,12 @@ function parseReviewTarget(value: unknown): EducationPlanPedagogicalReviewTarget
   };
 }
 
+function parseOptionalReviewTarget(
+  value: unknown,
+): EducationPlanPedagogicalReviewTarget | null {
+  return value === null ? null : parseReviewTarget(value);
+}
+
 function parseReviewRequest(value: unknown): UpdateEducationPlanPedagogicalSuggestionReviewRequest {
   if (!isRecord(value) || typeof value['action'] !== 'string') {
     throw new EducationPlanPedagogicalReviewValidationError();
@@ -160,6 +166,7 @@ function parseReviewRequest(value: unknown): UpdateEducationPlanPedagogicalSugge
 
   const expectedKeys = [
     'action',
+    'target',
     'integrationSuggestion',
     'learningActivity',
     'studentDigitalAction',
@@ -179,6 +186,7 @@ function parseReviewRequest(value: unknown): UpdateEducationPlanPedagogicalSugge
 
   return {
     action: 'EDIT',
+    target: parseOptionalReviewTarget(value['target']),
     integrationSuggestion: readPedagogicalText(value, 'integrationSuggestion'),
     learningActivity: readPedagogicalText(value, 'learningActivity'),
     studentDigitalAction: readPedagogicalText(value, 'studentDigitalAction'),

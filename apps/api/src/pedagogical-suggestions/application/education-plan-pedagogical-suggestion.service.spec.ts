@@ -75,8 +75,22 @@ function makeInsufficientResult(): EducationPlanDigitalCompetencySuggestionResul
   };
 }
 
-function makeGeneratedContent(): Record<string, string> {
+const distributionTargets = [
+  {
+    kind: 'PL3_DISTRIBUTION' as const,
+    distributionIndex: 0,
+    lessonNameSnapshot: 'Bài 1. Khởi động',
+  },
+  {
+    kind: 'PL3_DISTRIBUTION' as const,
+    distributionIndex: 1,
+    lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
+  },
+];
+
+function makeGeneratedContent() {
   return {
+    suggestedDistributionIndex: 1,
     integrationSuggestion: 'Tích hợp hoạt động tìm kiếm thông tin vào nhiệm vụ học tập của bài.',
     learningActivity: 'Học sinh làm việc theo nhóm, xác định từ khóa và tìm các nguồn phù hợp.',
     studentDigitalAction: 'Học sinh trực tiếp nhập từ khóa, xem kết quả và lọc thông tin.',
@@ -99,6 +113,19 @@ class FakePedagogicalSuggestionGenerator implements PedagogicalSuggestionGenerat
   }
 }
 
+class DeferredPedagogicalSuggestionGenerator implements PedagogicalSuggestionGenerator {
+  readonly inputs: PedagogicalSuggestionGeneratorInput[] = [];
+  readonly resolvers: ((value: unknown) => void)[] = [];
+
+  generate(input: PedagogicalSuggestionGeneratorInput): Promise<unknown> {
+    this.inputs.push(input);
+
+    return new Promise((resolve) => {
+      this.resolvers.push(resolve);
+    });
+  }
+}
+
 describe('EducationPlanPedagogicalSuggestionService', () => {
   it('does not call AI when deterministic retrieval has insufficient basis', async () => {
     const generator = new FakePedagogicalSuggestionGenerator([]);
@@ -110,6 +137,7 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
       contentText: 'Học sinh đọc câu hỏi và làm bài vào vở.',
       conditions,
       retrievalResult: makeInsufficientResult(),
+      distributionTargets,
     });
 
     expect(result.status).toBe('INSUFFICIENT_BASIS');
@@ -127,18 +155,98 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
       contentText: 'Học sinh trực tiếp sử dụng công cụ tìm kiếm, nhập từ khóa và lọc kết quả.',
       conditions,
       retrievalResult: makeCandidateResult(),
+      distributionTargets,
     });
 
     expect(result.status).toBe('SUGGESTIONS_GENERATED');
     expect(result.suggestions).toHaveLength(1);
     expect(result.suggestions[0]?.candidate).toEqual(candidate);
+    expect(result.suggestions[0]?.suggestedTarget).toEqual(distributionTargets[1]);
 
-    expect(result.suggestions[0]).toMatchObject(makeGeneratedContent());
+    expect(result.suggestions[0]).toMatchObject({
+      integrationSuggestion: makeGeneratedContent().integrationSuggestion,
+      learningActivity: makeGeneratedContent().learningActivity,
+      studentDigitalAction: makeGeneratedContent().studentDigitalAction,
+      productEvidence: makeGeneratedContent().productEvidence,
+      assessmentSuggestion: makeGeneratedContent().assessmentSuggestion,
+      rationale: makeGeneratedContent().rationale,
+    });
 
     expect(generator.inputs).toHaveLength(1);
     expect(generator.inputs[0]?.candidate).toEqual(candidate);
     expect(generator.inputs[0]?.mappingRules).toEqual(makeCandidateResult().mappingRules);
     expect(generator.inputs[0]?.conditions).toEqual(conditions);
+    expect(generator.inputs[0]?.distributionTargets).toEqual(distributionTargets);
+  });
+
+
+  it('generates only the top three deterministic candidates and starts them concurrently', async () => {
+    const candidates = Array.from({ length: 5 }, (_, index) => ({
+      ...candidate,
+      componentCode: `1.${index + 1}`,
+      componentName: `Thành phần ${index + 1}`,
+      score: 100 - index,
+    }));
+    const retrievalResult: EducationPlanDigitalCompetencySuggestionResult = {
+      ...makeCandidateResult(),
+      candidates,
+    };
+    const generator = new DeferredPedagogicalSuggestionGenerator();
+    const service = new EducationPlanPedagogicalSuggestionService(generator);
+
+    const pending = service.generate({
+      subjectName: 'Tin học',
+      gradeLevel: 6,
+      contentText: 'Học sinh trực tiếp thực hiện nhiệm vụ số.',
+      conditions,
+      retrievalResult,
+      distributionTargets,
+    });
+
+    await Promise.resolve();
+
+    expect(generator.inputs).toHaveLength(3);
+    expect(generator.inputs.map((input) => input.candidate.componentCode)).toEqual([
+      '1.1',
+      '1.2',
+      '1.3',
+    ]);
+
+    for (const resolve of generator.resolvers) {
+      resolve(makeGeneratedContent());
+    }
+
+    const result = await pending;
+
+    expect(result.status).toBe('SUGGESTIONS_GENERATED');
+    expect(result.suggestions).toHaveLength(3);
+    expect(result.suggestions.map((item) => item.candidate.componentCode)).toEqual([
+      '1.1',
+      '1.2',
+      '1.3',
+    ]);
+  });
+
+  it('fails closed to no suggested target when provider index is outside PL III distribution', async () => {
+    const generator = new FakePedagogicalSuggestionGenerator([
+      {
+        ...makeGeneratedContent(),
+        suggestedDistributionIndex: 999,
+      },
+    ]);
+    const service = new EducationPlanPedagogicalSuggestionService(generator);
+
+    const result = await service.generate({
+      subjectName: 'Tin học',
+      gradeLevel: 6,
+      contentText: 'Học sinh tìm kiếm và lọc thông tin.',
+      conditions,
+      retrievalResult: makeCandidateResult(),
+      distributionTargets,
+    });
+
+    expect(result.status).toBe('SUGGESTIONS_GENERATED');
+    expect(result.suggestions[0]?.suggestedTarget).toBeNull();
   });
 
   it('rejects provider output that attempts to return competency codes', async () => {
@@ -158,6 +266,7 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
         contentText: 'Học sinh tìm kiếm và lọc thông tin.',
         conditions,
         retrievalResult: makeCandidateResult(),
+        distributionTargets,
       }),
     ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionGenerationInvalidError);
   });
@@ -179,6 +288,7 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
         contentText: 'Học sinh tìm kiếm và lọc thông tin.',
         conditions,
         retrievalResult: makeCandidateResult(),
+        distributionTargets,
       }),
     ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionGenerationInvalidError);
   });
@@ -194,6 +304,7 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
         contentText: 'Học sinh tìm kiếm và lọc thông tin.',
         conditions,
         retrievalResult: makeCandidateResult(),
+        distributionTargets,
       }),
     ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionContextInvalidError);
 

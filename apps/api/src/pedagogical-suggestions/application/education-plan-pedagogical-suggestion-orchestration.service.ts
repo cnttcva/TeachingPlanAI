@@ -1,4 +1,7 @@
-import type { EducationPlanPedagogicalSuggestionResult } from '@teaching-plan-ai/contracts';
+import type {
+  EducationPlanPedagogicalSuggestionResult,
+  EducationPlanPedagogicalSuggestionTarget,
+} from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import type { EducationPlanDigitalCompetencyService } from '../../digital-competency-suggestions/application/education-plan-digital-competency.service';
@@ -36,6 +39,7 @@ export class EducationPlanPedagogicalSuggestionOrchestrationService {
   async generate(
     principal: AuthenticatedPrincipal,
     id: string,
+    distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[] = [],
   ): Promise<EducationPlanPedagogicalSuggestionResult> {
     const context = await this.digitalCompetencyService.getCandidateContext(principal, id);
 
@@ -86,6 +90,8 @@ export class EducationPlanPedagogicalSuggestionOrchestrationService {
         conditions: context.plan.conditions as NonNullable<typeof context.plan.conditions>,
 
         retrievalResult,
+
+        distributionTargets,
       });
     } catch (error: unknown) {
       if (

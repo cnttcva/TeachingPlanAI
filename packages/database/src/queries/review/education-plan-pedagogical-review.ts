@@ -85,7 +85,13 @@ export interface DatabaseEducationPlanPedagogicalReview {
 
 export type PersistEducationPlanPedagogicalReviewRunResult =
   | { readonly kind: 'OK'; readonly value: DatabaseEducationPlanPedagogicalReview }
-  | { readonly kind: 'PLAN_NOT_FOUND' | 'PLAN_FINALIZED' | 'PLAN_CHANGED' };
+  | {
+      readonly kind:
+        | 'PLAN_NOT_FOUND'
+        | 'PLAN_FINALIZED'
+        | 'PLAN_CHANGED'
+        | 'REVIEW_TARGET_INVALID';
+    };
 
 export type ReadLatestEducationPlanPedagogicalReviewResult =
   | { readonly kind: 'OK'; readonly value: DatabaseEducationPlanPedagogicalReview }
@@ -194,6 +200,15 @@ export async function persistEducationPlanPedagogicalReviewRun(
 
     if (!expectedPlanMatches(plan, input.expectedPlan)) {
       return { kind: 'PLAN_CHANGED' };
+    }
+
+    if (
+      input.suggestions.some(
+        (suggestion) =>
+          suggestion.target !== null && !targetMatchesStructuredContent(plan, suggestion.target),
+      )
+    ) {
+      return { kind: 'REVIEW_TARGET_INVALID' };
     }
 
     const [run] = await transaction
@@ -376,6 +391,10 @@ export async function editEducationPlanPedagogicalSuggestionReview(
 
     if (review === undefined) {
       return { kind: 'REVIEW_NOT_FOUND' };
+    }
+
+    if (input.target !== null && !targetMatchesStructuredContent(plan, input.target)) {
+      return { kind: 'REVIEW_TARGET_INVALID' };
     }
 
     await transaction

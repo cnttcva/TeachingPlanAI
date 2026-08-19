@@ -1,6 +1,8 @@
 import type {
   EducationPlanPedagogicalSuggestion,
+  EducationPlanPedagogicalSuggestionDistributionTarget,
   EducationPlanPedagogicalSuggestionStatus,
+  EducationPlanPedagogicalSuggestionTarget,
 } from './education-plan-pedagogical-suggestion.js';
 
 export const educationPlanPedagogicalReviewDecisions = ['PENDING', 'ACCEPTED', 'REJECTED'] as const;
@@ -8,13 +10,10 @@ export const educationPlanPedagogicalReviewDecisions = ['PENDING', 'ACCEPTED', '
 export type EducationPlanPedagogicalReviewDecision =
   (typeof educationPlanPedagogicalReviewDecisions)[number];
 
-export interface EducationPlanPedagogicalReviewDistributionTarget {
-  readonly kind: 'PL3_DISTRIBUTION';
-  readonly distributionIndex: number;
-  readonly lessonNameSnapshot: string;
-}
+export type EducationPlanPedagogicalReviewDistributionTarget =
+  EducationPlanPedagogicalSuggestionDistributionTarget;
 
-export type EducationPlanPedagogicalReviewTarget = EducationPlanPedagogicalReviewDistributionTarget;
+export type EducationPlanPedagogicalReviewTarget = EducationPlanPedagogicalSuggestionTarget;
 
 export interface EducationPlanPedagogicalSuggestionReview extends EducationPlanPedagogicalSuggestion {
   readonly id: string;
@@ -40,6 +39,7 @@ export interface EducationPlanPedagogicalReviewRun {
 
 export interface EditEducationPlanPedagogicalSuggestionReviewRequest {
   readonly action: 'EDIT';
+  readonly target: EducationPlanPedagogicalReviewTarget | null;
   readonly integrationSuggestion: string;
   readonly learningActivity: string;
   readonly studentDigitalAction: string;

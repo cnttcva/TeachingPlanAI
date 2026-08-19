@@ -63,7 +63,11 @@ export class EducationPlanPedagogicalSuggestionController {
           ? null
           : await this.reviewService.captureGenerationContext(request.authenticatedPrincipal, id);
 
-      const result = await this.service.generate(request.authenticatedPrincipal, id);
+      const result = await this.service.generate(
+        request.authenticatedPrincipal,
+        id,
+        persistenceContext?.distributionTargets ?? [],
+      );
 
       if (this.reviewService !== undefined && persistenceContext !== null) {
         await this.reviewService.persistGeneratedResult(
