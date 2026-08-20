@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 
 import { educationPlans } from '../../schema/planning/education-plan.js';
 import type { readEducationPlanById } from './read-education-plan.js';
@@ -23,6 +23,7 @@ export async function deleteDraftEducationPlan(
         eq(educationPlans.schoolUnitId, input.schoolUnitId),
         eq(educationPlans.ownerMembershipId, input.ownerMembershipId),
         eq(educationPlans.status, 'DRAFT'),
+        isNull(educationPlans.previousPlanId),
       ),
     )
     .returning({

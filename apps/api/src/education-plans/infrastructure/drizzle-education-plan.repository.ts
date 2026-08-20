@@ -45,6 +45,8 @@ function toContract(row: DatabaseEducationPlan): EducationPlanContract {
     subjectName: row.subjectName,
     gradeLevel: row.gradeLevel,
     status: row.status,
+    previousPlanId: row.previousPlanId,
+    planVersion: row.planVersion,
     revision: row.revision,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

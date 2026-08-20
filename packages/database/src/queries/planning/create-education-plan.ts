@@ -20,6 +20,8 @@ export async function createEducationPlan(
     .values({
       schoolUnitId: input.schoolUnitId,
       ownerMembershipId: input.ownerMembershipId,
+      previousPlanId: null,
+      planVersion: 1,
       title: input.title,
       academicYear: input.academicYear,
       subjectName: input.subjectName,

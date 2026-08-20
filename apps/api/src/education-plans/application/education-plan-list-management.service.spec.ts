@@ -23,6 +23,8 @@ const plan: EducationPlan = {
   subjectName: 'Tin học',
   gradeLevel: 7,
   status: 'DRAFT',
+  previousPlanId: null,
+  planVersion: 1,
   revision: 3,
   createdAt: '2026-08-12T07:00:00.000Z',
   updatedAt: now.toISOString(),

@@ -148,6 +148,13 @@
       "when": 1787131260000,
       "tag": "0020_allow_pending_target_with_legacy_compatibility",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1787214576928,
+      "tag": "0021_create_education_plan_revision_workflow",
+      "breakpoints": true
     }
   ]
 }

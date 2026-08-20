@@ -71,6 +71,8 @@ export interface EducationPlan {
   readonly subjectName: string;
   readonly gradeLevel: number;
   readonly status: EducationPlanStatus;
+  readonly previousPlanId: string | null;
+  readonly planVersion: number;
   readonly revision: number;
   readonly createdAt: string;
   readonly updatedAt: string;
@@ -95,3 +97,48 @@ export interface UpdateEducationPlanAdministrativeMetadataRequest {
   readonly signingPlace: string | null;
   readonly signingDate: string | null;
 }
+
+export const educationPlanRevisionRequestStatuses = [
+  'PENDING',
+  'APPROVED',
+  'REJECTED',
+] as const;
+
+export type EducationPlanRevisionRequestStatus =
+  (typeof educationPlanRevisionRequestStatuses)[number];
+
+export interface EducationPlanRevisionRequest {
+  readonly id: string;
+  readonly sourceEducationPlanId: string;
+  readonly sourcePlanRevision: number;
+  readonly sourceFinalizedAt: string;
+  readonly subjectGroupId: string;
+  readonly requesterMembershipId: string;
+  readonly reason: string;
+  readonly status: EducationPlanRevisionRequestStatus;
+  readonly reviewerMembershipId: string | null;
+  readonly decisionNote: string | null;
+  readonly decidedAt: string | null;
+  readonly replacementEducationPlanId: string | null;
+  readonly revision: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface CreateEducationPlanRevisionRequestRequest {
+  readonly reason: string;
+}
+
+export interface ApproveEducationPlanRevisionRequestRequest {
+  readonly action: 'APPROVE';
+  readonly decisionNote?: string;
+}
+
+export interface RejectEducationPlanRevisionRequestRequest {
+  readonly action: 'REJECT';
+  readonly decisionNote?: string;
+}
+
+export type DecideEducationPlanRevisionRequestRequest =
+  | ApproveEducationPlanRevisionRequestRequest
+  | RejectEducationPlanRevisionRequestRequest;

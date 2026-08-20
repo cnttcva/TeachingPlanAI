@@ -58,6 +58,8 @@ const emptyPlan: EducationPlanDetail = {
   subjectName: 'Tin học',
   gradeLevel: 6,
   status: 'DRAFT',
+  previousPlanId: null,
+  planVersion: 1,
   revision: 1,
   createdAt: '2026-08-11T00:00:00.000Z',
   updatedAt: '2026-08-11T00:00:00.000Z',
