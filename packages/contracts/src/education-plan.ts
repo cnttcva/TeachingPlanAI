@@ -136,9 +136,35 @@ export interface ApproveEducationPlanRevisionRequestRequest {
 
 export interface RejectEducationPlanRevisionRequestRequest {
   readonly action: 'REJECT';
-  readonly decisionNote?: string;
+  readonly decisionNote: string;
 }
 
 export type DecideEducationPlanRevisionRequestRequest =
   | ApproveEducationPlanRevisionRequestRequest
   | RejectEducationPlanRevisionRequestRequest;
+
+export interface EducationPlanRevisionPendingItem {
+  readonly request: EducationPlanRevisionRequest;
+  readonly sourcePlan: {
+    readonly id: string;
+    readonly title: string;
+    readonly academicYear: string;
+    readonly subjectName: string;
+    readonly gradeLevel: number;
+    readonly planVersion: number;
+    readonly finalizedAt: string;
+  };
+  readonly requester: {
+    readonly membershipId: string;
+    readonly displayName: string;
+  };
+  readonly subjectGroup: {
+    readonly id: string;
+    readonly name: string;
+  };
+}
+
+export interface EducationPlanRevisionDecisionResult {
+  readonly request: EducationPlanRevisionRequest;
+  readonly replacementPlan: EducationPlan | null;
+}

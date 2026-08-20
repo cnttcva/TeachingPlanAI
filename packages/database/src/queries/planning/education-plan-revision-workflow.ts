@@ -1,7 +1,8 @@
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import type { Database } from '../../client.js';
 import { schoolUnitMemberships } from '../../schema/identity-access/school-unit-membership.js';
+import { users } from '../../schema/identity-access/user.js';
 import {
   subjectGroupMemberships,
   subjectGroups,
@@ -77,6 +78,37 @@ export type RejectEducationPlanRevisionRequestResult =
       readonly status: 'REQUEST_NOT_FOUND' | 'REQUEST_NOT_PENDING' | 'FORBIDDEN';
     };
 
+
+export interface ListEducationPlanRevisionRequestsForOwnerInput {
+  readonly schoolUnitId: string;
+  readonly requesterMembershipId: string;
+  readonly sourceEducationPlanId: string;
+}
+
+export interface ListPendingEducationPlanRevisionRequestsForLeaderInput {
+  readonly schoolUnitId: string;
+  readonly actorMembershipId: string;
+}
+
+export interface EducationPlanRevisionPendingReadModel {
+  readonly request: EducationPlanRevisionRequest;
+  readonly sourcePlan: {
+    readonly id: string;
+    readonly title: string;
+    readonly academicYear: string;
+    readonly subjectName: string;
+    readonly gradeLevel: number;
+    readonly planVersion: number;
+  };
+  readonly requester: {
+    readonly membershipId: string;
+    readonly displayName: string;
+  };
+  readonly subjectGroup: {
+    readonly id: string;
+    readonly name: string;
+  };
+}
 export interface EducationPlanRevisionSourceSnapshot {
   readonly status: EducationPlan['status'];
   readonly revision: number;
@@ -183,6 +215,152 @@ async function hasActiveSubjectGroupMembership(
   return rows[0] !== undefined;
 }
 
+
+export async function listEducationPlanRevisionRequestsForOwner(
+  database: Database,
+  input: ListEducationPlanRevisionRequestsForOwnerInput,
+): Promise<readonly EducationPlanRevisionRequest[] | null> {
+  const sourceRows = await database
+    .select({
+      id: educationPlans.id,
+    })
+    .from(educationPlans)
+    .where(
+      and(
+        eq(educationPlans.id, input.sourceEducationPlanId),
+        eq(educationPlans.schoolUnitId, input.schoolUnitId),
+        eq(educationPlans.ownerMembershipId, input.requesterMembershipId),
+      ),
+    )
+    .limit(1);
+
+  if (sourceRows[0] === undefined) {
+    return null;
+  }
+
+  return await database
+    .select()
+    .from(educationPlanRevisionRequests)
+    .where(
+      and(
+        eq(educationPlanRevisionRequests.schoolUnitId, input.schoolUnitId),
+        eq(
+          educationPlanRevisionRequests.requesterMembershipId,
+          input.requesterMembershipId,
+        ),
+        eq(
+          educationPlanRevisionRequests.sourceEducationPlanId,
+          input.sourceEducationPlanId,
+        ),
+      ),
+    )
+    .orderBy(desc(educationPlanRevisionRequests.createdAt));
+}
+
+export async function listPendingEducationPlanRevisionRequestsForLeader(
+  database: Database,
+  input: ListPendingEducationPlanRevisionRequestsForLeaderInput,
+): Promise<readonly EducationPlanRevisionPendingReadModel[] | null> {
+  const groupRows = await database
+    .select({
+      id: subjectGroups.id,
+      name: subjectGroups.name,
+    })
+    .from(subjectGroups)
+    .innerJoin(
+      subjectGroupMemberships,
+      and(
+        eq(subjectGroupMemberships.subjectGroupId, subjectGroups.id),
+        eq(
+          subjectGroupMemberships.schoolUnitMembershipId,
+          input.actorMembershipId,
+        ),
+        eq(subjectGroupMemberships.status, 'ACTIVE'),
+        isNull(subjectGroupMemberships.endedAt),
+      ),
+    )
+    .innerJoin(
+      schoolUnitMemberships,
+      and(
+        eq(schoolUnitMemberships.id, input.actorMembershipId),
+        eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+        eq(schoolUnitMemberships.status, 'ACTIVE'),
+        isNull(schoolUnitMemberships.endedAt),
+      ),
+    )
+    .where(
+      and(
+        eq(subjectGroups.schoolUnitId, input.schoolUnitId),
+        eq(subjectGroups.status, 'ACTIVE'),
+      ),
+    )
+    .limit(2);
+
+  if (groupRows.length === 0) {
+    return null;
+  }
+
+  if (groupRows.length > 1) {
+    throw new Error(
+      'Active SchoolUnitMembership resolved to more than one active Subject Group.',
+    );
+  }
+
+  const group = groupRows[0];
+
+  if (group === undefined) {
+    return null;
+  }
+
+  const rows = await database
+    .select({
+      request: educationPlanRevisionRequests,
+      sourcePlan: {
+        id: educationPlans.id,
+        title: educationPlans.title,
+        academicYear: educationPlans.academicYear,
+        subjectName: educationPlans.subjectName,
+        gradeLevel: educationPlans.gradeLevel,
+        planVersion: educationPlans.planVersion,
+      },
+      requester: {
+        membershipId: schoolUnitMemberships.id,
+        displayName: users.displayName,
+      },
+    })
+    .from(educationPlanRevisionRequests)
+    .innerJoin(
+      educationPlans,
+      and(
+        eq(educationPlans.id, educationPlanRevisionRequests.sourceEducationPlanId),
+        eq(educationPlans.schoolUnitId, input.schoolUnitId),
+      ),
+    )
+    .innerJoin(
+      schoolUnitMemberships,
+      and(
+        eq(
+          schoolUnitMemberships.id,
+          educationPlanRevisionRequests.requesterMembershipId,
+        ),
+        eq(schoolUnitMemberships.schoolUnitId, input.schoolUnitId),
+      ),
+    )
+    .innerJoin(users, eq(users.id, schoolUnitMemberships.userId))
+    .where(
+      and(
+        eq(educationPlanRevisionRequests.schoolUnitId, input.schoolUnitId),
+        eq(educationPlanRevisionRequests.subjectGroupId, group.id),
+        eq(educationPlanRevisionRequests.status, 'PENDING'),
+      ),
+    )
+    .orderBy(asc(educationPlanRevisionRequests.createdAt));
+
+  return rows.map((row) => ({
+    ...row,
+    subjectGroup: group,
+  }));
+}
 export async function createEducationPlanRevisionRequest(
   database: Database,
   input: CreateEducationPlanRevisionRequestInput,
