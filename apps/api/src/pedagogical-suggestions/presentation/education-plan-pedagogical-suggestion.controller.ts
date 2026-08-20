@@ -3,6 +3,7 @@ import {
   BadGatewayException,
   BadRequestException,
   Controller,
+  HttpException,
   InternalServerErrorException,
   NotFoundException,
   Param,
@@ -31,6 +32,7 @@ import {
   EducationPlanPedagogicalSuggestionOrchestrationService,
   EducationPlanPedagogicalSuggestionProviderRequestFailedError,
   EducationPlanPedagogicalSuggestionProviderUnavailableError,
+  EducationPlanPedagogicalSuggestionRateLimitedError,
 } from '../application/education-plan-pedagogical-suggestion-orchestration.service';
 
 import {
@@ -107,6 +109,17 @@ export class EducationPlanPedagogicalSuggestionController {
           code: 'AI_PROVIDER_NOT_CONFIGURED',
           message: 'Đơn vị trường học hiện chưa có cấu hình AI khả dụng.',
         });
+      }
+
+      if (error instanceof EducationPlanPedagogicalSuggestionRateLimitedError) {
+        throw new HttpException(
+          {
+            code: 'AI_PEDAGOGICAL_SUGGESTION_RATE_LIMITED',
+            message:
+              'D\u1ecbch v\u1ee5 AI \u0111ang t\u1ea1m v\u01b0\u1ee3t h\u1ea1n m\u1ee9c x\u1eed l\u00fd. Vui l\u00f2ng ch\u1edd kho\u1ea3ng 1 ph\u00fat r\u1ed3i th\u1eed l\u1ea1i.',
+          },
+          429,
+        );
       }
 
       if (

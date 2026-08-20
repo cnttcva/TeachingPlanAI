@@ -2,6 +2,7 @@ import type {
   CreateEducationPlanRequest,
   EducationPlan,
   EducationPlanDetail,
+  EducationPlanDocxImportPreview,
   EducationPlanStructuredContentSnapshot,
   UpdateEducationPlanConditionsRequest,
   UpdateEducationPlanContentRequest,
@@ -11,6 +12,7 @@ import type {
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Delete,
   Get,
@@ -34,6 +36,8 @@ import { SessionAuthenticationGuard } from '../../authentication/presentation/se
 import {
   educationPlanDocxMaximumFileSize,
   EducationPlanDocumentImportError,
+  EducationPlanDocumentImportTargetNotEmptyError,
+  EducationPlanDocumentPreviewMismatchError,
   EducationPlanNotFoundError,
   EducationPlanService,
   EducationPlanValidationError,
@@ -50,6 +54,45 @@ interface UploadedEducationPlanDocument {
   readonly size: number;
 }
 
+function decodeSourceDocumentFileName(value: unknown, fallback: string): string {
+  if (value === undefined) {
+    return fallback;
+  }
+
+  if (typeof value !== 'string' || value.length === 0 || value.length > 2_048) {
+    throw new BadRequestException({
+      code: 'EDUCATION_PLAN_DOCUMENT_INVALID',
+      message: 'T\u00ean file Word kh\u00f4ng h\u1ee3p l\u1ec7.',
+    });
+  }
+
+  let decoded: string;
+
+  try {
+    decoded = decodeURIComponent(value).normalize('NFC');
+  } catch {
+    throw new BadRequestException({
+      code: 'EDUCATION_PLAN_DOCUMENT_INVALID',
+      message: 'T\u00ean file Word kh\u00f4ng h\u1ee3p l\u1ec7.',
+    });
+  }
+
+  if (
+    decoded.length === 0 ||
+    decoded.length > 255 ||
+    /[\u0000-\u001f\u007f]/.test(decoded) ||
+    decoded.includes('/') ||
+    decoded.includes('\\') ||
+    !decoded.toLowerCase().endsWith('.docx')
+  ) {
+    throw new BadRequestException({
+      code: 'EDUCATION_PLAN_DOCUMENT_INVALID',
+      message: 'T\u00ean file Word kh\u00f4ng h\u1ee3p l\u1ec7.',
+    });
+  }
+
+  return decoded;
+}
 function throwHttpApplicationError(error: unknown): never {
   if (error instanceof EducationPlanValidationError) {
     throw new BadRequestException({
@@ -62,6 +105,21 @@ function throwHttpApplicationError(error: unknown): never {
     throw new BadRequestException({
       code: 'EDUCATION_PLAN_DOCUMENT_INVALID',
       message: 'File Word không hợp lệ, không có nội dung hoặc vượt quá giới hạn cho phép.',
+    });
+  }
+
+  if (error instanceof EducationPlanDocumentImportTargetNotEmptyError) {
+    throw new ConflictException({
+      code: 'EDUCATION_PLAN_DOCUMENT_IMPORT_TARGET_NOT_EMPTY',
+      message:
+        'Chỉ có thể nhập Word vào Kế hoạch giáo dục bản nháp chưa có nội dung Phụ lục III.',
+    });
+  }
+
+  if (error instanceof EducationPlanDocumentPreviewMismatchError) {
+    throw new ConflictException({
+      code: 'EDUCATION_PLAN_DOCUMENT_PREVIEW_MISMATCH',
+      message: 'Tệp đã thay đổi sau khi xem trước. Vui lòng xem trước lại trước khi nhập.',
     });
   }
 
@@ -232,7 +290,12 @@ export class EducationPlanController {
     @Req() request: AuthenticatedRequest,
     @Param('id') id: string,
     @UploadedFile() file: UploadedEducationPlanDocument | undefined,
-  ): Promise<EducationPlanDetail> {
+    @Body() body: {
+      readonly action?: unknown;
+      readonly previewFingerprint?: unknown;
+      readonly sourceFileNameEncoded?: unknown;
+    },
+  ): Promise<EducationPlanDetail | EducationPlanDocxImportPreview> {
     if (file === undefined) {
       throw new BadRequestException({
         code: 'EDUCATION_PLAN_DOCUMENT_REQUIRED',
@@ -240,14 +303,40 @@ export class EducationPlanController {
       });
     }
 
+    const document = {
+      fileName: decodeSourceDocumentFileName(body.sourceFileNameEncoded, file.originalname),
+      mimeType: file.mimetype,
+      size: file.size,
+      bytes: new Uint8Array(file.buffer),
+    };
+
     try {
-      return await this.educationPlanService.importDocx(request.authenticatedPrincipal, id, {
-        fileName: file.originalname,
-        mimeType: file.mimetype,
-        size: file.size,
-        bytes: new Uint8Array(file.buffer),
+      if (body.action === 'preview') {
+        return await this.educationPlanService.previewDocx(
+          request.authenticatedPrincipal,
+          id,
+          document,
+        );
+      }
+
+      if (body.action === 'confirm' && typeof body.previewFingerprint === 'string') {
+        return await this.educationPlanService.confirmDocx(
+          request.authenticatedPrincipal,
+          id,
+          document,
+          body.previewFingerprint,
+        );
+      }
+
+      throw new BadRequestException({
+        code: 'EDUCATION_PLAN_DOCUMENT_ACTION_INVALID',
+        message: 'Thao tác nhập Word chưa hợp lệ.',
       });
     } catch (error: unknown) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+
       return throwHttpApplicationError(error);
     }
   }

@@ -33,3 +33,14 @@ export interface EducationPlanStructuredContentSnapshot {
 }
 
 export type UpdateEducationPlanStructuredContentRequest = EducationPlanPl3StructuredContent;
+
+export interface EducationPlanDocxImportPreview {
+  readonly fileName: string;
+  readonly fileSize: number;
+  readonly previewFingerprint: string;
+  readonly structuredContent: EducationPlanStructuredContent;
+  readonly distributionCount: number;
+  readonly totalPeriods: number;
+  readonly electiveTopicCount: number;
+  readonly otherDutyCount: number;
+}

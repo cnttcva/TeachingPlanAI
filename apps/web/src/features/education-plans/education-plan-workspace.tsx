@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 
-import type { EducationPlan } from '@teaching-plan-ai/contracts';
+import {
+  educationPlanSupportedSubjectNames,
+  type EducationPlan,
+} from '@teaching-plan-ai/contracts';
 
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
@@ -327,15 +330,23 @@ export function EducationPlanWorkspace() {
                 Môn học
               </label>
 
-              <input
+              <select
                 id="subjectName"
                 name="subjectName"
                 required
-                maxLength={160}
+                defaultValue=""
                 disabled={submitting}
-                className="h-12 w-full rounded-2xl border border-slate-200 px-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-50"
-                placeholder="Ví dụ: Tin học"
-              />
+                className="h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:bg-slate-50"
+              >
+                <option value="" disabled>
+                  Chọn môn học
+                </option>
+                {educationPlanSupportedSubjectNames.map((subjectName) => (
+                  <option key={subjectName} value={subjectName}>
+                    {subjectName}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -529,14 +540,24 @@ export function EducationPlanWorkspace() {
 
                         <label className="text-xs font-bold text-slate-700">
                           Môn học
-                          <input
+                          <select
                             name="subjectName"
                             required
-                            maxLength={160}
                             defaultValue={plan.subjectName}
                             disabled={busy}
-                            className="mt-1 h-10 w-full rounded-xl border border-slate-200 px-3 text-sm font-normal text-slate-900 outline-none focus:border-blue-500"
-                          />
+                            className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none focus:border-blue-500"
+                          >
+                            {!educationPlanSupportedSubjectNames.some(
+                              (subjectName) => subjectName === plan.subjectName,
+                            ) ? (
+                              <option value={plan.subjectName}>{plan.subjectName} (đã lưu)</option>
+                            ) : null}
+                            {educationPlanSupportedSubjectNames.map((subjectName) => (
+                              <option key={subjectName} value={subjectName}>
+                                {subjectName}
+                              </option>
+                            ))}
+                          </select>
                         </label>
 
                         <label className="text-xs font-bold text-slate-700">

@@ -4,6 +4,7 @@ import type {
   EducationPlanConditions,
   EducationPlanDigitalCompetencySuggestionResult,
   EducationPlanDetail,
+  EducationPlanDocxImportPreview,
   EducationPlanStatus,
   EducationPlanStructuredContent,
   EducationPlanStructuredContentSnapshot,
@@ -18,6 +19,7 @@ import type {
   EducationPlanAiEducationReviewRun,
   GenerateEducationPlanAiEducationSuggestionsRequest,
   UpdateEducationPlanAiEducationSuggestionReviewRequest,
+  SchoolAdministrationSubjectGroupOptions,
 } from '@teaching-plan-ai/contracts';
 
 type UnknownRecord = Record<string, unknown>;
@@ -86,6 +88,22 @@ function isEducationPlanDetail(value: unknown): value is EducationPlanDetail {
     isRecord(value) &&
     (typeof value['contentText'] === 'string' || value['contentText'] === null) &&
     (value['conditions'] === null || isEducationPlanConditions(value['conditions']))
+  );
+}
+
+function isSchoolAdministrationSubjectGroupOptions(
+  value: unknown,
+): value is SchoolAdministrationSubjectGroupOptions {
+  if (!isRecord(value) || !Array.isArray(value['subjectGroups'])) {
+    return false;
+  }
+
+  return value['subjectGroups'].every(
+    (group) =>
+      isRecord(group) &&
+      typeof group['id'] === 'string' &&
+      typeof group['name'] === 'string' &&
+      group['name'].trim().length > 0,
   );
 }
 
@@ -476,6 +494,33 @@ export async function updateEducationPlanConditions(
   return payload;
 }
 
+export async function getSchoolSubjectGroupOptions(): Promise<SchoolAdministrationSubjectGroupOptions> {
+  const response = await fetch('/api/administration/subject-groups/options', {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isSchoolAdministrationSubjectGroupOptions(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_SUBJECT_GROUP_OPTIONS_INVALID_RESPONSE',
+      'Danh sách tổ chuyên môn nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
 export async function updateEducationPlanAdministrativeMetadata(
   id: string,
   input: {
@@ -516,10 +561,7 @@ export async function updateEducationPlanAdministrativeMetadata(
 }
 export const educationPlanDocxMaximumFileSizeBytes = 10 * 1024 * 1024;
 
-export async function importEducationPlanDocx(
-  id: string,
-  file: File,
-): Promise<EducationPlanDetail> {
+function validateEducationPlanDocxFile(file: File): void {
   if (
     file.size <= 0 ||
     file.size > educationPlanDocxMaximumFileSizeBytes ||
@@ -531,10 +573,47 @@ export async function importEducationPlanDocx(
       'Chỉ chấp nhận file .docx có dung lượng không quá 10 MB.',
     );
   }
+}
+
+function isEducationPlanDocxImportPreview(value: unknown): value is EducationPlanDocxImportPreview {
+  return (
+    isRecord(value) &&
+    typeof value['fileName'] === 'string' &&
+    typeof value['fileSize'] === 'number' &&
+    typeof value['previewFingerprint'] === 'string' &&
+    /^[0-9a-f]{64}$/.test(value['previewFingerprint']) &&
+    isEducationPlanStructuredContent(value['structuredContent']) &&
+    typeof value['distributionCount'] === 'number' &&
+    Number.isInteger(value['distributionCount']) &&
+    value['distributionCount'] >= 0 &&
+    typeof value['totalPeriods'] === 'number' &&
+    Number.isInteger(value['totalPeriods']) &&
+    value['totalPeriods'] >= 0 &&
+    typeof value['electiveTopicCount'] === 'number' &&
+    Number.isInteger(value['electiveTopicCount']) &&
+    value['electiveTopicCount'] >= 0 &&
+    typeof value['otherDutyCount'] === 'number' &&
+    Number.isInteger(value['otherDutyCount']) &&
+    value['otherDutyCount'] >= 0
+  );
+}
+
+async function submitEducationPlanDocx(
+  id: string,
+  file: File,
+  action: 'preview' | 'confirm',
+  previewFingerprint?: string,
+): Promise<unknown> {
+  validateEducationPlanDocxFile(file);
 
   const formData = new FormData();
-
   formData.append('file', file, file.name);
+  formData.append('sourceFileNameEncoded', encodeURIComponent(file.name));
+  formData.append('action', action);
+
+  if (action === 'confirm' && previewFingerprint !== undefined) {
+    formData.append('previewFingerprint', previewFingerprint);
+  }
 
   const response = await fetch(`/api/education-plans/${encodeURIComponent(id)}/import-docx`, {
     method: 'POST',
@@ -551,6 +630,33 @@ export async function importEducationPlanDocx(
   if (!response.ok) {
     throw createRequestError(response, payload);
   }
+
+  return payload;
+}
+
+export async function previewEducationPlanDocx(
+  id: string,
+  file: File,
+): Promise<EducationPlanDocxImportPreview> {
+  const payload = await submitEducationPlanDocx(id, file, 'preview');
+
+  if (!isEducationPlanDocxImportPreview(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_DOCUMENT_PREVIEW_INVALID_RESPONSE',
+      'Dữ liệu xem trước Phụ lục III không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function confirmEducationPlanDocx(
+  id: string,
+  file: File,
+  previewFingerprint: string,
+): Promise<EducationPlanDetail> {
+  const payload = await submitEducationPlanDocx(id, file, 'confirm', previewFingerprint);
 
   if (!isEducationPlanDetail(payload)) {
     throw new EducationPlanRequestError(

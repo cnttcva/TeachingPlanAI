@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 
 import type { Database } from '../../client.js';
 import {
@@ -34,6 +34,8 @@ export async function updateEducationPlanDocumentImport(
         eq(educationPlans.schoolUnitId, input.schoolUnitId),
         eq(educationPlans.ownerMembershipId, input.ownerMembershipId),
         eq(educationPlans.status, 'DRAFT'),
+        isNull(educationPlans.contentText),
+        isNull(educationPlans.structuredContent),
       ),
     )
     .returning();

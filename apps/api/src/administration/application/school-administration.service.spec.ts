@@ -102,6 +102,86 @@ describe('SchoolAdministrationService', () => {
     expect(harness.repository.readWorkspace).toHaveBeenCalledWith(principal.schoolUnitId);
   });
 
+  it('returns only ACTIVE subject-group options inside the authenticated school scope', async () => {
+    const harness = createHarness();
+
+    harness.repository.readWorkspace.mockResolvedValue({
+      assignableRoles: [],
+      subjectGroups: [
+        {
+          id: '30000000-0000-4000-8000-000000000001',
+          name: 'Tổ Toán - Tin học',
+          status: 'ACTIVE',
+          revision: 1,
+        },
+        {
+          id: '30000000-0000-4000-8000-000000000002',
+          name: 'Tổ đã lưu trữ',
+          status: 'ARCHIVED',
+          revision: 2,
+        },
+      ],
+      members: [],
+    });
+
+    await expect(harness.service.getSubjectGroupOptions(principal)).resolves.toEqual({
+      subjectGroups: [
+        {
+          id: '30000000-0000-4000-8000-000000000001',
+          name: 'Tổ Toán - Tin học',
+        },
+      ],
+    });
+
+    expect(harness.requireAnyActiveRoleForIdentity).toHaveBeenCalledWith(
+      {
+        schoolUnitMembershipId: principal.schoolUnitMembershipId,
+        userId: principal.userId,
+        schoolUnitId: principal.schoolUnitId,
+      },
+      [
+        'SCHOOL_SYSTEM_ADMIN',
+        'SCHOOL_PRINCIPAL',
+        'SCHOOL_VICE_PRINCIPAL',
+        'SUBJECT_GROUP_LEADER',
+        'TEACHER',
+      ],
+    );
+    expect(harness.repository.readWorkspace).toHaveBeenCalledWith(principal.schoolUnitId);
+  });
+
+  it('fails closed before reading subject-group options when no supported active role exists', async () => {
+    const harness = createHarness();
+
+    harness.requireAnyActiveRoleForIdentity.mockRejectedValue(
+      new CurrentContextRoleForbiddenError(),
+    );
+
+    await expect(harness.service.getSubjectGroupOptions(principal)).rejects.toBeInstanceOf(
+      SchoolAdministrationForbiddenError,
+    );
+
+    expect(harness.repository.readWorkspace).not.toHaveBeenCalled();
+  });
+
+  it('rejects a mismatched school context before reading subject-group options', async () => {
+    const harness = createHarness();
+
+    harness.requireAnyActiveRoleForIdentity.mockResolvedValue({
+      ...context,
+      schoolUnit: {
+        ...context.schoolUnit,
+        id: '40000000-0000-4000-8000-000000000001',
+      },
+    });
+
+    await expect(harness.service.getSubjectGroupOptions(principal)).rejects.toBeInstanceOf(
+      SchoolAdministrationForbiddenError,
+    );
+
+    expect(harness.repository.readWorkspace).not.toHaveBeenCalled();
+  });
+
   it('fails closed before repository access when the active admin role is absent', async () => {
     const harness = createHarness();
 

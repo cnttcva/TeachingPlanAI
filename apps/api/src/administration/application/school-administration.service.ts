@@ -2,6 +2,7 @@ import {
   schoolAdministrationAssignableRoleCodes,
   type SchoolAdministrationAssignableRoleCode,
   type SchoolAdministrationMembershipStatus,
+  type SchoolAdministrationSubjectGroupOptions,
   type SchoolAdministrationSubjectGroupStatus,
   type SchoolAdministrationWorkspace,
 } from '@teaching-plan-ai/contracts';
@@ -24,6 +25,11 @@ const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const assignableRoleCodeSet = new Set<string>(schoolAdministrationAssignableRoleCodes);
+
+const subjectGroupOptionViewerRoleCodes = [
+  'SCHOOL_SYSTEM_ADMIN',
+  ...schoolAdministrationAssignableRoleCodes,
+] as const;
 
 export class SchoolAdministrationValidationError extends Error {
   constructor(message: string) {
@@ -208,6 +214,36 @@ export class SchoolAdministrationService {
     }
   }
 
+  private async requireSubjectGroupOptionViewer(
+    principal: AuthenticatedPrincipal,
+  ): Promise<CurrentContext> {
+    try {
+      const context = await this.currentContextService.requireAnyActiveRoleForIdentity(
+        toIdentity(principal),
+        subjectGroupOptionViewerRoleCodes,
+      );
+
+      if (
+        context.schoolUnit.id !== principal.schoolUnitId ||
+        context.membership.id !== principal.schoolUnitMembershipId ||
+        context.user.id !== principal.userId
+      ) {
+        throw new SchoolAdministrationForbiddenError();
+      }
+
+      return context;
+    } catch (error) {
+      if (
+        error instanceof CurrentContextNotFoundError ||
+        error instanceof CurrentContextRoleForbiddenError
+      ) {
+        throw new SchoolAdministrationForbiddenError();
+      }
+
+      throw error;
+    }
+  }
+
   private async buildWorkspace(context: CurrentContext): Promise<SchoolAdministrationWorkspace> {
     const snapshot = await this.repository.readWorkspace(context.schoolUnit.id);
 
@@ -227,6 +263,22 @@ export class SchoolAdministrationService {
     const context = await this.requireSchoolSystemAdmin(principal);
 
     return this.buildWorkspace(context);
+  }
+
+  async getSubjectGroupOptions(
+    principal: AuthenticatedPrincipal,
+  ): Promise<SchoolAdministrationSubjectGroupOptions> {
+    const context = await this.requireSubjectGroupOptionViewer(principal);
+    const snapshot = await this.repository.readWorkspace(context.schoolUnit.id);
+
+    return {
+      subjectGroups: snapshot.subjectGroups
+        .filter((group) => group.status === 'ACTIVE')
+        .map((group) => ({
+          id: group.id,
+          name: group.name,
+        })),
+    };
   }
 
   async createMember(

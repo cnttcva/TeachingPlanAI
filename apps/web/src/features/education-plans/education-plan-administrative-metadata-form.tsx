@@ -5,7 +5,10 @@ import type { EducationPlanDetail } from '@teaching-plan-ai/contracts';
 import type { FormEvent } from 'react';
 import { useEffect, useState } from 'react';
 
-import { updateEducationPlanAdministrativeMetadata } from './education-plan-client';
+import {
+  getSchoolSubjectGroupOptions,
+  updateEducationPlanAdministrativeMetadata,
+} from './education-plan-client';
 
 interface EducationPlanAdministrativeMetadataFormProps {
   readonly plan: EducationPlanDetail;
@@ -13,6 +16,14 @@ interface EducationPlanAdministrativeMetadataFormProps {
 }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+
+type SubjectGroupOptionsState =
+  | { readonly status: 'loading' }
+  | {
+      readonly status: 'ready';
+      readonly subjectGroups: readonly { readonly id: string; readonly name: string }[];
+    }
+  | { readonly status: 'error'; readonly message: string };
 
 export function EducationPlanAdministrativeMetadataForm({
   plan,
@@ -23,16 +34,51 @@ export function EducationPlanAdministrativeMetadataForm({
   const [signingDate, setSigningDate] = useState(plan.signingDate ?? '');
   const [saveState, setSaveState] = useState<SaveState>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [subjectGroupOptionsState, setSubjectGroupOptionsState] =
+    useState<SubjectGroupOptionsState>({ status: 'loading' });
 
   const isFinalized = plan.status === 'FINALIZED';
 
+
   useEffect(() => {
-    setSubjectGroupName(plan.subjectGroupName ?? '');
-    setSigningPlace(plan.signingPlace ?? '');
-    setSigningDate(plan.signingDate ?? '');
-    setSaveState('idle');
-    setErrorMessage('');
-  }, [plan.id, plan.revision, plan.subjectGroupName, plan.signingPlace, plan.signingDate]);
+    let active = true;
+
+
+    void getSchoolSubjectGroupOptions()
+      .then((result) => {
+        if (!active) {
+          return;
+        }
+
+        setSubjectGroupOptionsState({
+          status: 'ready',
+          subjectGroups: result.subjectGroups,
+        });
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+
+        setSubjectGroupOptionsState({
+          status: 'error',
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Không thể tải danh sách tổ chuyên môn.',
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [plan.id]);
+
+  const subjectGroupOptions =
+    subjectGroupOptionsState.status === 'ready' ? subjectGroupOptionsState.subjectGroups : [];
+  const currentSubjectGroupIsListed = subjectGroupOptions.some(
+    (group) => group.name === subjectGroupName,
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -95,19 +141,36 @@ export function EducationPlanAdministrativeMetadataForm({
         <label className="block">
           <span className="text-sm font-semibold text-slate-700">Tổ chuyên môn</span>
 
-          <input
-            type="text"
+          <select
             value={subjectGroupName}
-            maxLength={240}
-            disabled={saveState === 'saving'}
+            disabled={saveState === 'saving' || subjectGroupOptionsState.status === 'loading'}
             required={isFinalized}
             onChange={(event) => {
               setSubjectGroupName(event.target.value);
               setSaveState('idle');
             }}
-            placeholder="Ví dụ: Tổ Toán - Tin"
-            className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 disabled:bg-slate-100"
-          />
+            className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-blue-500 disabled:bg-slate-100"
+          >
+            <option value="">Chọn tổ chuyên môn</option>
+            {subjectGroupName.length > 0 && !currentSubjectGroupIsListed ? (
+              <option value={subjectGroupName}>{subjectGroupName} (đã lưu)</option>
+            ) : null}
+            {subjectGroupOptions.map((group) => (
+              <option key={group.id} value={group.name}>
+                {group.name}
+              </option>
+            ))}
+          </select>
+
+          {subjectGroupOptionsState.status === 'loading' ? (
+            <span className="mt-2 block text-xs text-slate-500">Đang tải danh sách tổ...</span>
+          ) : null}
+
+          {subjectGroupOptionsState.status === 'error' ? (
+            <span className="mt-2 block text-xs text-red-600">
+              {subjectGroupOptionsState.message}
+            </span>
+          ) : null}
         </label>
 
         <label className="block">

@@ -30,6 +30,15 @@ export interface SchoolAdministrationSubjectGroup {
   readonly revision: number;
 }
 
+export interface SchoolAdministrationSubjectGroupOption {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface SchoolAdministrationSubjectGroupOptions {
+  readonly subjectGroups: readonly SchoolAdministrationSubjectGroupOption[];
+}
+
 export interface SchoolAdministrationMember {
   readonly membershipId: string;
   readonly membershipRevision: number;

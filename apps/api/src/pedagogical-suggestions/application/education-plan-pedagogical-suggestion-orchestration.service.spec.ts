@@ -11,6 +11,7 @@ import {
   EducationPlanPedagogicalSuggestionOrchestrationService,
   EducationPlanPedagogicalSuggestionProviderRequestFailedError,
   EducationPlanPedagogicalSuggestionProviderUnavailableError,
+  EducationPlanPedagogicalSuggestionRateLimitedError,
 } from './education-plan-pedagogical-suggestion-orchestration.service';
 import type {
   PedagogicalSuggestionGenerator,
@@ -191,6 +192,22 @@ describe('EducationPlanPedagogicalSuggestionOrchestrationService', () => {
     );
 
     expect(harness.generate).not.toHaveBeenCalled();
+  });
+
+  it('converts provider quota/rate limit failures into a dedicated rate-limit error', async () => {
+    const harness = createHarness();
+
+    harness.getCandidateContext.mockResolvedValue(candidateContext);
+    harness.resolve.mockResolvedValue(harness.generator);
+    harness.generate.mockRejectedValue({
+      status: 429,
+      code: 'RESOURCE_EXHAUSTED',
+      message: 'Quota exceeded.',
+    });
+
+    await expect(harness.service.generate(principal, planId)).rejects.toBeInstanceOf(
+      EducationPlanPedagogicalSuggestionRateLimitedError,
+    );
   });
 
   it('converts provider transport/runtime failures into a provider request failure', async () => {

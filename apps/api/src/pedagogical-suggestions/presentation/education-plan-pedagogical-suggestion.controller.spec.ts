@@ -19,6 +19,7 @@ import type { EducationPlanPedagogicalSuggestionOrchestrationService } from '../
 import {
   EducationPlanPedagogicalSuggestionProviderRequestFailedError,
   EducationPlanPedagogicalSuggestionProviderUnavailableError,
+  EducationPlanPedagogicalSuggestionRateLimitedError,
 } from '../application/education-plan-pedagogical-suggestion-orchestration.service';
 import type { EducationPlanPedagogicalReviewService } from '../application/education-plan-pedagogical-review.service';
 import { EducationPlanPedagogicalSuggestionController } from './education-plan-pedagogical-suggestion.controller';
@@ -198,6 +199,20 @@ describe('EducationPlanPedagogicalSuggestionController', () => {
       harness.controller.generate(request, planId),
       503,
       'AI_PROVIDER_NOT_CONFIGURED',
+    );
+  });
+
+  it('maps provider quota/rate limit failures to HTTP 429', async () => {
+    const harness = createHarness();
+
+    harness.generate.mockRejectedValue(
+      new EducationPlanPedagogicalSuggestionRateLimitedError(),
+    );
+
+    await expectHttpError(
+      harness.controller.generate(request, planId),
+      429,
+      'AI_PEDAGOGICAL_SUGGESTION_RATE_LIMITED',
     );
   });
 

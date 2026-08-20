@@ -48,7 +48,11 @@ function unsupportedRoute(): Response {
 }
 
 function isSupportedRequest(method: SupportedMethod, path: readonly string[]): boolean {
-  if (method === 'GET' && path.length === 1 && path[0] === 'workspace') {
+  if (
+    method === 'GET' &&
+    ((path.length === 1 && path[0] === 'workspace') ||
+      (path.length === 2 && path[0] === 'subject-groups' && path[1] === 'options'))
+  ) {
     return true;
   }
 

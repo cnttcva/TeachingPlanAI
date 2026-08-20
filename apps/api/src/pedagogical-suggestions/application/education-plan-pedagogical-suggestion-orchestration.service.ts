@@ -29,6 +29,38 @@ export class EducationPlanPedagogicalSuggestionProviderRequestFailedError extend
   }
 }
 
+export class EducationPlanPedagogicalSuggestionRateLimitedError extends Error {
+  constructor() {
+    super('The AI provider rate limit was exceeded.');
+
+    this.name = 'EducationPlanPedagogicalSuggestionRateLimitedError';
+  }
+}
+
+function isProviderRateLimitError(error: unknown): boolean {
+  if (typeof error === 'object' && error !== null && !Array.isArray(error)) {
+    const record = error as Record<string, unknown>;
+    const markers = [record['status'], record['statusCode'], record['code']];
+
+    if (
+      markers.some(
+        (value) =>
+          value === 429 ||
+          value === '429' ||
+          value === 'RESOURCE_EXHAUSTED' ||
+          value === 'too_many_requests',
+      )
+    ) {
+      return true;
+    }
+  }
+
+  const message =
+    error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+
+  return /\b429\b|too many requests|quota exceeded|rate limit|resource exhausted/i.test(message);
+}
+
 export class EducationPlanPedagogicalSuggestionOrchestrationService {
   constructor(
     private readonly digitalCompetencyService: EducationPlanDigitalCompetencyService,
@@ -99,6 +131,10 @@ export class EducationPlanPedagogicalSuggestionOrchestrationService {
         error instanceof EducationPlanPedagogicalSuggestionContextInvalidError
       ) {
         throw error;
+      }
+
+      if (isProviderRateLimitError(error)) {
+        throw new EducationPlanPedagogicalSuggestionRateLimitedError();
       }
 
       throw new EducationPlanPedagogicalSuggestionProviderRequestFailedError();

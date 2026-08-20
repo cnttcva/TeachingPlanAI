@@ -1,4 +1,7 @@
-import type { SchoolAdministrationWorkspace } from '@teaching-plan-ai/contracts';
+import type {
+  SchoolAdministrationSubjectGroupOptions,
+  SchoolAdministrationWorkspace,
+} from '@teaching-plan-ai/contracts';
 import {
   BadRequestException,
   Body,
@@ -65,6 +68,15 @@ export class SchoolAdministrationController {
   ): Promise<SchoolAdministrationWorkspace> {
     return mapAdministrationError(() =>
       this.service.getWorkspace(request.authenticatedPrincipal),
+    );
+  }
+
+  @Get('subject-groups/options')
+  getSubjectGroupOptions(
+    @Req() request: AuthenticatedAdministrationRequest,
+  ): Promise<SchoolAdministrationSubjectGroupOptions> {
+    return mapAdministrationError(() =>
+      this.service.getSubjectGroupOptions(request.authenticatedPrincipal),
     );
   }
 

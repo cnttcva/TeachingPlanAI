@@ -53,7 +53,7 @@ export class EducationPlanPedagogicalSuggestionContextInvalidError extends Error
   }
 }
 
-const maximumGeneratedSuggestions = 3;
+const maximumGeneratedSuggestions = 1;
 
 const generatedPedagogicalKeys = [
   'assessmentSuggestion',

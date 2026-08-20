@@ -2,6 +2,24 @@ export const educationPlanStatuses = ['DRAFT', 'FINALIZED'] as const;
 
 export type EducationPlanStatus = (typeof educationPlanStatuses)[number];
 
+export const educationPlanSupportedSubjectNames = [
+  'Công nghệ',
+  'Giáo dục công dân',
+  'Giáo dục thể chất',
+  'Hoạt động trải nghiệm, hướng nghiệp',
+  'Khoa học tự nhiên',
+  'Lịch sử và Địa lí',
+  'Nghệ thuật',
+  'Ngữ văn',
+  'Nội dung giáo dục của địa phương',
+  'Tiếng Anh',
+  'Tin học',
+  'Toán',
+] as const;
+
+export type EducationPlanSupportedSubjectName =
+  (typeof educationPlanSupportedSubjectNames)[number];
+
 export const educationPlanInternetAccessLevels = ['NONE', 'LIMITED', 'STABLE'] as const;
 
 export type EducationPlanInternetAccess = (typeof educationPlanInternetAccessLevels)[number];

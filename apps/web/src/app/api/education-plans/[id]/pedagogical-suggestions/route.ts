@@ -88,6 +88,7 @@ export async function POST(_request: Request, context: RouteContext): Promise<Re
     upstreamResponse.status === 403 ||
     upstreamResponse.status === 404 ||
     upstreamResponse.status === 409 ||
+    upstreamResponse.status === 429 ||
     upstreamResponse.status === 500 ||
     upstreamResponse.status === 502 ||
     upstreamResponse.status === 503

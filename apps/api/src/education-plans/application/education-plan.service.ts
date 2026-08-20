@@ -1,8 +1,11 @@
+import { createHash } from 'node:crypto';
+
 import type {
   CreateEducationPlanRequest,
   EducationPlan,
   EducationPlanConditions,
   EducationPlanDetail,
+  EducationPlanDocxImportPreview,
   EducationPlanPl3DistributionItem,
   EducationPlanPl3ElectiveTopicItem,
   EducationPlanStructuredContentSnapshot,
@@ -59,6 +62,20 @@ export class EducationPlanDocumentImportError extends Error {
   constructor() {
     super('Education Plan DOCX document is invalid.');
     this.name = 'EducationPlanDocumentImportError';
+  }
+}
+
+export class EducationPlanDocumentImportTargetNotEmptyError extends Error {
+  constructor() {
+    super('Education Plan DOCX import requires an empty DRAFT plan.');
+    this.name = 'EducationPlanDocumentImportTargetNotEmptyError';
+  }
+}
+
+export class EducationPlanDocumentPreviewMismatchError extends Error {
+  constructor() {
+    super('Education Plan DOCX preview no longer matches the submitted file.');
+    this.name = 'EducationPlanDocumentPreviewMismatchError';
   }
 }
 
@@ -675,13 +692,7 @@ export class EducationPlanService {
     return snapshot;
   }
 
-  async importDocx(
-    principal: AuthenticatedPrincipal,
-    id: string,
-    document: EducationPlanDocumentSource,
-  ): Promise<EducationPlanDetail> {
-    validatePlanId(id);
-
+  private validateDocxDocument(document: EducationPlanDocumentSource): void {
     if (
       document.size <= 0 ||
       document.size > educationPlanDocxMaximumFileSize ||
@@ -690,7 +701,44 @@ export class EducationPlanService {
     ) {
       throw new EducationPlanDocumentImportError();
     }
+  }
 
+  private createDocxFingerprint(document: EducationPlanDocumentSource): string {
+    return createHash('sha256').update(document.bytes).digest('hex');
+  }
+
+  private async requireEmptyDraftDocxTarget(
+    principal: AuthenticatedPrincipal,
+    id: string,
+  ): Promise<void> {
+    const scope = {
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+    };
+
+    const [plan, structuredSnapshot] = await Promise.all([
+      this.educationPlanRepository.readById(scope),
+      this.educationPlanRepository.readStructuredContent(scope),
+    ]);
+
+    if (plan === null || structuredSnapshot === null) {
+      throw new EducationPlanNotFoundError();
+    }
+
+    if (
+      plan.status !== 'DRAFT' ||
+      structuredSnapshot.planStatus !== 'DRAFT' ||
+      (plan.contentText !== null && plan.contentText.trim().length > 0) ||
+      structuredSnapshot.structuredContent !== null
+    ) {
+      throw new EducationPlanDocumentImportTargetNotEmptyError();
+    }
+  }
+
+  private async extractDocxProjection(document: EducationPlanDocumentSource): Promise<{
+    readonly contentText: string;
+    readonly structuredContent: UpdateEducationPlanStructuredContentRequest;
+  }> {
     let extraction: Awaited<ReturnType<EducationPlanDocumentTextExtractor['extract']>>;
 
     try {
@@ -704,30 +752,81 @@ export class EducationPlanService {
         contentText: extraction.contentText,
       });
 
-      const structuredContent =
-        extraction.structuredContent === null
-          ? null
-          : parseStructuredContentRequest(extraction.structuredContent);
-
-      const plan = await this.educationPlanRepository.updateImportedDocument({
-        ...getOwnerScope(principal),
-        id,
-        contentText: content.contentText,
-        structuredContent,
-        updatedAt: this.now(),
-      });
-
-      if (plan === null) {
-        throw new EducationPlanNotFoundError();
+      if (extraction.structuredContent === null) {
+        throw new EducationPlanDocumentImportError();
       }
 
-      return plan;
+      return {
+        contentText: content.contentText,
+        structuredContent: parseStructuredContentRequest(extraction.structuredContent),
+      };
     } catch (error: unknown) {
-      if (error instanceof EducationPlanValidationError) {
+      if (
+        error instanceof EducationPlanValidationError ||
+        error instanceof EducationPlanDocumentImportError
+      ) {
         throw new EducationPlanDocumentImportError();
       }
 
       throw error;
     }
+  }
+
+  async previewDocx(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    document: EducationPlanDocumentSource,
+  ): Promise<EducationPlanDocxImportPreview> {
+    this.validateDocxDocument(document);
+    await this.requireEmptyDraftDocxTarget(principal, id);
+
+    const projection = await this.extractDocxProjection(document);
+
+    return {
+      fileName: document.fileName,
+      fileSize: document.size,
+      previewFingerprint: this.createDocxFingerprint(document),
+      structuredContent: projection.structuredContent,
+      distributionCount: projection.structuredContent.distribution.length,
+      totalPeriods: [
+        ...projection.structuredContent.distribution,
+        ...projection.structuredContent.electiveTopics,
+      ].reduce((sum, item) => sum + item.periods, 0),
+      electiveTopicCount: projection.structuredContent.electiveTopics.length,
+      otherDutyCount: projection.structuredContent.otherDuties.length,
+    };
+  }
+
+  async confirmDocx(
+    principal: AuthenticatedPrincipal,
+    id: string,
+    document: EducationPlanDocumentSource,
+    previewFingerprint: string,
+  ): Promise<EducationPlanDetail> {
+    this.validateDocxDocument(document);
+
+    if (
+      !/^[0-9a-f]{64}$/.test(previewFingerprint) ||
+      this.createDocxFingerprint(document) !== previewFingerprint
+    ) {
+      throw new EducationPlanDocumentPreviewMismatchError();
+    }
+
+    await this.requireEmptyDraftDocxTarget(principal, id);
+    const projection = await this.extractDocxProjection(document);
+
+    const plan = await this.educationPlanRepository.updateImportedDocument({
+      ...getOwnerScope(principal),
+      id: validatePlanId(id),
+      contentText: projection.contentText,
+      structuredContent: projection.structuredContent,
+      updatedAt: this.now(),
+    });
+
+    if (plan === null) {
+      throw new EducationPlanDocumentImportTargetNotEmptyError();
+    }
+
+    return plan;
   }
 }

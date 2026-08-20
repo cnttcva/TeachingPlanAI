@@ -180,7 +180,7 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
   });
 
 
-  it('generates only the top three deterministic candidates and starts them concurrently', async () => {
+  it('generates only the top deterministic candidate and makes one provider request', async () => {
     const candidates = Array.from({ length: 5 }, (_, index) => ({
       ...candidate,
       componentCode: `1.${index + 1}`,
@@ -205,12 +205,8 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
 
     await Promise.resolve();
 
-    expect(generator.inputs).toHaveLength(3);
-    expect(generator.inputs.map((input) => input.candidate.componentCode)).toEqual([
-      '1.1',
-      '1.2',
-      '1.3',
-    ]);
+    expect(generator.inputs).toHaveLength(1);
+    expect(generator.inputs.map((input) => input.candidate.componentCode)).toEqual(['1.1']);
 
     for (const resolve of generator.resolvers) {
       resolve(makeGeneratedContent());
@@ -219,12 +215,8 @@ describe('EducationPlanPedagogicalSuggestionService', () => {
     const result = await pending;
 
     expect(result.status).toBe('SUGGESTIONS_GENERATED');
-    expect(result.suggestions).toHaveLength(3);
-    expect(result.suggestions.map((item) => item.candidate.componentCode)).toEqual([
-      '1.1',
-      '1.2',
-      '1.3',
-    ]);
+    expect(result.suggestions).toHaveLength(1);
+    expect(result.suggestions.map((item) => item.candidate.componentCode)).toEqual(['1.1']);
   });
 
   it('fails closed to no suggested target when provider index is outside PL III distribution', async () => {
