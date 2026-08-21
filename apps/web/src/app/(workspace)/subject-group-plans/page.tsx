@@ -11,6 +11,7 @@ import type {
 import type { FormEvent } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 
+import { EducationPlanRevisionReviewPanel } from '@/features/education-plans/education-plan-revision-review-panel';
 import {
   addSubjectGroupPlanSource,
   createSubjectGroupPlan,
@@ -346,6 +347,8 @@ export default function SubjectGroupPlansPage() {
           </form>
         </div>
       </section>
+
+      <EducationPlanRevisionReviewPanel />
 
       {state.status === 'loading' && (
         <div className="rounded-3xl border border-slate-200 bg-white p-8 text-sm text-slate-500 shadow-sm">

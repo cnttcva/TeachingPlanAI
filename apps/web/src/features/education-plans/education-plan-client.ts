@@ -1,10 +1,12 @@
 import type {
   CreateEducationPlanRequest,
+  CreateEducationPlanRevisionRequestRequest,
   EducationPlan,
   EducationPlanConditions,
   EducationPlanDigitalCompetencySuggestionResult,
   EducationPlanDetail,
   EducationPlanDocxImportPreview,
+  EducationPlanRevisionRequest,
   EducationPlanStatus,
   EducationPlanStructuredContent,
   EducationPlanStructuredContentSnapshot,
@@ -75,6 +77,10 @@ function isEducationPlan(value: unknown): value is EducationPlan {
     typeof value['subjectName'] === 'string' &&
     typeof value['gradeLevel'] === 'number' &&
     isEducationPlanStatus(value['status']) &&
+    (typeof value['previousPlanId'] === 'string' || value['previousPlanId'] === null) &&
+    typeof value['planVersion'] === 'number' &&
+    Number.isInteger(value['planVersion']) &&
+    value['planVersion'] >= 1 &&
     typeof value['revision'] === 'number' &&
     typeof value['createdAt'] === 'string' &&
     typeof value['updatedAt'] === 'string' &&
@@ -88,6 +94,38 @@ function isEducationPlanDetail(value: unknown): value is EducationPlanDetail {
     isRecord(value) &&
     (typeof value['contentText'] === 'string' || value['contentText'] === null) &&
     (value['conditions'] === null || isEducationPlanConditions(value['conditions']))
+  );
+}
+
+function isEducationPlanRevisionRequest(value: unknown): value is EducationPlanRevisionRequest {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value['id'] === 'string' &&
+    typeof value['sourceEducationPlanId'] === 'string' &&
+    typeof value['sourcePlanRevision'] === 'number' &&
+    Number.isInteger(value['sourcePlanRevision']) &&
+    value['sourcePlanRevision'] >= 1 &&
+    typeof value['sourceFinalizedAt'] === 'string' &&
+    typeof value['subjectGroupId'] === 'string' &&
+    typeof value['requesterMembershipId'] === 'string' &&
+    typeof value['reason'] === 'string' &&
+    (value['status'] === 'PENDING' ||
+      value['status'] === 'APPROVED' ||
+      value['status'] === 'REJECTED') &&
+    (typeof value['reviewerMembershipId'] === 'string' ||
+      value['reviewerMembershipId'] === null) &&
+    (typeof value['decisionNote'] === 'string' || value['decisionNote'] === null) &&
+    (typeof value['decidedAt'] === 'string' || value['decidedAt'] === null) &&
+    (typeof value['replacementEducationPlanId'] === 'string' ||
+      value['replacementEducationPlanId'] === null) &&
+    typeof value['revision'] === 'number' &&
+    Number.isInteger(value['revision']) &&
+    value['revision'] >= 1 &&
+    typeof value['createdAt'] === 'string' &&
+    typeof value['updatedAt'] === 'string'
   );
 }
 
@@ -363,6 +401,72 @@ export async function getEducationPlan(id: string): Promise<EducationPlanDetail>
   return payload;
 }
 
+export async function getEducationPlanRevisionRequests(
+  id: string,
+): Promise<readonly EducationPlanRevisionRequest[]> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/revision-requests`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!Array.isArray(payload) || !payload.every(isEducationPlanRevisionRequest)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_REVISION_INVALID_RESPONSE',
+      'Lịch sử yêu cầu điều chỉnh nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
+
+export async function createEducationPlanRevisionRequest(
+  id: string,
+  input: CreateEducationPlanRevisionRequestRequest,
+): Promise<EducationPlanRevisionRequest> {
+  const response = await fetch(
+    `/api/education-plans/${encodeURIComponent(id)}/revision-requests`,
+    {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(input),
+      cache: 'no-store',
+      credentials: 'same-origin',
+    },
+  );
+
+  const payload = await readJson(response);
+
+  if (!response.ok) {
+    throw createRequestError(response, payload);
+  }
+
+  if (!isEducationPlanRevisionRequest(payload)) {
+    throw new EducationPlanRequestError(
+      502,
+      'EDUCATION_PLAN_REVISION_INVALID_RESPONSE',
+      'Yêu cầu điều chỉnh nhận được không hợp lệ.',
+    );
+  }
+
+  return payload;
+}
 export async function getEducationPlanStructuredContent(
   id: string,
 ): Promise<EducationPlanStructuredContentSnapshot> {

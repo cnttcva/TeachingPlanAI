@@ -83,7 +83,7 @@ export function EducationPlanAdministrativeMetadataForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
 
-    if (saveState === 'saving') {
+    if (isFinalized || saveState === 'saving') {
       return;
     }
 
@@ -130,10 +130,14 @@ export function EducationPlanAdministrativeMetadataForm({
 
         <button
           type="submit"
-          disabled={saveState === 'saving'}
+          disabled={isFinalized || saveState === 'saving'}
           className="rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-600 disabled:cursor-not-allowed disabled:bg-slate-300"
         >
-          {saveState === 'saving' ? 'Đang lưu...' : 'Lưu thông tin hành chính'}
+          {saveState === 'saving'
+            ? 'Đang lưu...'
+            : isFinalized
+              ? 'Đã chốt'
+              : 'Lưu thông tin hành chính'}
         </button>
       </div>
 
@@ -143,7 +147,11 @@ export function EducationPlanAdministrativeMetadataForm({
 
           <select
             value={subjectGroupName}
-            disabled={saveState === 'saving' || subjectGroupOptionsState.status === 'loading'}
+            disabled={
+              isFinalized ||
+              saveState === 'saving' ||
+              subjectGroupOptionsState.status === 'loading'
+            }
             required={isFinalized}
             onChange={(event) => {
               setSubjectGroupName(event.target.value);
@@ -180,7 +188,7 @@ export function EducationPlanAdministrativeMetadataForm({
             type="text"
             value={signingPlace}
             maxLength={160}
-            disabled={saveState === 'saving'}
+            disabled={isFinalized || saveState === 'saving'}
             required={isFinalized}
             onChange={(event) => {
               setSigningPlace(event.target.value);
@@ -197,7 +205,7 @@ export function EducationPlanAdministrativeMetadataForm({
           <input
             type="date"
             value={signingDate}
-            disabled={saveState === 'saving'}
+            disabled={isFinalized || saveState === 'saving'}
             required={isFinalized}
             onChange={(event) => {
               setSigningDate(event.target.value);
@@ -218,8 +226,8 @@ export function EducationPlanAdministrativeMetadataForm({
 
       {isFinalized ? (
         <p className="mt-4 text-sm text-slate-500">
-          Kế hoạch đã chốt; chỉ thông tin hành chính phục vụ xuất Word vẫn có thể cập nhật. Nội
-          dung chuyên môn vẫn được khóa.
+          Kế hoạch đã chốt và không chỉnh sửa trực tiếp. Nếu cần thay đổi, hãy gửi yêu cầu điều
+          chỉnh ở phía trên.
         </p>
       ) : null}
     </form>

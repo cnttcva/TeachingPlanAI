@@ -23,6 +23,7 @@ import { EducationPlanAiEducationSuggestions } from './education-plan-ai-educati
 import { EducationPlanConditionsForm } from './education-plan-conditions-form';
 import { EducationPlanDigitalCompetencySuggestions } from './education-plan-digital-competency-suggestions';
 import { EducationPlanPedagogicalSuggestions } from './education-plan-pedagogical-suggestions';
+import { EducationPlanRevisionRequestPanel } from './education-plan-revision-request-panel';
 import { EducationPlanStructuredContentEditor } from './education-plan-structured-content-editor';
 
 interface EducationPlanDetailWorkspaceProps {
@@ -356,11 +357,13 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
             </span>
 
             <span className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">
-              Revision {plan.revision}
+              Phiên bản {plan.planVersion}
             </span>
           </div>
         </div>
       </section>
+
+      <EducationPlanRevisionRequestPanel plan={plan} />
 
       <EducationPlanStructuredContentEditor
         plan={plan}
