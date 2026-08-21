@@ -235,43 +235,46 @@ describe('SubjectGroupPlanService PL1/v1 structured content', () => {
       throw new Error('Expected PL I document fixture.');
     }
 
+    const transientContent: SubjectGroupPlanStructuredContent = {
+      schemaVersion: 'PL1/v1',
+      documents: [
+        {
+          ...document,
+          distribution: [
+            {
+              lessonName: 'Bài 1. Tìm kiếm thông tin trên Internet',
+              periods: 2,
+              requirements: [],
+            },
+            {
+              lessonName: 'Bài 2. Đánh giá thông tin trên Internet',
+              periods: 2,
+              requirements: [],
+            },
+            {
+              lessonName: 'Bài 3. Chia sẻ thông tin an toàn',
+              periods: 2,
+              requirements: [],
+            },
+            {
+              lessonName: 'Bài 99. Nội dung chưa có trong kho tri thức',
+              periods: 1,
+              requirements: [],
+            },
+          ],
+        },
+      ],
+    };
+
     harness.readStructuredContent.mockResolvedValue({
       ...snapshot,
-      structuredContent: {
-        schemaVersion: 'PL1/v1',
-        documents: [
-          {
-            ...document,
-            distribution: [
-              {
-                lessonName: 'Bài 1. Tìm kiếm thông tin trên Internet',
-                periods: 2,
-                requirements: [],
-              },
-              {
-                lessonName: 'Bài 2. Đánh giá thông tin trên Internet',
-                periods: 2,
-                requirements: [],
-              },
-              {
-                lessonName: 'Bài 3. Chia sẻ thông tin an toàn',
-                periods: 2,
-                requirements: [],
-              },
-              {
-                lessonName: 'Bài 99. Nội dung chưa có trong kho tri thức',
-                periods: 1,
-                requirements: [],
-              },
-            ],
-          },
-        ],
-      },
+      structuredContent: transientContent,
     });
 
     const result = await harness.service.getPl1RequirementSuggestions(
       principal,
       subjectGroupPlanId,
+      transientContent,
     );
 
     expect(result.subjectGroupPlanId).toBe(subjectGroupPlanId);

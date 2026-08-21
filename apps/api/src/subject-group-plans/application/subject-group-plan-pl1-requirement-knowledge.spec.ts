@@ -3281,6 +3281,9 @@ describe('Nội dung giáo dục của địa phương Đắk Lắk - Phú Yên 
 
   it('keeps subject and grade hard gates', () => {
     const card = giaoDucDiaPhuong9RequirementKnowledgeCards[0];
+    if (card === undefined) {
+      throw new Error('Expected a grade 9 local education requirement knowledge card.');
+    }
     expect(matchSubjectGroupPlanPl1RequirementKnowledge({
       subjectName: 'Giáo dục địa phương',
       gradeLevel: 9,
@@ -3308,6 +3311,9 @@ describe('Nội dung giáo dục của địa phương Đắk Lắk - Phú Yên 
 
   it('does not perform fuzzy or contains matching', () => {
     const card = giaoDucDiaPhuong8RequirementKnowledgeCards[0];
+    if (card === undefined) {
+      throw new Error('Expected a grade 8 local education requirement knowledge card.');
+    }
     expect(matchSubjectGroupPlanPl1RequirementKnowledge({
       subjectName: 'Nội dung giáo dục của địa phương',
       gradeLevel: 8,
@@ -3442,6 +3448,9 @@ describe('Hoạt động trải nghiệm, hướng nghiệp 6-9 PL I requirement
   it('keeps subject and grade hard gates without rejecting valid cross-grade canonical names', () => {
     const grade9CareerDecisionCard =
       hoatDongTraiNghiemHuongNghiep9RequirementKnowledgeCards[9];
+    if (grade9CareerDecisionCard === undefined) {
+      throw new Error('Expected the grade 9 career-decision requirement knowledge card.');
+    }
 
     expect(matchSubjectGroupPlanPl1RequirementKnowledge({
       subjectName: 'Hoạt động trải nghiệm',
@@ -3488,6 +3497,9 @@ describe('Hoạt động trải nghiệm, hướng nghiệp 6-9 PL I requirement
 
   it('does not perform fuzzy or contains matching', () => {
     const card = hoatDongTraiNghiemHuongNghiep8RequirementKnowledgeCards[0];
+    if (card === undefined) {
+      throw new Error('Expected a grade 8 experiential-career requirement knowledge card.');
+    }
     expect(matchSubjectGroupPlanPl1RequirementKnowledge({
       subjectName: 'Hoạt động trải nghiệm, hướng nghiệp',
       gradeLevel: 8,

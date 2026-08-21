@@ -40,6 +40,7 @@ const requirementSuggestionsSnapshot: SubjectGroupPlanPl1RequirementSuggestionsS
   planRevision: 2,
   planStatus: 'DRAFT',
   documents: [],
+  taxonomyDocuments: [],
 };
 
 function createHarness() {
@@ -146,12 +147,17 @@ describe('SubjectGroupPlanController PL1/v1 structured content', () => {
     harness.getPl1RequirementSuggestions.mockResolvedValue(requirementSuggestionsSnapshot);
 
     await expect(
-      harness.controller.getPl1RequirementSuggestions(harness.request, subjectGroupPlanId),
+      harness.controller.getPl1RequirementSuggestions(
+        harness.request,
+        subjectGroupPlanId,
+        structuredContent,
+      ),
     ).resolves.toEqual(requirementSuggestionsSnapshot);
 
     expect(harness.getPl1RequirementSuggestions).toHaveBeenCalledWith(
       principal,
       subjectGroupPlanId,
+      structuredContent,
     );
   });
 
@@ -161,7 +167,11 @@ describe('SubjectGroupPlanController PL1/v1 structured content', () => {
     harness.getPl1RequirementSuggestions.mockRejectedValue(new SubjectGroupPlanValidationError());
 
     await expect(
-      harness.controller.getPl1RequirementSuggestions(harness.request, subjectGroupPlanId),
+      harness.controller.getPl1RequirementSuggestions(
+        harness.request,
+        subjectGroupPlanId,
+        structuredContent,
+      ),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 
@@ -171,7 +181,11 @@ describe('SubjectGroupPlanController PL1/v1 structured content', () => {
     harness.getPl1RequirementSuggestions.mockRejectedValue(new SubjectGroupPlanForbiddenError());
 
     await expect(
-      harness.controller.getPl1RequirementSuggestions(harness.request, subjectGroupPlanId),
+      harness.controller.getPl1RequirementSuggestions(
+        harness.request,
+        subjectGroupPlanId,
+        structuredContent,
+      ),
     ).rejects.toBeInstanceOf(ForbiddenException);
   });
 });
