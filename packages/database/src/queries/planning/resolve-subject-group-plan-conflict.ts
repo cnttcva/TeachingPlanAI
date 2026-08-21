@@ -95,7 +95,8 @@ export async function resolveSubjectGroupPlanConflict(
           eq(subjectGroupPlans.schoolUnitId, input.schoolUnitId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     const plan = planRows[0];
 
@@ -237,6 +238,30 @@ export async function resolveSubjectGroupPlanConflict(
 
     if (resolution === undefined) {
       throw new Error('Conflict resolution upsert did not return a row.');
+    }
+
+    const invalidatedPlanRows = await transaction
+      .update(subjectGroupPlans)
+      .set({
+        structuredContent: null,
+        revision: sql`${subjectGroupPlans.revision} + 1`,
+        updatedAt: sql`now()`,
+      })
+      .where(
+        and(
+          eq(subjectGroupPlans.id, plan.id),
+          eq(subjectGroupPlans.schoolUnitId, input.schoolUnitId),
+          eq(subjectGroupPlans.status, 'DRAFT'),
+        ),
+      )
+      .returning({
+        id: subjectGroupPlans.id,
+      });
+
+    if (invalidatedPlanRows[0] === undefined) {
+      throw new Error(
+        'DRAFT Subject Group Plan changed while its conflict resolution was updated.',
+      );
     }
 
     return {

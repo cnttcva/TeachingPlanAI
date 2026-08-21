@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 
 import type { Database } from '../../client.js';
 import { schoolUnitMemberships } from '../../schema/identity-access/school-unit-membership.js';
@@ -6,6 +6,7 @@ import { users } from '../../schema/identity-access/user.js';
 import { subjectGroupMemberships, subjectGroups } from '../../schema/organization/subject-group.js';
 import { educationPlans } from '../../schema/planning/education-plan.js';
 import {
+  subjectGroupPlanResolutions,
   subjectGroupPlans,
   subjectGroupPlanSources,
   type SubjectGroupPlanSourceRecord,
@@ -81,7 +82,8 @@ export async function addSubjectGroupPlanSource(
           eq(subjectGroupPlans.schoolUnitId, input.schoolUnitId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     const plan = planRows[0];
 
@@ -100,6 +102,9 @@ export async function addSubjectGroupPlanSource(
     const sourceRows = await transaction
       .select({
         educationPlanId: educationPlans.id,
+        previousPlanId: educationPlans.previousPlanId,
+        subjectName: educationPlans.subjectName,
+        gradeLevel: educationPlans.gradeLevel,
         sourceRevision: educationPlans.revision,
         sourceFinalizedAt: educationPlans.finalizedAt,
       })
@@ -148,6 +153,86 @@ export async function addSubjectGroupPlanSource(
       throw new Error('Eligible FINALIZED Education Plan source must have finalizedAt.');
     }
 
+    const finalizedReplacementRows = await transaction
+      .select({
+        id: educationPlans.id,
+      })
+      .from(educationPlans)
+      .where(
+        and(
+          eq(educationPlans.schoolUnitId, input.schoolUnitId),
+          eq(educationPlans.academicYear, plan.academicYear),
+          eq(educationPlans.previousPlanId, eligibleSource.educationPlanId),
+          eq(educationPlans.status, 'FINALIZED'),
+        ),
+      )
+      .limit(1);
+
+    if (finalizedReplacementRows[0] !== undefined) {
+      return {
+        status: 'SOURCE_NOT_ELIGIBLE',
+      };
+    }
+
+    const existingSelectedRows = await transaction
+      .select({
+        id: subjectGroupPlanSources.id,
+      })
+      .from(subjectGroupPlanSources)
+      .where(
+        and(
+          eq(subjectGroupPlanSources.subjectGroupPlanId, plan.id),
+          eq(subjectGroupPlanSources.educationPlanId, eligibleSource.educationPlanId),
+        ),
+      )
+      .limit(1);
+
+    if (existingSelectedRows[0] !== undefined) {
+      return {
+        status: 'ALREADY_ADDED',
+      };
+    }
+
+    const ancestorEducationPlanIds: string[] = [];
+    const visitedEducationPlanIds = new Set<string>([eligibleSource.educationPlanId]);
+    let previousPlanId = eligibleSource.previousPlanId;
+
+    while (previousPlanId !== null) {
+      if (visitedEducationPlanIds.has(previousPlanId)) {
+        return {
+          status: 'SOURCE_NOT_ELIGIBLE',
+        };
+      }
+
+      visitedEducationPlanIds.add(previousPlanId);
+
+      const ancestorRows = await transaction
+        .select({
+          id: educationPlans.id,
+          previousPlanId: educationPlans.previousPlanId,
+        })
+        .from(educationPlans)
+        .where(
+          and(
+            eq(educationPlans.id, previousPlanId),
+            eq(educationPlans.schoolUnitId, input.schoolUnitId),
+            eq(educationPlans.academicYear, plan.academicYear),
+          ),
+        )
+        .limit(1);
+
+      const ancestor = ancestorRows[0];
+
+      if (ancestor === undefined) {
+        return {
+          status: 'SOURCE_NOT_ELIGIBLE',
+        };
+      }
+
+      ancestorEducationPlanIds.push(ancestor.id);
+      previousPlanId = ancestor.previousPlanId;
+    }
+
     const insertedRows = await transaction
       .insert(subjectGroupPlanSources)
       .values({
@@ -166,6 +251,49 @@ export async function addSubjectGroupPlanSource(
       return {
         status: 'ALREADY_ADDED',
       };
+    }
+
+    if (ancestorEducationPlanIds.length > 0) {
+      await transaction
+        .delete(subjectGroupPlanSources)
+        .where(
+          and(
+            eq(subjectGroupPlanSources.subjectGroupPlanId, plan.id),
+            inArray(subjectGroupPlanSources.educationPlanId, ancestorEducationPlanIds),
+          ),
+        );
+    }
+
+    await transaction
+      .delete(subjectGroupPlanResolutions)
+      .where(
+        and(
+          eq(subjectGroupPlanResolutions.subjectGroupPlanId, plan.id),
+          eq(subjectGroupPlanResolutions.subjectName, eligibleSource.subjectName),
+          eq(subjectGroupPlanResolutions.gradeLevel, eligibleSource.gradeLevel),
+        ),
+      );
+
+    const invalidatedPlanRows = await transaction
+      .update(subjectGroupPlans)
+      .set({
+        structuredContent: null,
+        revision: sql`${subjectGroupPlans.revision} + 1`,
+        updatedAt: sql`now()`,
+      })
+      .where(
+        and(
+          eq(subjectGroupPlans.id, plan.id),
+          eq(subjectGroupPlans.schoolUnitId, input.schoolUnitId),
+          eq(subjectGroupPlans.status, 'DRAFT'),
+        ),
+      )
+      .returning({
+        id: subjectGroupPlans.id,
+      });
+
+    if (invalidatedPlanRows[0] === undefined) {
+      throw new Error('DRAFT Subject Group Plan changed while its source set was being updated.');
     }
 
     return {

@@ -1,8 +1,9 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 
 import type { Database } from '../../client.js';
 import { schoolUnitMemberships } from '../../schema/identity-access/school-unit-membership.js';
 import { subjectGroupMemberships, subjectGroups } from '../../schema/organization/subject-group.js';
+import { educationPlans } from '../../schema/planning/education-plan.js';
 import {
   subjectGroupPlans,
   subjectGroupPlanSources,
@@ -42,6 +43,7 @@ export async function finalizeSubjectGroupPlan(
     const accessibleRows = await transaction
       .select({
         id: subjectGroupPlans.id,
+        academicYear: subjectGroupPlans.academicYear,
         status: subjectGroupPlans.status,
         revision: subjectGroupPlans.revision,
         structuredContent: subjectGroupPlans.structuredContent,
@@ -79,7 +81,8 @@ export async function finalizeSubjectGroupPlan(
           eq(subjectGroupPlans.schoolUnitId, input.schoolUnitId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     const accessiblePlan = accessibleRows[0];
 
@@ -106,15 +109,66 @@ export async function finalizeSubjectGroupPlan(
 
     const sourceRows = await transaction
       .select({
-        subjectGroupPlanId: subjectGroupPlanSources.subjectGroupPlanId,
+        educationPlanId: subjectGroupPlanSources.educationPlanId,
+        sourceRevision: subjectGroupPlanSources.sourceRevision,
+        sourceFinalizedAt: subjectGroupPlanSources.sourceFinalizedAt,
+        currentSchoolUnitId: educationPlans.schoolUnitId,
+        currentAcademicYear: educationPlans.academicYear,
+        currentRevision: educationPlans.revision,
+        currentStatus: educationPlans.status,
+        currentFinalizedAt: educationPlans.finalizedAt,
+        structuredContent: educationPlans.structuredContent,
       })
       .from(subjectGroupPlanSources)
-      .where(eq(subjectGroupPlanSources.subjectGroupPlanId, input.subjectGroupPlanId))
-      .limit(1);
+      .innerJoin(educationPlans, eq(educationPlans.id, subjectGroupPlanSources.educationPlanId))
+      .where(eq(subjectGroupPlanSources.subjectGroupPlanId, input.subjectGroupPlanId));
 
-    if (sourceRows[0] === undefined) {
+    if (sourceRows.length === 0) {
       return {
         status: 'PLAN_INCOMPLETE',
+      };
+    }
+
+    for (const source of sourceRows) {
+      const currentFinalizedAt = source.currentFinalizedAt;
+
+      if (
+        source.currentSchoolUnitId !== input.schoolUnitId ||
+        source.currentAcademicYear !== accessiblePlan.academicYear ||
+        source.currentStatus !== 'FINALIZED' ||
+        source.currentRevision !== source.sourceRevision ||
+        currentFinalizedAt === null ||
+        currentFinalizedAt.getTime() !== source.sourceFinalizedAt.getTime() ||
+        source.structuredContent === null ||
+        source.structuredContent.schemaVersion !== 'PL3/v1'
+      ) {
+        return {
+          status: 'PLAN_CHANGED',
+        };
+      }
+    }
+
+    const sourceEducationPlanIds = sourceRows.map((source) => source.educationPlanId);
+
+    const supersedingRows = await transaction
+      .select({
+        id: educationPlans.id,
+      })
+      .from(educationPlans)
+      .where(
+        and(
+          eq(educationPlans.schoolUnitId, input.schoolUnitId),
+          eq(educationPlans.academicYear, accessiblePlan.academicYear),
+          eq(educationPlans.status, 'FINALIZED'),
+          isNotNull(educationPlans.previousPlanId),
+          inArray(educationPlans.previousPlanId, sourceEducationPlanIds),
+        ),
+      )
+      .limit(1);
+
+    if (supersedingRows[0] !== undefined) {
+      return {
+        status: 'PLAN_CHANGED',
       };
     }
 

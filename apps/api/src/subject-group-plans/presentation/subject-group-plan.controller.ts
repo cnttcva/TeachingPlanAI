@@ -56,13 +56,13 @@ function mapConflict(error: SubjectGroupPlanConflictError): ConflictException {
     case 'SOURCE_NOT_ELIGIBLE':
       return new ConflictException({
         code: 'SUBJECT_GROUP_PLAN_SOURCE_NOT_ELIGIBLE',
-        message: 'Phụ lục II không còn đủ điều kiện làm nguồn cho Phụ lục I này.',
+        message: 'Phụ lục III không còn đủ điều kiện làm nguồn cho Phụ lục I này.',
       });
 
     case 'SOURCE_ALREADY_ADDED':
       return new ConflictException({
         code: 'SUBJECT_GROUP_PLAN_SOURCE_ALREADY_ADDED',
-        message: 'Phụ lục II này đã được thêm vào Phụ lục I.',
+        message: 'Phụ lục III này đã được thêm vào Phụ lục I.',
       });
     case 'PLAN_INCOMPLETE':
       return new ConflictException({
@@ -273,7 +273,7 @@ export class SubjectGroupPlanController {
     if (body === undefined || typeof body.educationPlanId !== 'string') {
       throw new BadRequestException({
         code: 'SUBJECT_GROUP_PLAN_SOURCE_REQUEST_INVALID',
-        message: 'Thiếu hoặc sai thông tin Phụ lục II nguồn.',
+        message: 'Thiếu hoặc sai thông tin Phụ lục III nguồn.',
       });
     }
 
@@ -287,7 +287,7 @@ export class SubjectGroupPlanController {
       if (error instanceof SubjectGroupPlanValidationError) {
         throw new BadRequestException({
           code: 'SUBJECT_GROUP_PLAN_SOURCE_REQUEST_INVALID',
-          message: 'Thông tin nguồn Phụ lục II chưa hợp lệ.',
+          message: 'Thông tin nguồn Phụ lục III chưa hợp lệ.',
         });
       }
 

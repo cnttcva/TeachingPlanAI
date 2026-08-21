@@ -104,20 +104,40 @@ export async function listSubjectGroupPl3SourceCandidates(
       asc(educationPlans.id),
     );
 
-  return rows.map((row) => {
-    if (row.sourceFinalizedAt === null) {
-      throw new Error('FINALIZED Education Plan source must have finalizedAt.');
-    }
+  const supersededRows = await database
+    .select({
+      previousPlanId: educationPlans.previousPlanId,
+    })
+    .from(educationPlans)
+    .where(
+      and(
+        eq(educationPlans.schoolUnitId, input.schoolUnitId),
+        eq(educationPlans.academicYear, input.academicYear),
+        eq(educationPlans.status, 'FINALIZED'),
+        isNotNull(educationPlans.previousPlanId),
+      ),
+    );
 
-    return {
-      educationPlanId: row.educationPlanId,
-      title: row.title,
-      academicYear: row.academicYear,
-      subjectName: row.subjectName,
-      gradeLevel: row.gradeLevel,
-      teacherName: row.teacherName,
-      sourceRevision: row.sourceRevision,
-      sourceFinalizedAt: row.sourceFinalizedAt,
-    };
-  });
+  const supersededEducationPlanIds = new Set(
+    supersededRows.flatMap((row) => (row.previousPlanId === null ? [] : [row.previousPlanId])),
+  );
+
+  return rows
+    .filter((row) => !supersededEducationPlanIds.has(row.educationPlanId))
+    .map((row) => {
+      if (row.sourceFinalizedAt === null) {
+        throw new Error('FINALIZED Education Plan source must have finalizedAt.');
+      }
+
+      return {
+        educationPlanId: row.educationPlanId,
+        title: row.title,
+        academicYear: row.academicYear,
+        subjectName: row.subjectName,
+        gradeLevel: row.gradeLevel,
+        teacherName: row.teacherName,
+        sourceRevision: row.sourceRevision,
+        sourceFinalizedAt: row.sourceFinalizedAt,
+      };
+    });
 }
