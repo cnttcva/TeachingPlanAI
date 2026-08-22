@@ -471,6 +471,7 @@ function createSectionChildren(
       '(Kèm theo Công văn số 5512/BGDĐT-GDTrH ngày 18 tháng 12 năm 2020 của Bộ GDĐT)',
       {
         alignment: AlignmentType.CENTER,
+        italics: true,
         after: 140,
       },
     ),
