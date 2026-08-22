@@ -7,9 +7,9 @@
     "build": "node scripts/run-next.mjs build",
     "start": "node scripts/run-next.mjs start",
     "lint": "eslint",
-    "predev": "pnpm --filter @teaching-plan-ai/configuration run build",
-    "prebuild": "pnpm --filter @teaching-plan-ai/configuration run build",
-    "prestart": "pnpm --filter @teaching-plan-ai/configuration run build",
+    "predev": "pnpm --filter @teaching-plan-ai/configuration run build && pnpm --filter @teaching-plan-ai/contracts run build",
+    "prebuild": "pnpm --filter @teaching-plan-ai/configuration run build && pnpm --filter @teaching-plan-ai/contracts run build",
+    "prestart": "pnpm --filter @teaching-plan-ai/configuration run build && pnpm --filter @teaching-plan-ai/contracts run build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
