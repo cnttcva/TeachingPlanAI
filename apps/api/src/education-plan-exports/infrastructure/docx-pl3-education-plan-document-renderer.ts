@@ -633,7 +633,7 @@ export class DocxPl3EducationPlanDocumentRenderer implements EducationPlanDocume
               size: TITLE_FONT_SIZE,
             }),
             paragraph(
-              '(Kèm theo Công văn số 05/SGDĐT-GDPT ngày 04 tháng 01 năm 2021 của Sở GDĐT)',
+              '(Kèm theo Công văn số 5512/BGDĐT-GDTrH ngày 18 tháng 12 năm 2020 của Bộ GDĐT)',
               {
                 alignment: AlignmentType.CENTER,
                 italics: true,

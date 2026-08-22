@@ -467,6 +467,13 @@ function createSectionChildren(
         after: 140,
       },
     ),
+    paragraph(
+      '(Kèm theo Công văn số 5512/BGDĐT-GDTrH ngày 18 tháng 12 năm 2020 của Bộ GDĐT)',
+      {
+        alignment: AlignmentType.CENTER,
+        after: 140,
+      },
+    ),
     createAdministrativeHeader(exportDocument),
     paragraph('KẾ HOẠCH DẠY HỌC CỦA TỔ CHUYÊN MÔN', {
       alignment: AlignmentType.CENTER,
