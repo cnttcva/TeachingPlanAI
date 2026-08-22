@@ -46,6 +46,36 @@ type WorkspaceState =
       readonly message: string;
     };
 
+async function fetchWorkspaceData(academicYear: string): Promise<WorkspaceData> {
+  const context = await getSubjectGroupPlanWorkspaceContext(academicYear);
+
+  const candidates = await listSubjectGroupPlanSourceCandidates(
+    context.subjectGroup.id,
+    academicYear,
+  );
+
+  if (context.plan === null) {
+    return {
+      context,
+      candidates,
+      detail: null,
+      aggregation: null,
+    };
+  }
+
+  const [detail, aggregation] = await Promise.all([
+    getSubjectGroupPlanDetail(context.plan.id),
+    getSubjectGroupPlanAggregation(context.plan.id),
+  ]);
+
+  return {
+    context,
+    candidates,
+    detail,
+    aggregation,
+  };
+}
+
 function getErrorMessage(error: unknown): string {
   if (!(error instanceof SubjectGroupPlanRequestError)) {
     return 'Không thể hoàn tất yêu cầu Phụ lục I. Vui lòng thử lại.';
@@ -151,40 +181,11 @@ export default function SubjectGroupPlansPage() {
     setActionError(null);
 
     try {
-      const context = await getSubjectGroupPlanWorkspaceContext(academicYear);
-
-      const candidates = await listSubjectGroupPlanSourceCandidates(
-        context.subjectGroup.id,
-        academicYear,
-      );
-
-      if (context.plan === null) {
-        setState({
-          status: 'ready',
-          data: {
-            context,
-            candidates,
-            detail: null,
-            aggregation: null,
-          },
-        });
-
-        return;
-      }
-
-      const [detail, aggregation] = await Promise.all([
-        getSubjectGroupPlanDetail(context.plan.id),
-        getSubjectGroupPlanAggregation(context.plan.id),
-      ]);
+      const data = await fetchWorkspaceData(academicYear);
 
       setState({
         status: 'ready',
-        data: {
-          context,
-          candidates,
-          detail,
-          aggregation,
-        },
+        data,
       });
     } catch (error: unknown) {
       setState({
@@ -195,8 +196,34 @@ export default function SubjectGroupPlansPage() {
   }, []);
 
   useEffect(() => {
-    void loadWorkspace(defaultAcademicYear);
-  }, [loadWorkspace]);
+    let active = true;
+
+    void fetchWorkspaceData(defaultAcademicYear)
+      .then((data) => {
+        if (!active) {
+          return;
+        }
+
+        setState({
+          status: 'ready',
+          data,
+        });
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+
+        setState({
+          status: 'error',
+          message: getErrorMessage(error),
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function refreshCurrentWorkspace() {
     if (state.status !== 'ready') {

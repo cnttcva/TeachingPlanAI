@@ -104,8 +104,31 @@ export function SchoolAdministrationWorkspace() {
   }, []);
 
   useEffect(() => {
-    void loadWorkspace();
-  }, [loadWorkspace]);
+    let active = true;
+
+    void getSchoolAdministrationWorkspace()
+      .then((data) => {
+        if (!active) {
+          return;
+        }
+
+        setState({ status: 'ready', data });
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+
+        setState({
+          status: 'error',
+          message: getErrorMessage(error),
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function applyWorkspace(data: SchoolAdministrationWorkspaceData, message: string) {
     setState({ status: 'ready', data });

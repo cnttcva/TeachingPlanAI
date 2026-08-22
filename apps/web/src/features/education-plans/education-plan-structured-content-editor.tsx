@@ -149,15 +149,14 @@ export function EducationPlanStructuredContentEditor({
   );
 
   const [hasPersistedProjection, setHasPersistedProjection] = useState(false);
+  const [resolvedLoadRequestKey, setResolvedLoadRequestKey] = useState<string | null>(null);
 
+  const loadRequestKey = `${plan.id}:${refreshKey}`;
+  const isLoading = resolvedLoadRequestKey !== loadRequestKey;
   const editable = plan.status === 'DRAFT';
 
   useEffect(() => {
     let active = true;
-
-    setLoadState({
-      status: 'loading',
-    });
 
     void getEducationPlanStructuredContent(plan.id)
       .then((snapshot) => {
@@ -173,6 +172,8 @@ export function EducationPlanStructuredContentEditor({
           status: 'idle',
         });
 
+        setResolvedLoadRequestKey(loadRequestKey);
+
         setLoadState({
           status: 'ready',
         });
@@ -187,6 +188,8 @@ export function EducationPlanStructuredContentEditor({
           return;
         }
 
+        setResolvedLoadRequestKey(loadRequestKey);
+
         setLoadState({
           status: 'error',
           message: getErrorMessage(error),
@@ -196,7 +199,7 @@ export function EducationPlanStructuredContentEditor({
     return () => {
       active = false;
     };
-  }, [plan.id, refreshKey, router]);
+  }, [loadRequestKey, plan.id, router]);
 
   function markChanged() {
     if (saveState.status !== 'idle') {
@@ -240,7 +243,7 @@ export function EducationPlanStructuredContentEditor({
   }
 
   async function handleSave() {
-    if (!editable || loadState.status !== 'ready' || saveState.status === 'saving') {
+    if (!editable || isLoading || loadState.status !== 'ready' || saveState.status === 'saving') {
       return;
     }
 
@@ -283,7 +286,7 @@ export function EducationPlanStructuredContentEditor({
     }
   }
 
-  if (loadState.status === 'loading') {
+  if (isLoading) {
     return (
       <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
         <p className="text-sm text-slate-500">Đang tải cấu trúc Phụ lục III...</p>
