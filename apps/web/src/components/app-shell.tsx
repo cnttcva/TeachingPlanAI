@@ -131,13 +131,13 @@ const navigationItems: readonly NavigationItem[] = [
     href: '/',
   },
   {
-    label: 'Kế hoạch giáo dục',
+    label: 'KHGD của giáo viên',
     description: 'Quản lý và cập nhật',
     icon: 'planning',
     href: '/education-plans',
   },
   {
-    label: 'Phụ lục I tổ chuyên môn',
+    label: 'KHGD tổ chuyên môn',
     description: 'Kế hoạch dạy học môn học của tổ chuyên môn',
     icon: 'planning',
     href: '/subject-group-plans',
@@ -377,7 +377,7 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
             href="/"
             className="flex min-w-0 items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
           >
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-sm font-black tracking-tight text-blue-700 shadow-lg shadow-blue-950/30">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[16px] border border-white/70 bg-white text-base font-black tracking-[-0.04em] text-blue-700 shadow-[0_10px_30px_rgba(15,23,42,0.28)]">
               TP
             </span>
 
@@ -495,10 +495,10 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
 
         <div className="border-t border-white/10 p-4">
           <div className="rounded-2xl border border-white/10 bg-white/[0.07] p-3">
-            <p className="text-xs font-semibold text-white">Nền tảng đã sẵn sàng</p>
+            <p className="text-xs font-semibold text-white">Trạng thái hệ thống</p>
             <div className="mt-2 flex items-center gap-2 text-[11px] text-blue-100/70">
               <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_4px_rgba(52,211,153,0.12)]" />
-              Web, API và Worker ổn định
+              Sẵn sàng sử dụng
             </div>
           </div>
 

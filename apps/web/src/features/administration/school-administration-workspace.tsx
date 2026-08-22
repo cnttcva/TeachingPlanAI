@@ -575,7 +575,16 @@ export function SchoolAdministrationWorkspace() {
               </button>
             </div>
 
-            <div className="mt-5 space-y-4">
+            <div className="mt-5 hidden grid-cols-[1.2fr_1.5fr_1.2fr_1fr_110px_90px] gap-3 px-4 text-[10px] font-bold uppercase tracking-wide text-slate-400 lg:grid">
+  <span>Thành viên</span>
+  <span>Email</span>
+  <span>Vai trò</span>
+  <span>Tổ chuyên môn</span>
+  <span>Trạng thái</span>
+  <span></span>
+</div>
+
+<div className="mt-2 space-y-2">
               {data.members.map((member) => {
                 const systemAdmin = hasSystemAdminRole(member);
                 const managedRoleCodes = member.roles
@@ -585,10 +594,63 @@ export function SchoolAdministrationWorkspace() {
                   .join(',');
 
                 return (
-                  <article
+                  <details
                     key={member.membershipId}
-                    className="rounded-3xl border border-slate-200 bg-slate-50/50 p-5"
+                    className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm open:border-blue-200 open:shadow-md"
                   >
+                    <summary className="grid cursor-pointer list-none items-center gap-3 px-4 py-3 transition hover:bg-slate-50 lg:grid-cols-[1.2fr_1.5fr_1.2fr_1fr_110px_90px]">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-slate-950">
+                          {member.displayName}
+                        </p>
+                        <p className="mt-0.5 truncate text-xs text-slate-500 lg:hidden">
+                          {member.email}
+                        </p>
+                      </div>
+
+                      <p className="hidden truncate text-xs text-slate-600 lg:block">
+                        {member.email}
+                      </p>
+
+                      <p className="truncate text-xs font-semibold text-slate-700">
+                        {member.roles.length > 0
+                          ? member.roles.map((role) => role.name).join(' · ')
+                          : 'Chưa gán vai trò'}
+                      </p>
+
+                      <p className="truncate text-xs text-slate-600">
+                        {member.subjectGroup?.name ?? 'Chưa gán tổ'}
+                      </p>
+
+                      <span
+                        className={[
+                          'w-fit rounded-full px-2.5 py-1 text-[10px] font-bold',
+                          member.membershipStatus === 'ACTIVE'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : member.membershipStatus === 'SUSPENDED'
+                              ? 'bg-amber-50 text-amber-700'
+                              : 'bg-slate-100 text-slate-600',
+                        ].join(' ')}
+                      >
+                        {member.membershipStatus === 'ACTIVE'
+                          ? 'Hoạt động'
+                          : member.membershipStatus === 'SUSPENDED'
+                            ? 'Tạm khóa'
+                            : 'Lưu trữ'}
+                      </span>
+
+                      <span className="inline-flex items-center justify-end gap-1 text-xs font-bold text-blue-700">
+                        Chi tiết
+                        <span
+                          aria-hidden="true"
+                          className="transition-transform duration-200 group-open:rotate-180"
+                        >
+                          ⌄
+                        </span>
+                      </span>
+                    </summary>
+
+                    <div className="border-t border-slate-100 bg-slate-50/50 p-4">
                     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                       <div>
                         <h3 className="text-base font-black text-slate-950">{member.displayName}</h3>
@@ -896,7 +958,8 @@ export function SchoolAdministrationWorkspace() {
                         </form>
                       </div>
                     )}
-                  </article>
+                    </div>
+                  </details>
                 );
               })}
             </div>

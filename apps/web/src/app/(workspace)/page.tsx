@@ -6,350 +6,382 @@ const overviewMetrics = [
     value: '0',
     description: 'Chưa có kế hoạch được tạo',
     valueClass: 'text-blue-700',
-    badgeClass: 'bg-blue-50 text-blue-700',
+    iconClass: 'bg-blue-50 text-blue-700',
+    icon: 'KH',
   },
   {
     label: 'Chờ rà soát',
     value: '0',
     description: 'Không có hồ sơ tồn đọng',
     valueClass: 'text-amber-700',
-    badgeClass: 'bg-amber-50 text-amber-700',
+    iconClass: 'bg-amber-50 text-amber-700',
+    icon: 'RS',
   },
   {
     label: 'Module dữ liệu',
     value: '13',
-    description: 'Các schema nền tảng đã sẵn sàng',
+    description: 'Nguồn dữ liệu đã sẵn sàng',
     valueClass: 'text-violet-700',
-    badgeClass: 'bg-violet-50 text-violet-700',
+    iconClass: 'bg-violet-50 text-violet-700',
+    icon: 'DL',
   },
   {
-    label: 'Dịch vụ ứng dụng',
-    value: '3/3',
-    description: 'Web, API và Worker hoạt động',
+    label: 'Trạng thái hệ thống',
+    value: 'Ổn định',
+    description: 'Sẵn sàng sử dụng',
     valueClass: 'text-emerald-700',
-    badgeClass: 'bg-emerald-50 text-emerald-700',
+    iconClass: 'bg-emerald-50 text-emerald-700',
+    icon: '☑',
   },
 ] as const;
 
 const dashboardModules = [
   {
     code: 'KH',
-    title: 'Kế hoạch giáo dục',
-    description: 'Tạo mới, tải lên và quản lý kế hoạch giáo dục môn học hoặc lớp học.',
+    title: 'KHGD của giáo viên',
+    description: 'Tạo mới và quản lý kế hoạch dạy học.',
     iconClass: 'bg-blue-50 text-blue-700',
+    accentClass: 'from-blue-500/10 to-blue-50/20',
   },
   {
     code: 'NS',
     title: 'Tích hợp năng lực số',
-    description: 'Phân tích nội dung bài học và đề xuất năng lực số phù hợp.',
+    description: 'Phân tích nội dung bài học và đề xuất.',
     iconClass: 'bg-violet-50 text-violet-700',
+    accentClass: 'from-violet-500/10 to-violet-50/20',
   },
   {
     code: 'HT',
     title: 'Điều kiện hạ tầng CNTT',
-    description: 'Khai báo thiết bị, kết nối, phần mềm và điều kiện dạy học thực tế.',
+    description: 'Khai báo thiết bị, phần mềm và điều kiện.',
     iconClass: 'bg-cyan-50 text-cyan-700',
+    accentClass: 'from-cyan-500/10 to-cyan-50/20',
   },
   {
     code: 'RAG',
     title: 'Kho tri thức RAG',
-    description: 'Quản lý chương trình, văn bản, khung năng lực và tài liệu tham chiếu.',
-    iconClass: 'bg-indigo-50 text-indigo-700',
+    description: 'Quản lý chương trình, văn bản và tài liệu.',
+    iconClass: 'bg-orange-50 text-orange-700',
+    accentClass: 'from-orange-500/10 to-orange-50/20',
   },
   {
     code: 'PD',
     title: 'Rà soát và phê duyệt',
-    description: 'Giáo viên chỉnh sửa; tổ chuyên môn và cán bộ quản lý thực hiện rà soát.',
-    iconClass: 'bg-amber-50 text-amber-700',
+    description: 'Giáo viên hoàn thiện, tổ chuyên môn rà soát.',
+    iconClass: 'bg-rose-50 text-rose-700',
+    accentClass: 'from-rose-500/10 to-rose-50/20',
   },
   {
     code: 'DOC',
     title: 'Xuất kế hoạch Word',
-    description: 'Chốt nội dung và xuất kế hoạch giáo dục theo đúng mẫu quy định.',
+    description: 'Chốt nội dung và xuất file theo mẫu.',
     iconClass: 'bg-emerald-50 text-emerald-700',
+    accentClass: 'from-emerald-500/10 to-emerald-50/20',
   },
 ] as const;
 
+const moduleIcons = {
+  KH: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="5" y="4" width="14" height="16" rx="2" />
+      <path d="M9 4V2h6v2M8 10h8M8 14h8M8 18h5" />
+    </svg>
+  ),
+  NS: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+      <rect x="4" y="13" width="3" height="7" rx="1" />
+      <rect x="9" y="10" width="3" height="10" rx="1" />
+      <rect x="14" y="6" width="3" height="14" rx="1" />
+      <rect x="19" y="3" width="2" height="17" rx="1" />
+    </svg>
+  ),
+  HT: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 11 12 4l9 7M6 10v10h12V10M10 20v-6h4v6" />
+    </svg>
+  ),
+  RAG: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+      <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />
+    </svg>
+  ),
+  PD: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <rect x="4" y="3" width="11" height="16" rx="2" />
+      <path d="M7 8h5M7 12h5M7 16h3" />
+      <circle cx="17" cy="16" r="3" />
+      <path d="m19.2 18.2 2 2" />
+    </svg>
+  ),
+  DOC: (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 3h8l4 4v14H6V3Z" />
+      <path d="M14 3v5h4M8 11l1.5 6 2.5-4 2.5 4L16 11" />
+    </svg>
+  ),
+} as const;
 const workflowSteps = [
   {
     number: '01',
     title: 'Tiếp nhận kế hoạch',
-    description: 'Giáo viên tải lên kế hoạch giáo dục chưa được tích hợp năng lực số.',
   },
   {
     number: '02',
     title: 'Khai báo điều kiện',
-    description: 'Ghi nhận hạ tầng CNTT, thiết bị và đặc điểm thực tế của lớp học.',
   },
   {
     number: '03',
     title: 'AI phân tích và gợi ý',
-    description: 'Đối chiếu kho tri thức để đề xuất nội dung tích hợp phù hợp.',
   },
   {
     number: '04',
     title: 'Rà soát và hoàn thiện',
-    description: 'Giáo viên xem, sửa, xóa hoặc bổ sung các đề xuất của hệ thống.',
   },
   {
     number: '05',
     title: 'Chốt và xuất bản',
-    description: 'Phê duyệt nội dung cuối cùng và xuất file kế hoạch Word.',
-  },
-] as const;
-
-const platformServices = [
-  {
-    name: 'Web Application',
-    detail: 'Next.js · Cổng 3000',
-  },
-  {
-    name: 'API Service',
-    detail: 'NestJS · Cổng 3001',
-  },
-  {
-    name: 'Worker Service',
-    detail: 'NestJS · Cổng 3002',
-  },
-  {
-    name: 'PostgreSQL',
-    detail: '13 module schema · Drizzle ORM',
-  },
-  {
-    name: 'Redis và MinIO',
-    detail: 'Cache, hàng đợi và lưu trữ tệp',
   },
 ] as const;
 
 export default function Home() {
   return (
-    <div className="space-y-7">
-      <section className="relative overflow-hidden rounded-[30px] border border-blue-100 bg-[linear-gradient(135deg,#eff6ff_0%,#ffffff_50%,#eef2ff_100%)] p-6 shadow-[0_24px_70px_rgba(30,64,175,0.09)] sm:p-8 lg:p-10">
+    <div className="space-y-5 pb-2">
+      <section className="relative overflow-hidden rounded-[30px] border border-blue-100 bg-[linear-gradient(125deg,#ffffff_0%,#f8fbff_46%,#eef5ff_100%)] shadow-[0_24px_70px_rgba(30,64,175,0.08)]">
         <div
           aria-hidden="true"
-          className="absolute -top-24 -right-20 h-72 w-72 rounded-full bg-blue-200/30 blur-3xl"
+          className="absolute -left-24 -top-32 h-80 w-80 rounded-full bg-cyan-200/20 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-blue-300/25 blur-3xl"
         />
 
-        <div className="relative grid items-center gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-blue-700 shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+        <div className="relative grid min-h-[350px] items-center gap-6 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_430px] lg:p-10">
+          <div className="relative z-10">
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/90 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.13em] text-blue-700 shadow-sm">
+              <span className="text-base leading-none text-blue-600">✦</span>
               Nền tảng kỹ thuật đã sẵn sàng
             </span>
 
-            <h1 className="mt-5 text-3xl font-black tracking-[-0.045em] text-slate-950 sm:text-4xl lg:text-5xl">
+            <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.035em] text-slate-950 sm:text-[44px] lg:text-[46px]">
               Tổng quan
-              <span className="block text-blue-700">Teaching Plan AI</span>
+              <span className="mt-1 block bg-[linear-gradient(90deg,#2563eb,#4f46e5)] bg-clip-text text-transparent">
+                Teaching Plan AI
+              </span>
             </h1>
 
-            <p className="mt-5 max-w-3xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Hỗ trợ giáo viên xây dựng kế hoạch giáo dục, phân tích nội dung bài học và tích hợp
-              năng lực số phù hợp với điều kiện thực tế của nhà trường.
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base sm:leading-7">
+              Hỗ trợ giáo viên xây dựng kế hoạch giáo dục, phân tích nội dung bài học
+              và tích hợp năng lực số phù hợp với điều kiện thực tế của nhà trường.
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/education-plans"
-                className="flex h-12 items-center justify-center rounded-2xl bg-blue-700 px-5 text-sm font-bold text-white shadow-lg shadow-blue-700/20 transition hover:bg-blue-800"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-blue-700 px-6 text-sm font-bold text-white shadow-lg shadow-blue-700/20 transition hover:-translate-y-0.5 hover:bg-blue-800"
               >
-                Tạo kế hoạch đầu tiên
+                <span className="text-xl font-light leading-none">＋</span>
+                Tạo kế hoạch
               </Link>
 
-              <button
-                type="button"
-                disabled
-                className="h-12 rounded-2xl border border-slate-200 bg-white/80 px-5 text-sm font-bold text-slate-700 opacity-80 shadow-sm"
+              <a
+                href="#huong-dan-quy-trinh"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white/90 px-6 text-sm font-bold text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700"
               >
-                Xem hướng dẫn quy trình
-              </button>
+                <span aria-hidden="true">▣</span>
+                Hướng dẫn quy trình
+              </a>
             </div>
-
-            <p className="mt-3 text-xs text-slate-500">
-              Chức năng tạo Kế hoạch giáo dục đã sẵn sàng để bắt đầu sử dụng.
-            </p>
           </div>
 
-          <div className="rounded-[26px] border border-white/80 bg-white/80 p-5 shadow-xl shadow-blue-950/[0.06] backdrop-blur">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
-                  Tiến độ nền tảng
-                </p>
-                <p className="mt-2 text-3xl font-black text-slate-950">G0 hoàn tất</p>
-              </div>
-
-              <span className="grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-xl font-black text-emerald-700">
-                ✓
-              </span>
-            </div>
-
-            <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full w-full rounded-full bg-[linear-gradient(90deg,#2563eb,#4f46e5,#10b981)]" />
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">Giai đoạn</p>
-                <p className="mt-1 text-sm font-bold text-slate-900">G1 · Giao diện</p>
-              </div>
-
-              <div className="rounded-2xl bg-slate-50 p-3">
-                <p className="text-xs text-slate-500">Trạng thái</p>
-                <p className="mt-1 text-sm font-bold text-emerald-700">Đang phát triển</p>
+          <div
+            aria-hidden="true"
+            className="relative hidden h-[300px] bg-contain bg-center bg-no-repeat lg:block [&>*]:hidden"
+            style={{ backgroundImage: "url('/images/teaching-plan-overview-hero.png')" }}
+          >
+            <div className="absolute left-3 top-14 h-14 w-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-emerald-400 shadow-lg shadow-cyan-500/20">
+              <div className="flex h-full items-end justify-center gap-1 pb-3">
+                <span className="h-3 w-1.5 rounded-full bg-white/90" />
+                <span className="h-6 w-1.5 rounded-full bg-white/90" />
+                <span className="h-9 w-1.5 rounded-full bg-white/90" />
               </div>
             </div>
+
+            <div className="absolute bottom-7 left-14 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-violet-400 to-indigo-500 text-2xl text-white shadow-lg shadow-violet-500/20">
+              ◫
+            </div>
+
+            <div className="relative ml-10 w-[320px] rounded-[28px] border border-blue-100 bg-white/90 p-5 shadow-[0_25px_65px_rgba(37,99,235,0.16)] backdrop-blur">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="h-2.5 w-14 rounded-full bg-blue-500" />
+                  <div className="mt-3 h-2 w-28 rounded-full bg-slate-100" />
+                  <div className="mt-2 h-2 w-20 rounded-full bg-slate-100" />
+                </div>
+
+                <div
+                  className="h-20 w-20 rounded-full shadow-inner"
+                  style={{
+                    background:
+                      'conic-gradient(#2563eb 0 25%, #14b8a6 25% 50%, #a855f7 50% 73%, #f59e0b 73% 100%)',
+                  }}
+                >
+                  <div className="m-[18px] h-11 w-11 rounded-full bg-white" />
+                </div>
+              </div>
+
+              <div className="mt-6 rounded-2xl bg-slate-50 p-4">
+                <div className="flex h-20 items-end gap-2">
+                  <span className="h-7 w-5 rounded-t-lg bg-cyan-300" />
+                  <span className="h-11 w-5 rounded-t-lg bg-blue-400" />
+                  <span className="h-16 w-5 rounded-t-lg bg-blue-600" />
+                  <span className="h-9 w-5 rounded-t-lg bg-violet-400" />
+                  <span className="h-14 w-5 rounded-t-lg bg-indigo-500" />
+                  <div className="ml-3 flex-1 space-y-2 pb-1">
+                    <div className="h-2 rounded-full bg-slate-200" />
+                    <div className="h-2 w-4/5 rounded-full bg-slate-200" />
+                    <div className="h-2 w-2/3 rounded-full bg-slate-200" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="absolute right-4 top-4 rotate-6">
+              <div className="h-16 w-28 rounded-[50%_50%_12%_12%] bg-gradient-to-br from-blue-600 to-indigo-800 shadow-xl" />
+              <div className="mx-auto -mt-1 h-2 w-20 rounded-full bg-blue-900" />
+              <div className="absolute -right-2 top-7 h-16 w-0.5 bg-amber-400">
+                <span className="absolute -bottom-1 -left-1 h-3 w-2 rounded-full bg-amber-400" />
+              </div>
+            </div>
+
+            <span className="absolute right-0 top-16 text-2xl text-blue-400">✦</span>
+            <span className="absolute left-20 top-4 text-lg text-violet-400">✦</span>
           </div>
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Chỉ số tổng quan">
-        {overviewMetrics.map((metric) => (
-          <article
-            key={metric.label}
-            className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-slate-500">{metric.label}</p>
-                <p className={`mt-2 text-3xl font-black ${metric.valueClass}`}>{metric.value}</p>
-              </div>
-
-              <span className={`rounded-xl px-2.5 py-1 text-[10px] font-bold ${metric.badgeClass}`}>
-                Hệ thống
-              </span>
-            </div>
-
-            <p className="mt-3 text-xs leading-5 text-slate-500">{metric.description}</p>
-          </article>
-        ))}
-      </section>
-
-      <section>
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
-              Không gian nghiệp vụ
-            </p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+      <section className="grid items-stretch gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
+        <article className="rounded-[22px] border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center gap-2">
+            <span className="h-5 w-1 rounded-full bg-blue-600" />
+            <h2 className="text-lg font-black tracking-tight text-slate-950">
               Các phân hệ chính
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
-              Các phân hệ bao phủ toàn bộ vòng đời xây dựng, rà soát và xuất bản kế hoạch giáo dục.
-            </p>
           </div>
 
-          <span className="w-fit rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600">
-            6 phân hệ
-          </span>
-        </div>
-
-        <div className="mt-5 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-          {dashboardModules.map((module) => (
-            <article
-              key={module.title}
-              className="rounded-[26px] border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-xl"
-            >
-              <div className="flex items-start justify-between gap-4">
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6">
+            {dashboardModules.map((module) => (
+              <article
+                key={module.title}
+                className={`group relative min-h-[138px] overflow-hidden rounded-[18px] border border-slate-100 bg-white px-3 py-3 text-center shadow-[0_3px_12px_rgba(15,23,42,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-100 hover:shadow-md`}
+              >
                 <span
-                  className={`grid h-12 min-w-12 place-items-center rounded-2xl px-2 text-xs font-black ${module.iconClass}`}
+                  className={`mx-auto grid h-10 w-10 place-items-center rounded-xl shadow-sm ${module.iconClass}`}
                 >
-                  {module.code}
+                  {moduleIcons[module.code]}
+
+
+
+
+
                 </span>
 
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                  Sắp triển khai
-                </span>
+                <h3 className="mt-3 text-[12px] font-bold leading-[18px] text-slate-900">
+                  {module.title}
+                </h3>
+
+                <p className="mt-2 text-[10px] leading-[16px] text-slate-500">
+                  {module.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </article>
+
+        <article
+          id="huong-dan-quy-trinh"
+          className="scroll-mt-6 overflow-hidden rounded-[22px] border border-indigo-100 bg-[linear-gradient(145deg,#ffffff_0%,#f3f1ff_100%)] p-4 shadow-sm"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="h-5 w-1 rounded-full bg-violet-600" />
+                <h2 className="whitespace-nowrap text-[16px] font-black text-slate-950">
+                  Hướng dẫn quy trình
+                </h2>
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-slate-950">{module.title}</h3>
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                5 bước từ tạo kế hoạch đến xuất file Word.
+              </p>
+            </div>
 
-              <p className="mt-2 text-sm leading-6 text-slate-500">{module.description}</p>
+            <span className="grid h-20 w-24 shrink-0 place-items-center rounded-[22px] bg-[linear-gradient(145deg,#eef2ff,#ddd6fe)] text-violet-600 shadow-sm">
+              ☑
+            </span>
+          </div>
+                <details className="group mt-4">
+            <summary className="flex cursor-pointer list-none items-center justify-center rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-800">
+              <span>Xem hướng dẫn →</span>
+              <span
+                aria-hidden="true"
+                className="text-base transition-transform group-open:rotate-180"
+              >
+                ⌄
+              </span>
+            </summary>
 
-              <div className="mt-5 flex items-center gap-2 text-xs font-bold text-slate-400">
-                <span className="h-px flex-1 bg-slate-100" />
-                Chưa kích hoạt
+            <ol className="mt-2 space-y-2">
+              {workflowSteps.map((step) => (
+                <li
+                  key={step.number}
+                  className="flex items-center gap-3 rounded-xl border border-white/90 bg-white/75 px-3 py-2.5"
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-blue-50 text-[10px] font-black text-blue-700">
+                    {step.number}
+                  </span>
+
+                  <span className="text-xs font-semibold leading-5 text-slate-700">
+                    {step.title}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </details>
+        </article>
+      </section>
+
+      <section
+        className="rounded-[26px] border border-slate-200 bg-white p-4 shadow-sm"
+        aria-label="Chỉ số tổng quan"
+      >
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {overviewMetrics.map((metric) => (
+            <article
+              key={metric.label}
+              className="flex min-h-[108px] items-center gap-4 rounded-2xl border border-slate-100 bg-slate-50/60 p-4"
+            >
+              <span
+                className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-xs font-black ${metric.iconClass}`}
+              >
+                {metric.icon}
+              </span>
+
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-slate-500">
+                  {metric.label}
+                </p>
+
+                <p className={`mt-1 text-2xl font-black tracking-tight ${metric.valueClass}`}>
+                  {metric.value}
+                </p>
+
+                <p className="mt-1 truncate text-[11px] text-slate-500">
+                  {metric.description}
+                </p>
               </div>
             </article>
           ))}
-        </div>
-      </section>
-
-      <section className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.75fr)]">
-        <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-700">
-            Quy trình nghiệp vụ
-          </p>
-
-          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
-            Từ kế hoạch ban đầu đến file Word hoàn chỉnh
-          </h2>
-
-          <ol className="mt-6 space-y-3">
-            {workflowSteps.map((step) => (
-              <li
-                key={step.number}
-                className="flex gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-xs font-black text-blue-700 shadow-sm">
-                  {step.number}
-                </span>
-
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">{step.title}</h3>
-                  <p className="mt-1 text-sm leading-6 text-slate-500">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </article>
-
-        <div className="space-y-5">
-          <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-emerald-700">
-              Trạng thái hệ thống
-            </p>
-
-            <h2 className="mt-2 text-xl font-black tracking-tight text-slate-950">
-              Các dịch vụ nền tảng
-            </h2>
-
-            <div className="mt-5 space-y-3">
-              {platformServices.map((service) => (
-                <div
-                  key={service.name}
-                  className="flex items-center justify-between gap-4 rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900">{service.name}</p>
-                    <p className="mt-1 truncate text-xs text-slate-500">{service.detail}</p>
-                  </div>
-
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                    Sẵn sàng
-                  </span>
-                </div>
-              ))}
-            </div>
-          </article>
-
-          <article className="rounded-[28px] border border-blue-600 bg-blue-700 p-5 text-white shadow-lg shadow-blue-950/10 sm:p-6">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-100">
-              Công việc ưu tiên
-            </p>
-
-            <h2 className="mt-3 text-xl font-black">Xây dựng chức năng tạo kế hoạch</h2>
-
-            <p className="mt-3 text-sm leading-6 text-blue-100">
-              Giai đoạn tiếp theo sẽ triển khai hồ sơ người dùng, đơn vị trường học và luồng tiếp
-              nhận kế hoạch giáo dục ban đầu.
-            </p>
-
-            <div className="mt-5 rounded-2xl border border-white/15 bg-white/10 p-3">
-              <p className="text-xs font-semibold text-blue-100">Trạng thái hiện tại</p>
-              <p className="mt-1 text-sm font-bold">Dashboard cơ bản đã sẵn sàng kiểm thử</p>
-            </div>
-          </article>
         </div>
       </section>
     </div>
