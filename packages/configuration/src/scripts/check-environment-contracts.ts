@@ -63,6 +63,21 @@ if (
 ) {
   throw new Error('API Gemini configured environment parsing failed.');
 }
+const productionApiEnvironment = parseApiEnvironment({
+  NODE_ENV: 'production',
+  PORT: '8080',
+  DATABASE_URL: infrastructureEnvironment.DATABASE_URL,
+});
+
+if (
+  productionApiEnvironment.PORT !== 8080 ||
+  productionApiEnvironment.API_PORT !== undefined ||
+  productionApiEnvironment.REDIS_URL !== undefined ||
+  productionApiEnvironment.MINIO_ENDPOINT !== undefined ||
+  productionApiEnvironment.MAIL_HOST !== undefined
+) {
+  throw new Error('Production-minimal API environment parsing failed.');
+}
 const workerEnvironment = parseWorkerEnvironment({
   NODE_ENV: 'development',
   WORKER_PORT: '3002',

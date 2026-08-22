@@ -38,11 +38,25 @@ export const webEnvironmentSchema = z
 export const apiEnvironmentSchema = z
   .object({
     NODE_ENV: nodeEnvironmentSchema,
-    API_PORT: portSchema,
+    API_PORT: portSchema.optional(),
+    PORT: portSchema.optional(),
 
     GEMINI_API_KEY: requiredStringSchema.optional(),
     GEMINI_MODEL: requiredStringSchema.default('gemini-3.6-flash'),
     ...infrastructureEnvironmentShape,
+
+    REDIS_URL: redisUrlSchema.optional(),
+
+    MINIO_ENDPOINT: httpUrlSchema.optional(),
+    MINIO_ROOT_USER: requiredStringSchema.optional(),
+    MINIO_ROOT_PASSWORD: requiredStringSchema.optional(),
+    MINIO_REGION: requiredStringSchema.optional(),
+    MINIO_BUCKET: requiredStringSchema.optional(),
+
+    MAIL_HOST: requiredStringSchema.optional(),
+    MAIL_PORT: portSchema.optional(),
+    MAIL_SECURE: booleanEnvironmentSchema.optional(),
+    MAIL_FROM: emailSchema.optional(),
   })
   .readonly();
 
