@@ -22,6 +22,7 @@ import {
   updateSchoolAdministrationSubjectGroup,
 } from './school-administration-client';
 import { SchoolAdministrationMemberImportPanel } from './school-administration-member-import';
+import { SchoolAiConfigurationPanel } from './school-ai-configuration-panel';
 
 type WorkspaceState =
   | { readonly status: 'loading' }
@@ -266,7 +267,8 @@ export function SchoolAdministrationWorkspace() {
   }
 
   const data = state.status === 'ready' ? state.data : null;
-  const activeSubjectGroups = data?.subjectGroups.filter((group) => group.status === 'ACTIVE') ?? [];
+  const activeSubjectGroups =
+    data?.subjectGroups.filter((group) => group.status === 'ACTIVE') ?? [];
 
   return (
     <div className="space-y-6">
@@ -349,9 +351,13 @@ export function SchoolAdministrationWorkspace() {
               <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
                 Vai trò có thể gán
               </p>
-              <p className="mt-2 text-3xl font-black text-slate-950">{data.assignableRoles.length}</p>
+              <p className="mt-2 text-3xl font-black text-slate-950">
+                {data.assignableRoles.length}
+              </p>
             </article>
           </section>
+
+          <SchoolAiConfigurationPanel />
 
           <section className="grid gap-5 xl:grid-cols-2">
             <article className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -458,7 +464,9 @@ export function SchoolAdministrationWorkspace() {
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-blue-700">
                 Tài khoản mới
               </p>
-              <h2 className="mt-2 text-xl font-black text-slate-950">Tạo người dùng trong trường</h2>
+              <h2 className="mt-2 text-xl font-black text-slate-950">
+                Tạo người dùng trong trường
+              </h2>
 
               <form className="mt-5 space-y-4" onSubmit={handleCreateMember}>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -576,15 +584,15 @@ export function SchoolAdministrationWorkspace() {
             </div>
 
             <div className="mt-5 hidden grid-cols-[1.2fr_1.5fr_1.2fr_1fr_110px_90px] gap-3 px-4 text-[10px] font-bold uppercase tracking-wide text-slate-400 lg:grid">
-  <span>Thành viên</span>
-  <span>Email</span>
-  <span>Vai trò</span>
-  <span>Tổ chuyên môn</span>
-  <span>Trạng thái</span>
-  <span></span>
-</div>
+              <span>Thành viên</span>
+              <span>Email</span>
+              <span>Vai trò</span>
+              <span>Tổ chuyên môn</span>
+              <span>Trạng thái</span>
+              <span></span>
+            </div>
 
-<div className="mt-2 space-y-2">
+            <div className="mt-2 space-y-2">
               {data.members.map((member) => {
                 const systemAdmin = hasSystemAdminRole(member);
                 const managedRoleCodes = member.roles
@@ -651,313 +659,327 @@ export function SchoolAdministrationWorkspace() {
                     </summary>
 
                     <div className="border-t border-slate-100 bg-slate-50/50 p-4">
-                    <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
-                      <div>
-                        <h3 className="text-base font-black text-slate-950">{member.displayName}</h3>
-                        <p className="mt-1 text-sm text-slate-600">{member.email}</p>
+                      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                        <div>
+                          <h3 className="text-base font-black text-slate-950">
+                            {member.displayName}
+                          </h3>
+                          <p className="mt-1 text-sm text-slate-600">{member.email}</p>
 
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          <span
-                            className={[
-                              'rounded-full border px-2.5 py-1 text-[10px] font-bold',
-                              member.membershipStatus === 'ACTIVE'
-                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                                : member.membershipStatus === 'SUSPENDED'
-                                  ? 'border-amber-200 bg-amber-50 text-amber-700'
-                                  : 'border-slate-300 bg-slate-100 text-slate-600',
-                            ].join(' ')}
-                          >
-                            {member.membershipStatus === 'ACTIVE'
-                              ? 'Đang hoạt động'
-                              : member.membershipStatus === 'SUSPENDED'
-                                ? 'Tạm khóa'
-                                : 'Đã lưu trữ'}
-                          </span>
-                          {member.roles.map((role) => (
+                          <div className="mt-3 flex flex-wrap gap-2">
                             <span
-                              key={role.id}
-                              className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700"
+                              className={[
+                                'rounded-full border px-2.5 py-1 text-[10px] font-bold',
+                                member.membershipStatus === 'ACTIVE'
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                  : member.membershipStatus === 'SUSPENDED'
+                                    ? 'border-amber-200 bg-amber-50 text-amber-700'
+                                    : 'border-slate-300 bg-slate-100 text-slate-600',
+                              ].join(' ')}
                             >
-                              {role.name}
+                              {member.membershipStatus === 'ACTIVE'
+                                ? 'Đang hoạt động'
+                                : member.membershipStatus === 'SUSPENDED'
+                                  ? 'Tạm khóa'
+                                  : 'Đã lưu trữ'}
                             </span>
-                          ))}
+                            {member.roles.map((role) => (
+                              <span
+                                key={role.id}
+                                className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-700"
+                              >
+                                {role.name}
+                              </span>
+                            ))}
 
-                          {member.subjectGroup !== null && (
-                            <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-[10px] font-bold text-violet-700">
-                              {member.subjectGroup.name}
-                            </span>
-                          )}
+                            {member.subjectGroup !== null && (
+                              <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-1 text-[10px] font-bold text-violet-700">
+                                {member.subjectGroup.name}
+                              </span>
+                            )}
+                          </div>
                         </div>
+
+                        {!systemAdmin && (
+                          <div className="flex flex-wrap gap-2">
+                            {member.membershipStatus === 'ENDED' ? (
+                              <button
+                                type="button"
+                                disabled={busyAction !== null}
+                                onClick={() => {
+                                  void runMutation(
+                                    `member-restore:${member.membershipId}`,
+                                    () =>
+                                      updateSchoolAdministrationMembershipStatus(
+                                        member.membershipId,
+                                        {
+                                          status: 'ACTIVE',
+                                          expectedRevision: member.membershipRevision,
+                                        },
+                                      ),
+                                    'Đã khôi phục membership của tài khoản trong trường.',
+                                  );
+                                }}
+                                className="w-fit rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 disabled:opacity-50"
+                              >
+                                Khôi phục
+                              </button>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  disabled={busyAction !== null}
+                                  onClick={() => {
+                                    void runMutation(
+                                      `member-status:${member.membershipId}`,
+                                      () =>
+                                        updateSchoolAdministrationMembershipStatus(
+                                          member.membershipId,
+                                          {
+                                            status:
+                                              member.membershipStatus === 'ACTIVE'
+                                                ? 'SUSPENDED'
+                                                : 'ACTIVE',
+                                            expectedRevision: member.membershipRevision,
+                                          },
+                                        ),
+                                      member.membershipStatus === 'ACTIVE'
+                                        ? 'Đã tạm khóa quyền truy cập trường và thu hồi phiên đăng nhập của tài khoản.'
+                                        : 'Đã kích hoạt lại quyền truy cập trường của tài khoản.',
+                                    );
+                                  }}
+                                  className="w-fit rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-50"
+                                >
+                                  {member.membershipStatus === 'ACTIVE' ? 'Tạm khóa' : 'Kích hoạt'}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  disabled={busyAction !== null}
+                                  onClick={() => {
+                                    if (
+                                      !window.confirm(
+                                        `Lưu trữ ${member.displayName} khỏi danh sách thành viên đang sử dụng? Tài khoản không bị xóa vật lý và có thể khôi phục sau.`,
+                                      )
+                                    ) {
+                                      return;
+                                    }
+
+                                    void runMutation(
+                                      `member-archive:${member.membershipId}`,
+                                      () =>
+                                        updateSchoolAdministrationMembershipStatus(
+                                          member.membershipId,
+                                          {
+                                            status: 'ENDED',
+                                            expectedRevision: member.membershipRevision,
+                                          },
+                                        ),
+                                      'Đã lưu trữ membership và thu hồi phiên đăng nhập của tài khoản.',
+                                    );
+                                  }}
+                                  className="w-fit rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50"
+                                >
+                                  Lưu trữ
+                                </button>
+                              </>
+                            )}
+                          </div>
+                        )}
                       </div>
 
-                      {!systemAdmin && (
-                        <div className="flex flex-wrap gap-2">
-                          {member.membershipStatus === 'ENDED' ? (
-                            <button
-                              type="button"
-                              disabled={busyAction !== null}
-                              onClick={() => {
-                                void runMutation(
-                                  `member-restore:${member.membershipId}`,
-                                  () =>
-                                    updateSchoolAdministrationMembershipStatus(member.membershipId, {
-                                      status: 'ACTIVE',
-                                      expectedRevision: member.membershipRevision,
-                                    }),
-                                  'Đã khôi phục membership của tài khoản trong trường.',
-                                );
-                              }}
-                              className="w-fit rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 disabled:opacity-50"
-                            >
-                              Khôi phục
-                            </button>
-                          ) : (
-                            <>
-                              <button
-                                type="button"
-                                disabled={busyAction !== null}
-                                onClick={() => {
-                                  void runMutation(
-                                    `member-status:${member.membershipId}`,
-                                    () =>
-                                      updateSchoolAdministrationMembershipStatus(member.membershipId, {
-                                        status:
-                                          member.membershipStatus === 'ACTIVE'
-                                            ? 'SUSPENDED'
-                                            : 'ACTIVE',
-                                        expectedRevision: member.membershipRevision,
-                                      }),
-                                    member.membershipStatus === 'ACTIVE'
-                                      ? 'Đã tạm khóa quyền truy cập trường và thu hồi phiên đăng nhập của tài khoản.'
-                                      : 'Đã kích hoạt lại quyền truy cập trường của tài khoản.',
-                                  );
-                                }}
-                                className="w-fit rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 disabled:opacity-50"
-                              >
-                                {member.membershipStatus === 'ACTIVE' ? 'Tạm khóa' : 'Kích hoạt'}
-                              </button>
-
-                              <button
-                                type="button"
-                                disabled={busyAction !== null}
-                                onClick={() => {
-                                  if (
-                                    !window.confirm(
-                                      `Lưu trữ ${member.displayName} khỏi danh sách thành viên đang sử dụng? Tài khoản không bị xóa vật lý và có thể khôi phục sau.`,
-                                    )
-                                  ) {
-                                    return;
-                                  }
-
-                                  void runMutation(
-                                    `member-archive:${member.membershipId}`,
-                                    () =>
-                                      updateSchoolAdministrationMembershipStatus(member.membershipId, {
-                                        status: 'ENDED',
-                                        expectedRevision: member.membershipRevision,
-                                      }),
-                                    'Đã lưu trữ membership và thu hồi phiên đăng nhập của tài khoản.',
-                                  );
-                                }}
-                                className="w-fit rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 disabled:opacity-50"
-                              >
-                                Lưu trữ
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-4 grid gap-3 lg:grid-cols-2">
-                      <form
-                        key={`identity:${member.membershipId}:${member.userRevision}`}
-                        className="rounded-2xl border border-slate-200 bg-white p-4"
-                        onSubmit={(event) => handleUpdateMemberIdentity(member, event)}
-                      >
-                        <p className="text-xs font-bold text-slate-600">Thông tin tài khoản</p>
-                        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                          <label className="space-y-1.5 text-xs font-semibold text-slate-600">
-                            Họ và tên
-                            <input
-                              name="displayName"
-                              defaultValue={member.displayName}
-                              maxLength={255}
-                              required
-                              disabled={busyAction !== null}
-                              className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
-                            />
-                          </label>
-                          <label className="space-y-1.5 text-xs font-semibold text-slate-600">
-                            Email
-                            <input
-                              name="email"
-                              type="email"
-                              defaultValue={member.email}
-                              maxLength={320}
-                              required
-                              disabled={busyAction !== null}
-                              className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
-                            />
-                          </label>
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={busyAction !== null}
-                          className="mt-3 rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
-                        >
-                          Lưu thông tin
-                        </button>
-                      </form>
-
-                      {!systemAdmin && member.membershipStatus !== 'ENDED' && (
-                        <form
-                          className="rounded-2xl border border-slate-200 bg-white p-4"
-                          onSubmit={(event) => handleResetMemberPassword(member, event)}
-                        >
-                          <p className="text-xs font-bold text-slate-600">Đặt lại mật khẩu</p>
-                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                            <label className="space-y-1.5 text-xs font-semibold text-slate-600">
-                              Mật khẩu mới
-                              <input
-                                name="newPassword"
-                                type="password"
-                                minLength={8}
-                                required
-                                autoComplete="new-password"
-                                disabled={busyAction !== null}
-                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
-                              />
-                            </label>
-                            <label className="space-y-1.5 text-xs font-semibold text-slate-600">
-                              Xác nhận mật khẩu
-                              <input
-                                name="confirmPassword"
-                                type="password"
-                                minLength={8}
-                                required
-                                autoComplete="new-password"
-                                disabled={busyAction !== null}
-                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
-                              />
-                            </label>
-                          </div>
-                          <button
-                            type="submit"
-                            disabled={busyAction !== null}
-                            className="mt-3 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
-                          >
-                            Đặt lại mật khẩu
-                          </button>
-                        </form>
-                      )}
-                    </div>
-                    {systemAdmin ? (
-                      <p className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-700">
-                        Membership Quản trị hệ thống được bảo vệ: màn hình này không thay đổi vai trò
-                        hệ thống hoặc tự khóa tài khoản quản trị đang dùng.
-                      </p>
-                    ) : member.membershipStatus === 'ENDED' ? (
-                      <p className="mt-4 rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 text-xs leading-5 text-slate-600">
-                        Membership đã được lưu trữ. Hãy khôi phục trước khi thay đổi vai trò hoặc tổ chuyên môn.
-                      </p>
-                    ) : (
                       <div className="mt-4 grid gap-3 lg:grid-cols-2">
                         <form
-                          key={`roles:${member.membershipId}:${managedRoleCodes}`}
+                          key={`identity:${member.membershipId}:${member.userRevision}`}
                           className="rounded-2xl border border-slate-200 bg-white p-4"
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            const roleCodes = readRoleCodes(new FormData(event.currentTarget));
-
-                            if (roleCodes.length === 0) {
-                              setActionError('Mỗi membership phải có ít nhất một vai trò nghiệp vụ.');
-                              return;
-                            }
-
-                            void runMutation(
-                              `member-roles:${member.membershipId}`,
-                              () =>
-                                replaceSchoolAdministrationMemberRoles(member.membershipId, {
-                                  roleCodes,
-                                }),
-                              'Đã cập nhật vai trò nghiệp vụ.',
-                            );
-                          }}
+                          onSubmit={(event) => handleUpdateMemberIdentity(member, event)}
                         >
-                          <p className="text-xs font-bold text-slate-600">Vai trò nghiệp vụ</p>
-                          <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                            {data.assignableRoles.map((role) => (
-                              <label key={role.id} className="flex items-center gap-2 text-xs">
-                                <input
-                                  type="checkbox"
-                                  name="roleCodes"
-                                  value={role.code}
-                                  defaultChecked={member.roles.some(
-                                    (memberRole) => memberRole.code === role.code,
-                                  )}
-                                  disabled={busyAction !== null}
-                                />
-                                {role.name}
-                              </label>
-                            ))}
+                          <p className="text-xs font-bold text-slate-600">Thông tin tài khoản</p>
+                          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                            <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                              Họ và tên
+                              <input
+                                name="displayName"
+                                defaultValue={member.displayName}
+                                maxLength={255}
+                                required
+                                disabled={busyAction !== null}
+                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                              />
+                            </label>
+                            <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                              Email
+                              <input
+                                name="email"
+                                type="email"
+                                defaultValue={member.email}
+                                maxLength={320}
+                                required
+                                disabled={busyAction !== null}
+                                className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                              />
+                            </label>
                           </div>
                           <button
                             type="submit"
                             disabled={busyAction !== null}
-                            className="mt-3 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                            className="mt-3 rounded-xl bg-blue-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
                           >
-                            Lưu vai trò
+                            Lưu thông tin
                           </button>
                         </form>
 
-                        <form
-                          key={`group:${member.membershipId}:${member.subjectGroup?.id ?? 'none'}`}
-                          className="rounded-2xl border border-slate-200 bg-white p-4"
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            const subjectGroupId = readString(
-                              new FormData(event.currentTarget),
-                              'subjectGroupId',
-                            );
-
-                            void runMutation(
-                              `member-group:${member.membershipId}`,
-                              () =>
-                                assignSchoolAdministrationSubjectGroup(member.membershipId, {
-                                  subjectGroupId:
-                                    subjectGroupId.length === 0 ? null : subjectGroupId,
-                                }),
-                              'Đã cập nhật tổ chuyên môn.',
-                            );
-                          }}
-                        >
-                          <label className="block text-xs font-bold text-slate-600">
-                            Tổ chuyên môn
-                            <select
-                              name="subjectGroupId"
-                              defaultValue={member.subjectGroup?.id ?? ''}
+                        {!systemAdmin && member.membershipStatus !== 'ENDED' && (
+                          <form
+                            className="rounded-2xl border border-slate-200 bg-white p-4"
+                            onSubmit={(event) => handleResetMemberPassword(member, event)}
+                          >
+                            <p className="text-xs font-bold text-slate-600">Đặt lại mật khẩu</p>
+                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                              <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                                Mật khẩu mới
+                                <input
+                                  name="newPassword"
+                                  type="password"
+                                  minLength={8}
+                                  required
+                                  autoComplete="new-password"
+                                  disabled={busyAction !== null}
+                                  className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                                />
+                              </label>
+                              <label className="space-y-1.5 text-xs font-semibold text-slate-600">
+                                Xác nhận mật khẩu
+                                <input
+                                  name="confirmPassword"
+                                  type="password"
+                                  minLength={8}
+                                  required
+                                  autoComplete="new-password"
+                                  disabled={busyAction !== null}
+                                  className="h-10 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-blue-500"
+                                />
+                              </label>
+                            </div>
+                            <button
+                              type="submit"
                               disabled={busyAction !== null}
-                              className="mt-2 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                              className="mt-3 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
                             >
-                              <option value="">Chưa gán tổ</option>
-                              {activeSubjectGroups.map((group) => (
-                                <option key={group.id} value={group.id}>
-                                  {group.name}
-                                </option>
-                              ))}
-                            </select>
-                          </label>
-                          <button
-                            type="submit"
-                            disabled={busyAction !== null}
-                            className="mt-3 rounded-xl bg-violet-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
-                          >
-                            Lưu tổ chuyên môn
-                          </button>
-                        </form>
+                              Đặt lại mật khẩu
+                            </button>
+                          </form>
+                        )}
                       </div>
-                    )}
+                      {systemAdmin ? (
+                        <p className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs leading-5 text-blue-700">
+                          Membership Quản trị hệ thống được bảo vệ: màn hình này không thay đổi vai
+                          trò hệ thống hoặc tự khóa tài khoản quản trị đang dùng.
+                        </p>
+                      ) : member.membershipStatus === 'ENDED' ? (
+                        <p className="mt-4 rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 text-xs leading-5 text-slate-600">
+                          Membership đã được lưu trữ. Hãy khôi phục trước khi thay đổi vai trò hoặc
+                          tổ chuyên môn.
+                        </p>
+                      ) : (
+                        <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                          <form
+                            key={`roles:${member.membershipId}:${managedRoleCodes}`}
+                            className="rounded-2xl border border-slate-200 bg-white p-4"
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              const roleCodes = readRoleCodes(new FormData(event.currentTarget));
+
+                              if (roleCodes.length === 0) {
+                                setActionError(
+                                  'Mỗi membership phải có ít nhất một vai trò nghiệp vụ.',
+                                );
+                                return;
+                              }
+
+                              void runMutation(
+                                `member-roles:${member.membershipId}`,
+                                () =>
+                                  replaceSchoolAdministrationMemberRoles(member.membershipId, {
+                                    roleCodes,
+                                  }),
+                                'Đã cập nhật vai trò nghiệp vụ.',
+                              );
+                            }}
+                          >
+                            <p className="text-xs font-bold text-slate-600">Vai trò nghiệp vụ</p>
+                            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                              {data.assignableRoles.map((role) => (
+                                <label key={role.id} className="flex items-center gap-2 text-xs">
+                                  <input
+                                    type="checkbox"
+                                    name="roleCodes"
+                                    value={role.code}
+                                    defaultChecked={member.roles.some(
+                                      (memberRole) => memberRole.code === role.code,
+                                    )}
+                                    disabled={busyAction !== null}
+                                  />
+                                  {role.name}
+                                </label>
+                              ))}
+                            </div>
+                            <button
+                              type="submit"
+                              disabled={busyAction !== null}
+                              className="mt-3 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                            >
+                              Lưu vai trò
+                            </button>
+                          </form>
+
+                          <form
+                            key={`group:${member.membershipId}:${member.subjectGroup?.id ?? 'none'}`}
+                            className="rounded-2xl border border-slate-200 bg-white p-4"
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              const subjectGroupId = readString(
+                                new FormData(event.currentTarget),
+                                'subjectGroupId',
+                              );
+
+                              void runMutation(
+                                `member-group:${member.membershipId}`,
+                                () =>
+                                  assignSchoolAdministrationSubjectGroup(member.membershipId, {
+                                    subjectGroupId:
+                                      subjectGroupId.length === 0 ? null : subjectGroupId,
+                                  }),
+                                'Đã cập nhật tổ chuyên môn.',
+                              );
+                            }}
+                          >
+                            <label className="block text-xs font-bold text-slate-600">
+                              Tổ chuyên môn
+                              <select
+                                name="subjectGroupId"
+                                defaultValue={member.subjectGroup?.id ?? ''}
+                                disabled={busyAction !== null}
+                                className="mt-2 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs"
+                              >
+                                <option value="">Chưa gán tổ</option>
+                                {activeSubjectGroups.map((group) => (
+                                  <option key={group.id} value={group.id}>
+                                    {group.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="submit"
+                              disabled={busyAction !== null}
+                              className="mt-3 rounded-xl bg-violet-700 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
+                            >
+                              Lưu tổ chuyên môn
+                            </button>
+                          </form>
+                        </div>
+                      )}
                     </div>
                   </details>
                 );

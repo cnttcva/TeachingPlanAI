@@ -1,21 +1,24 @@
+import { parseApiEnvironment } from '@teaching-plan-ai/configuration';
 import { Module } from '@nestjs/common';
 
 import { AuthenticationModule } from '../authentication/authentication.module';
-import { DigitalCompetencySuggestionsModule } from '../digital-competency-suggestions/digital-competency-suggestions.module';
 import { EducationPlanDigitalCompetencyService } from '../digital-competency-suggestions/application/education-plan-digital-competency.service';
+import { DigitalCompetencySuggestionsModule } from '../digital-competency-suggestions/digital-competency-suggestions.module';
+import { DatabaseModule } from '../infrastructure/database/database.module';
+import { DatabaseService } from '../infrastructure/database/database.service';
+import { EducationPlanPedagogicalReviewService } from './application/education-plan-pedagogical-review.service';
 import { EducationPlanPedagogicalSuggestionOrchestrationService } from './application/education-plan-pedagogical-suggestion-orchestration.service';
 import type { SchoolUnitPedagogicalSuggestionGeneratorResolver } from './application/school-unit-pedagogical-suggestion-generator-resolver-port';
+import { DatabaseSchoolUnitPedagogicalSuggestionGeneratorResolver } from './infrastructure/database-school-unit-pedagogical-suggestion-generator-resolver';
+import { DrizzlePedagogicalReviewRepository } from './infrastructure/drizzle-pedagogical-review.repository';
 import { EnvironmentSchoolUnitPedagogicalSuggestionGeneratorResolver } from './infrastructure/environment-school-unit-pedagogical-suggestion-generator-resolver';
+import { EducationPlanPedagogicalReviewController } from './presentation/education-plan-pedagogical-review.controller';
 import { EducationPlanPedagogicalSuggestionController } from './presentation/education-plan-pedagogical-suggestion.controller';
 
 export const schoolUnitPedagogicalSuggestionGeneratorResolverToken = Symbol(
   'SchoolUnitPedagogicalSuggestionGeneratorResolver',
 );
 
-import { DatabaseModule } from '../infrastructure/database/database.module';
-import { EducationPlanPedagogicalReviewService } from './application/education-plan-pedagogical-review.service';
-import { DrizzlePedagogicalReviewRepository } from './infrastructure/drizzle-pedagogical-review.repository';
-import { EducationPlanPedagogicalReviewController } from './presentation/education-plan-pedagogical-review.controller';
 @Module({
   imports: [DatabaseModule, AuthenticationModule, DigitalCompetencySuggestionsModule],
 
@@ -30,24 +33,33 @@ import { EducationPlanPedagogicalReviewController } from './presentation/educati
     {
       provide: schoolUnitPedagogicalSuggestionGeneratorResolverToken,
 
-      useFactory: (): SchoolUnitPedagogicalSuggestionGeneratorResolver => {
-        const nodeEnvironment = process.env['NODE_ENV'];
+      inject: [DatabaseService],
 
-        return new EnvironmentSchoolUnitPedagogicalSuggestionGeneratorResolver({
-          /*
-           * A deployment-wide Gemini key is strictly a Development/Test fallback.
-           * Production will later resolve provider configuration by SchoolUnit.
-           */
-          allowEnvironmentFallback: nodeEnvironment !== 'production',
+      useFactory: (
+        databaseService: DatabaseService,
+      ): SchoolUnitPedagogicalSuggestionGeneratorResolver => {
+        const environment = parseApiEnvironment(process.env);
 
-          apiKey: process.env['GEMINI_API_KEY'],
+        const environmentFallback = new EnvironmentSchoolUnitPedagogicalSuggestionGeneratorResolver(
+          {
+            /*
+             * Deployment-wide Gemini credentials are strictly
+             * Development/Test fallback. Production never uses them.
+             */
+            allowEnvironmentFallback: process.env['NODE_ENV'] !== 'production',
 
-          /*
-           * API bootstrap already validates the canonical environment contract.
-           * The literal below mirrors the canonical configuration default for
-           * test/module contexts that do not execute main.ts.
-           */
-          model: process.env['GEMINI_MODEL'] ?? 'gemini-3.6-flash',
+            apiKey: environment.GEMINI_API_KEY,
+
+            model: environment.GEMINI_MODEL,
+          },
+        );
+
+        return new DatabaseSchoolUnitPedagogicalSuggestionGeneratorResolver({
+          database: databaseService.database,
+
+          credentialEncryptionKeyHex: environment.AI_CREDENTIAL_ENCRYPTION_KEY,
+
+          fallbackResolver: environmentFallback,
         });
       },
     },
@@ -62,6 +74,7 @@ import { EducationPlanPedagogicalReviewController } from './presentation/educati
 
       useFactory: (
         digitalCompetencyService: EducationPlanDigitalCompetencyService,
+
         resolver: SchoolUnitPedagogicalSuggestionGeneratorResolver,
       ) =>
         new EducationPlanPedagogicalSuggestionOrchestrationService(

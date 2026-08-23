@@ -15,6 +15,7 @@ export * from './queries/authentication/revoke-active-user-session.js';
 export * from './queries/authentication/change-user-password.js';
 export * from './queries/current-context/read-current-context.js';
 export * from './queries/administration/school-administration.js';
+export * from './queries/ai-orchestration/school-unit-ai-provider-configuration.js';
 export * from './queries/onboarding/bootstrap-school.js';
 export * from './queries/planning/create-education-plan.js';
 export * from './queries/planning/read-education-plan.js';

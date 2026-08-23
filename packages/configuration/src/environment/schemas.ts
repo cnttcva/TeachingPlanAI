@@ -11,6 +11,10 @@ import {
   requiredStringSchema,
 } from './primitives.js';
 
+const aes256CredentialEncryptionKeySchema = z
+  .string()
+  .regex(/^[0-9a-fA-F]{64}$/);
+
 const infrastructureEnvironmentShape = {
   DATABASE_URL: postgresUrlSchema,
   REDIS_URL: redisUrlSchema,
@@ -43,6 +47,7 @@ export const apiEnvironmentSchema = z
 
     GEMINI_API_KEY: requiredStringSchema.optional(),
     GEMINI_MODEL: requiredStringSchema.default('gemini-3.6-flash'),
+    AI_CREDENTIAL_ENCRYPTION_KEY: aes256CredentialEncryptionKeySchema.optional(),
     ...infrastructureEnvironmentShape,
 
     REDIS_URL: redisUrlSchema.optional(),

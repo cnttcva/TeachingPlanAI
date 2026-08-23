@@ -20,7 +20,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test src/password/scrypt-password.spec.ts src/session/opaque-session-token.spec.ts"
+    "test": "tsx --test src/password/scrypt-password.spec.ts src/session/opaque-session-token.spec.ts src/secret/aes-256-gcm-secret.spec.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

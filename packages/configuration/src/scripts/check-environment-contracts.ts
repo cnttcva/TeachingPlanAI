@@ -44,6 +44,7 @@ if (apiEnvironment.API_PORT !== 3001 || apiEnvironment.MAIL_SECURE !== false) {
 
 if (
   apiEnvironment.GEMINI_API_KEY !== undefined ||
+  apiEnvironment.AI_CREDENTIAL_ENCRYPTION_KEY !== undefined ||
   apiEnvironment.GEMINI_MODEL !== 'gemini-3.6-flash'
 ) {
   throw new Error('API Gemini optional/default environment parsing failed.');
@@ -62,6 +63,41 @@ if (
   apiEnvironmentWithGemini.GEMINI_MODEL !== 'gemini-3.6-flash'
 ) {
   throw new Error('API Gemini configured environment parsing failed.');
+}
+
+const apiEnvironmentWithCredentialEncryptionKey = parseApiEnvironment({
+  NODE_ENV: 'development',
+  API_PORT: '3001',
+  ...infrastructureEnvironment,
+  AI_CREDENTIAL_ENCRYPTION_KEY: '11'.repeat(32),
+});
+
+if (
+  apiEnvironmentWithCredentialEncryptionKey.AI_CREDENTIAL_ENCRYPTION_KEY !==
+  '11'.repeat(32)
+) {
+  throw new Error('API credential encryption key parsing failed.');
+}
+
+try {
+  parseApiEnvironment({
+    NODE_ENV: 'development',
+    API_PORT: '3001',
+    ...infrastructureEnvironment,
+    AI_CREDENTIAL_ENCRYPTION_KEY: 'not-a-valid-aes-key',
+  });
+
+  throw new Error('Invalid AI credential encryption key was not rejected.');
+} catch (error: unknown) {
+  if (!(error instanceof EnvironmentValidationError)) {
+    throw error;
+  }
+
+  if (!error.message.includes('AI_CREDENTIAL_ENCRYPTION_KEY')) {
+    throw new Error(
+      'Validation error does not identify AI_CREDENTIAL_ENCRYPTION_KEY.',
+    );
+  }
 }
 const productionApiEnvironment = parseApiEnvironment({
   NODE_ENV: 'production',
@@ -121,6 +157,15 @@ if (redactEnvironmentValue('MINIO_ROOT_PASSWORD', 'object-storage-secret') !== '
 
 if (redactEnvironmentValue('GEMINI_API_KEY', 'development-gemini-key') !== '[REDACTED]') {
   throw new Error('Gemini API key redaction failed.');
+}
+
+if (
+  redactEnvironmentValue(
+    'AI_CREDENTIAL_ENCRYPTION_KEY',
+    '11'.repeat(32),
+  ) !== '[REDACTED]'
+) {
+  throw new Error('AI credential encryption key redaction failed.');
 }
 if (redactEnvironmentValue('API_PORT', 3001) !== '3001') {
   throw new Error('Non-sensitive environment redaction failed.');

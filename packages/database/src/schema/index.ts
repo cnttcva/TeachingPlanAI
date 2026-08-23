@@ -20,6 +20,7 @@ export * from './appendix/schema.js';
 export * from './digital-competency/schema.js';
 export * from './learning-design/schema.js';
 export * from './ai-orchestration/schema.js';
+export * from './ai-orchestration/school-unit-ai-provider-configuration.js';
 export * from './dts/schema.js';
 export * from './review/schema.js';
 export * from './review/pedagogical-review.js';

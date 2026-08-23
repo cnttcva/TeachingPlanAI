@@ -7,6 +7,7 @@
 
 export * from './current-context.js';
 export * from './school-administration.js';
+export * from './school-ai-configuration.js';
 export * from './education-plan.js';
 
 export * from './education-plan-digital-competency.js';

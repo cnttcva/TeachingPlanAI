@@ -50,7 +50,7 @@ function unsupportedRoute(): Response {
 function isSupportedRequest(method: SupportedMethod, path: readonly string[]): boolean {
   if (
     method === 'GET' &&
-    ((path.length === 1 && path[0] === 'workspace') ||
+    ((path.length === 1 && (path[0] === 'workspace' || path[0] === 'ai-configuration')) ||
       (path.length === 2 && path[0] === 'subject-groups' && path[1] === 'options'))
   ) {
     return true;
@@ -75,18 +75,15 @@ function isSupportedRequest(method: SupportedMethod, path: readonly string[]): b
 
   if (
     method === 'PUT' &&
-    path.length === 3 &&
-    path[0] === 'members' &&
-    (path[2] === 'roles' || path[2] === 'subject-group')
+    ((path.length === 1 && path[0] === 'ai-configuration') ||
+      (path.length === 3 &&
+        path[0] === 'members' &&
+        (path[2] === 'roles' || path[2] === 'subject-group')))
   ) {
     return true;
   }
 
-  return (
-    method === 'PATCH' &&
-    path.length === 2 &&
-    path[0] === 'subject-groups'
-  );
+  return method === 'PATCH' && path.length === 2 && path[0] === 'subject-groups';
 }
 
 async function forward(
@@ -116,8 +113,7 @@ async function forward(
     return unsupportedRoute();
   }
 
-  const upstreamPath =
-    `administration/${path.map((segment) => encodeURIComponent(segment)).join('/')}`;
+  const upstreamPath = `administration/${path.map((segment) => encodeURIComponent(segment)).join('/')}`;
 
   const headers: Record<string, string> = {
     Accept: 'application/json',
