@@ -11,6 +11,7 @@ export * from './school-ai-configuration.js';
 export * from './education-plan.js';
 
 export * from './education-plan-digital-competency.js';
+export * from './education-plan-digital-competency-assignment.js';
 export * from './education-plan-pedagogical-suggestion.js';
 export * from './education-plan-pedagogical-review.js';
 export * from './education-plan-ai-education.js';

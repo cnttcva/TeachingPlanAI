@@ -16,6 +16,7 @@ export * from './organization/schema.js';
 export * from './organization/school-unit.js';
 export * from './planning/schema.js';
 export * from './planning/education-plan.js';
+export * from './planning/education-plan-digital-competency-assignment.js';
 export * from './appendix/schema.js';
 export * from './digital-competency/schema.js';
 export * from './learning-design/schema.js';

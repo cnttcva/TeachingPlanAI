@@ -42,5 +42,6 @@ export * from './queries/planning/resolve-subject-group-plan-conflict.js';
 export * from './importers/digital-competency/import-thcs-framework.js';
 
 export * from './retrieval/digital-competency/retrieve-thcs-candidates.js';
+export * from './queries/planning/education-plan-digital-competency-assignment.js';
 export * from './queries/review/education-plan-pedagogical-review.js';
 export * from './queries/planning/read-subject-group-plan-workspace-context.js';
