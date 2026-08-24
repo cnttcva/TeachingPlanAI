@@ -61,6 +61,13 @@ export class EducationPlanPedagogicalReviewTargetInvalidError extends Error {
   }
 }
 
+export class EducationPlanPedagogicalReviewAssignmentConflictError extends Error {
+  constructor() {
+    super('An active Digital Competency assignment already exists for this lesson and component.');
+    this.name = 'EducationPlanPedagogicalReviewAssignmentConflictError';
+  }
+}
+
 export class EducationPlanFinalizationReviewRequiredError extends Error {
   constructor() {
     super('A current pedagogical review run is required before finalization.');
@@ -124,9 +131,7 @@ function parseReviewTarget(value: unknown): EducationPlanPedagogicalReviewTarget
   };
 }
 
-function parseOptionalReviewTarget(
-  value: unknown,
-): EducationPlanPedagogicalReviewTarget | null {
+function parseOptionalReviewTarget(value: unknown): EducationPlanPedagogicalReviewTarget | null {
   return value === null ? null : parseReviewTarget(value);
 }
 
@@ -335,11 +340,14 @@ export class EducationPlanPedagogicalReviewService {
         throw new EducationPlanPedagogicalReviewPlanFinalizedError();
       case 'PLAN_CHANGED':
       case 'REVIEW_STALE':
+      case 'REVIEW_PROVENANCE_INVALID':
         throw new EducationPlanPedagogicalReviewStaleError();
       case 'REVIEW_NOT_FOUND':
         throw new EducationPlanPedagogicalReviewNotFoundError();
       case 'REVIEW_TARGET_INVALID':
         throw new EducationPlanPedagogicalReviewTargetInvalidError();
+      case 'ASSIGNMENT_CONFLICT':
+        throw new EducationPlanPedagogicalReviewAssignmentConflictError();
     }
   }
 }

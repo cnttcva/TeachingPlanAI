@@ -18,6 +18,10 @@ import {
 import { educationPlans } from '../../schema/planning/education-plan.js';
 
 type EducationPlanDigitalCompetencyAssignmentQueryExecutor = Pick<Database, 'select'>;
+type EducationPlanDigitalCompetencyAssignmentMutationExecutor = Pick<Database, 'select' | 'insert'>;
+
+const digitalCompetencyAssignmentUuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export interface EducationPlanDigitalCompetencyAssignmentOwnerScope {
   readonly educationPlanId: string;
@@ -97,6 +101,32 @@ export type CreateManualEducationPlanDigitalCompetencyAssignmentResult =
         | 'TARGET_INVALID'
         | 'COMPONENT_INVALID'
         | 'CONFLICT';
+    };
+
+export interface InsertAiAcceptedEducationPlanDigitalCompetencyAssignmentInput extends EducationPlanDigitalCompetencyAssignmentContentInput {
+  readonly schoolUnitId: string;
+  readonly educationPlanId: string;
+  readonly planRevision: number;
+  readonly gradeLevel: number;
+  readonly target: EducationPlanDigitalCompetencyAssignmentTargetInput;
+  readonly digitalCompetencyComponentId: string;
+  readonly frameworkVersion: string;
+  readonly gradeBand: '6-7' | '8-9';
+  readonly proficiencyLevel: 'TC1' | 'TC2';
+  readonly subjectRequirementRefs: readonly string[];
+  readonly sourceReviewId: string;
+  readonly sourceReviewRevision: number;
+  readonly actorMembershipId: string;
+  readonly now: Date;
+}
+
+export type InsertAiAcceptedEducationPlanDigitalCompetencyAssignmentResult =
+  | {
+      readonly kind: 'OK';
+      readonly assignment: EducationPlanDigitalCompetencyAssignmentRecord;
+    }
+  | {
+      readonly kind: 'COMPONENT_INVALID' | 'PROVENANCE_INVALID' | 'CONFLICT';
     };
 
 export interface UpdateEducationPlanDigitalCompetencyAssignmentInput
@@ -180,6 +210,24 @@ export function resolveEducationPlanDigitalCompetencyAssignmentGradeProfile(
   }
 
   return null;
+}
+
+function hasValidSubjectRequirementRefs(values: readonly string[]): boolean {
+  if (values.length === 0) {
+    return false;
+  }
+
+  const seen = new Set<string>();
+
+  for (const value of values) {
+    if (value.length === 0 || value !== value.trim() || seen.has(value)) {
+      return false;
+    }
+
+    seen.add(value);
+  }
+
+  return true;
 }
 
 function targetMatchesStructuredContent(
@@ -427,6 +475,94 @@ export async function resolveActiveDigitalCompetencyComponent(
     .limit(1);
 
   return rows[0] ?? null;
+}
+
+export async function insertAiAcceptedEducationPlanDigitalCompetencyAssignment(
+  database: EducationPlanDigitalCompetencyAssignmentMutationExecutor,
+  input: InsertAiAcceptedEducationPlanDigitalCompetencyAssignmentInput,
+): Promise<InsertAiAcceptedEducationPlanDigitalCompetencyAssignmentResult> {
+  const profile = resolveEducationPlanDigitalCompetencyAssignmentGradeProfile(input.gradeLevel);
+
+  if (
+    !Number.isSafeInteger(input.planRevision) ||
+    input.planRevision < 1 ||
+    !Number.isSafeInteger(input.sourceReviewRevision) ||
+    input.sourceReviewRevision < 1 ||
+    !digitalCompetencyAssignmentUuidPattern.test(input.digitalCompetencyComponentId) ||
+    !digitalCompetencyAssignmentUuidPattern.test(input.sourceReviewId) ||
+    !digitalCompetencyAssignmentUuidPattern.test(input.actorMembershipId) ||
+    input.target.kind !== 'PL3_DISTRIBUTION' ||
+    !Number.isSafeInteger(input.target.distributionIndex) ||
+    input.target.distributionIndex < 0 ||
+    input.target.lessonNameSnapshot.trim().length === 0 ||
+    input.target.lessonNameSnapshot.length > 500 ||
+    profile === null ||
+    profile.gradeBand !== input.gradeBand ||
+    profile.proficiencyLevel !== input.proficiencyLevel ||
+    !hasValidSubjectRequirementRefs(input.subjectRequirementRefs)
+  ) {
+    return { kind: 'PROVENANCE_INVALID' };
+  }
+
+  const component = await resolveActiveDigitalCompetencyComponent(database, {
+    digitalCompetencyComponentId: input.digitalCompetencyComponentId,
+    frameworkVersion: input.frameworkVersion,
+    gradeBand: input.gradeBand,
+    proficiencyLevel: input.proficiencyLevel,
+  });
+
+  if (component === null) {
+    return { kind: 'COMPONENT_INVALID' };
+  }
+
+  const insertedRows = await database
+    .insert(educationPlanDigitalCompetencyAssignments)
+    .values({
+      schoolUnitId: input.schoolUnitId,
+      educationPlanId: input.educationPlanId,
+      planRevision: input.planRevision,
+      targetKind: 'PL3_DISTRIBUTION',
+      distributionIndex: input.target.distributionIndex,
+      lessonNameSnapshot: input.target.lessonNameSnapshot,
+      digitalCompetencyComponentId: component.id,
+      frameworkVersionSnapshot: component.frameworkVersion,
+      gradeBand: input.gradeBand,
+      proficiencyLevel: input.proficiencyLevel,
+      componentCodeSnapshot: component.componentCode,
+      componentNameSnapshot: component.componentName,
+      origin: 'AI_ACCEPTED',
+      state: 'ACTIVE',
+      subjectRequirementRefs: [...input.subjectRequirementRefs],
+      sourceReviewId: input.sourceReviewId,
+      sourceReviewRevision: input.sourceReviewRevision,
+      integrationSuggestion: input.integrationSuggestion,
+      learningActivity: input.learningActivity,
+      studentDigitalAction: input.studentDigitalAction,
+      productEvidence: input.productEvidence,
+      assessmentSuggestion: input.assessmentSuggestion,
+      rationale: input.rationale,
+      safetyEthicsNote: input.safetyEthicsNote,
+      createdByMembershipId: input.actorMembershipId,
+      updatedByMembershipId: input.actorMembershipId,
+      removedByMembershipId: null,
+      removedAt: null,
+      revision: 1,
+      createdAt: input.now,
+      updatedAt: input.now,
+    })
+    .onConflictDoNothing()
+    .returning();
+
+  const assignment = insertedRows[0];
+
+  if (assignment === undefined) {
+    return { kind: 'CONFLICT' };
+  }
+
+  return {
+    kind: 'OK',
+    assignment,
+  };
 }
 
 export async function createManualEducationPlanDigitalCompetencyAssignment(

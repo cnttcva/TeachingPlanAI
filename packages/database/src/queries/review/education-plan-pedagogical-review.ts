@@ -9,9 +9,142 @@ import {
   type EducationPlanPedagogicalReviewTargetRecord,
   type EducationPlanPedagogicalSuggestionReview,
 } from '../../schema/review/pedagogical-review.js';
+import { insertAiAcceptedEducationPlanDigitalCompetencyAssignment } from '../planning/education-plan-digital-competency-assignment.js';
 import type { readEducationPlanById } from '../planning/read-education-plan.js';
 
 type Database = Parameters<typeof readEducationPlanById>[0];
+
+type UnknownRecord = Record<string, unknown>;
+
+export const persistedDigitalCompetencyReviewProvenanceKey = '__tpaiDigitalCompetencyProvenance';
+export const persistedDigitalCompetencyReviewProvenanceVersion =
+  'DIGITAL_COMPETENCY_OPPORTUNITY_V1';
+
+export interface PersistedDigitalCompetencyReviewProvenance {
+  readonly digitalCompetencyComponentId: string;
+  readonly subjectRequirementRefs: readonly string[];
+}
+
+export type DecodedPersistedDigitalCompetencyReviewCandidate =
+  | {
+      readonly kind: 'OK';
+      readonly candidate: unknown;
+      readonly provenance: PersistedDigitalCompetencyReviewProvenance;
+    }
+  | {
+      readonly kind: 'NONE' | 'INVALID';
+      readonly candidate: unknown;
+    };
+
+const persistedUuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function isUnknownRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasExactRecordKeys(record: UnknownRecord, expectedKeys: readonly string[]): boolean {
+  const actualKeys = Object.keys(record).sort();
+  const expected = [...expectedKeys].sort();
+
+  return (
+    actualKeys.length === expected.length &&
+    actualKeys.every((key, index) => key === expected[index])
+  );
+}
+
+function hasCanonicalRequirementRefs(values: unknown): values is readonly string[] {
+  if (!Array.isArray(values) || values.length === 0) {
+    return false;
+  }
+
+  const seen = new Set<string>();
+
+  for (const value of values) {
+    if (
+      typeof value !== 'string' ||
+      value.length === 0 ||
+      value !== value.trim() ||
+      seen.has(value)
+    ) {
+      return false;
+    }
+
+    seen.add(value);
+  }
+
+  return true;
+}
+
+export function encodePersistedDigitalCompetencyReviewCandidate(
+  candidate: Record<string, unknown>,
+  provenance: PersistedDigitalCompetencyReviewProvenance,
+): Record<string, unknown> {
+  if (
+    !persistedUuidPattern.test(provenance.digitalCompetencyComponentId) ||
+    !hasCanonicalRequirementRefs(provenance.subjectRequirementRefs)
+  ) {
+    throw new Error('Digital Competency review provenance is invalid.');
+  }
+
+  return {
+    ...candidate,
+    [persistedDigitalCompetencyReviewProvenanceKey]: {
+      version: persistedDigitalCompetencyReviewProvenanceVersion,
+      digitalCompetencyComponentId: provenance.digitalCompetencyComponentId,
+      subjectRequirementRefs: [...provenance.subjectRequirementRefs],
+    },
+  };
+}
+
+export function decodePersistedDigitalCompetencyReviewCandidate(
+  value: unknown,
+): DecodedPersistedDigitalCompetencyReviewCandidate {
+  if (!isUnknownRecord(value)) {
+    return {
+      kind: 'NONE',
+      candidate: value,
+    };
+  }
+
+  const candidate = { ...value };
+  const rawProvenance = candidate[persistedDigitalCompetencyReviewProvenanceKey];
+  delete candidate[persistedDigitalCompetencyReviewProvenanceKey];
+
+  if (rawProvenance === undefined) {
+    return {
+      kind: 'NONE',
+      candidate,
+    };
+  }
+
+  if (
+    !isUnknownRecord(rawProvenance) ||
+    !hasExactRecordKeys(rawProvenance, [
+      'version',
+      'digitalCompetencyComponentId',
+      'subjectRequirementRefs',
+    ]) ||
+    rawProvenance['version'] !== persistedDigitalCompetencyReviewProvenanceVersion ||
+    typeof rawProvenance['digitalCompetencyComponentId'] !== 'string' ||
+    !persistedUuidPattern.test(rawProvenance['digitalCompetencyComponentId']) ||
+    !hasCanonicalRequirementRefs(rawProvenance['subjectRequirementRefs'])
+  ) {
+    return {
+      kind: 'INVALID',
+      candidate,
+    };
+  }
+
+  return {
+    kind: 'OK',
+    candidate,
+    provenance: {
+      digitalCompetencyComponentId: rawProvenance['digitalCompetencyComponentId'],
+      subjectRequirementRefs: [...rawProvenance['subjectRequirementRefs']],
+    },
+  };
+}
 
 export interface EducationPlanPedagogicalReviewScope {
   readonly educationPlanId: string;
@@ -86,11 +219,7 @@ export interface DatabaseEducationPlanPedagogicalReview {
 export type PersistEducationPlanPedagogicalReviewRunResult =
   | { readonly kind: 'OK'; readonly value: DatabaseEducationPlanPedagogicalReview }
   | {
-      readonly kind:
-        | 'PLAN_NOT_FOUND'
-        | 'PLAN_FINALIZED'
-        | 'PLAN_CHANGED'
-        | 'REVIEW_TARGET_INVALID';
+      readonly kind: 'PLAN_NOT_FOUND' | 'PLAN_FINALIZED' | 'PLAN_CHANGED' | 'REVIEW_TARGET_INVALID';
     };
 
 export type ReadLatestEducationPlanPedagogicalReviewResult =
@@ -105,7 +234,9 @@ export type UpdateEducationPlanPedagogicalSuggestionReviewResult =
         | 'PLAN_FINALIZED'
         | 'REVIEW_NOT_FOUND'
         | 'REVIEW_STALE'
-        | 'REVIEW_TARGET_INVALID';
+        | 'REVIEW_TARGET_INVALID'
+        | 'REVIEW_PROVENANCE_INVALID'
+        | 'ASSIGNMENT_CONFLICT';
     };
 
 export type FinalizeEducationPlanWithPedagogicalReviewResult =
@@ -173,6 +304,17 @@ function targetMatchesStructuredContent(
   );
 }
 
+function reviewTargetsEqual(
+  left: EducationPlanPedagogicalReviewTargetRecord,
+  right: EducationPlanPedagogicalReviewTargetRecord,
+): boolean {
+  return (
+    left.kind === right.kind &&
+    left.distributionIndex === right.distributionIndex &&
+    left.lessonNameSnapshot === right.lessonNameSnapshot
+  );
+}
+
 export async function persistEducationPlanPedagogicalReviewRun(
   database: Database,
   input: PersistEducationPlanPedagogicalReviewRunInput,
@@ -188,7 +330,8 @@ export async function persistEducationPlanPedagogicalReviewRun(
           eq(educationPlans.ownerMembershipId, input.scope.ownerMembershipId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (plan === undefined) {
       return { kind: 'PLAN_NOT_FOUND' };
@@ -339,7 +482,8 @@ export async function editEducationPlanPedagogicalSuggestionReview(
           eq(educationPlans.ownerMembershipId, input.ownerMembershipId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (plan === undefined) {
       return { kind: 'PLAN_NOT_FOUND' };
@@ -364,7 +508,8 @@ export async function editEducationPlanPedagogicalSuggestionReview(
         desc(educationPlanPedagogicalReviewRuns.createdAt),
         desc(educationPlanPedagogicalReviewRuns.id),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (run === undefined) {
       return { kind: 'REVIEW_NOT_FOUND' };
@@ -378,6 +523,9 @@ export async function editEducationPlanPedagogicalSuggestionReview(
       .select({
         id: educationPlanPedagogicalSuggestionReviews.id,
         target: educationPlanPedagogicalSuggestionReviews.target,
+        candidate: educationPlanPedagogicalSuggestionReviews.candidate,
+        decision: educationPlanPedagogicalSuggestionReviews.decision,
+        revision: educationPlanPedagogicalSuggestionReviews.revision,
       })
       .from(educationPlanPedagogicalSuggestionReviews)
       .where(
@@ -387,17 +535,38 @@ export async function editEducationPlanPedagogicalSuggestionReview(
           eq(educationPlanPedagogicalSuggestionReviews.educationPlanId, input.educationPlanId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (review === undefined) {
       return { kind: 'REVIEW_NOT_FOUND' };
+    }
+
+    if (input.integrationKind === 'DIGITAL_COMPETENCY' && review.decision !== 'PENDING') {
+      return { kind: 'REVIEW_STALE' };
     }
 
     if (input.target !== null && !targetMatchesStructuredContent(plan, input.target)) {
       return { kind: 'REVIEW_TARGET_INVALID' };
     }
 
-    await transaction
+    if (input.integrationKind === 'DIGITAL_COMPETENCY') {
+      const decoded = decodePersistedDigitalCompetencyReviewCandidate(review.candidate);
+
+      if (decoded.kind !== 'OK') {
+        return { kind: 'REVIEW_PROVENANCE_INVALID' };
+      }
+
+      if (
+        review.target === null ||
+        input.target === null ||
+        !reviewTargetsEqual(review.target, input.target)
+      ) {
+        return { kind: 'REVIEW_TARGET_INVALID' };
+      }
+    }
+
+    const [updated] = await transaction
       .update(educationPlanPedagogicalSuggestionReviews)
       .set({
         integrationSuggestion: input.integrationSuggestion,
@@ -414,7 +583,17 @@ export async function editEducationPlanPedagogicalSuggestionReview(
         revision: sql`${educationPlanPedagogicalSuggestionReviews.revision} + 1`,
         updatedAt: input.updatedAt,
       })
-      .where(eq(educationPlanPedagogicalSuggestionReviews.id, input.reviewId));
+      .where(
+        and(
+          eq(educationPlanPedagogicalSuggestionReviews.id, input.reviewId),
+          eq(educationPlanPedagogicalSuggestionReviews.revision, review.revision),
+        ),
+      )
+      .returning({ id: educationPlanPedagogicalSuggestionReviews.id });
+
+    if (updated === undefined) {
+      return { kind: 'REVIEW_STALE' };
+    }
 
     const suggestions = await transaction
       .select()
@@ -444,7 +623,8 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
           eq(educationPlans.ownerMembershipId, input.ownerMembershipId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (plan === undefined) {
       return { kind: 'PLAN_NOT_FOUND' };
@@ -469,7 +649,8 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
         desc(educationPlanPedagogicalReviewRuns.createdAt),
         desc(educationPlanPedagogicalReviewRuns.id),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (run === undefined) {
       return { kind: 'REVIEW_NOT_FOUND' };
@@ -480,7 +661,7 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
     }
 
     const [review] = await transaction
-      .select({ id: educationPlanPedagogicalSuggestionReviews.id })
+      .select()
       .from(educationPlanPedagogicalSuggestionReviews)
       .where(
         and(
@@ -489,10 +670,17 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
           eq(educationPlanPedagogicalSuggestionReviews.educationPlanId, input.educationPlanId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (review === undefined) {
       return { kind: 'REVIEW_NOT_FOUND' };
+    }
+
+    const isDigitalCompetency = input.integrationKind === 'DIGITAL_COMPETENCY';
+
+    if (isDigitalCompetency && review.decision !== 'PENDING') {
+      return { kind: 'REVIEW_STALE' };
     }
 
     if (
@@ -502,7 +690,72 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
       return { kind: 'REVIEW_TARGET_INVALID' };
     }
 
-    await transaction
+    if (isDigitalCompetency && input.decision === 'ACCEPTED') {
+      if (
+        input.target === null ||
+        review.target === null ||
+        !reviewTargetsEqual(review.target, input.target)
+      ) {
+        return { kind: 'REVIEW_TARGET_INVALID' };
+      }
+
+      const decoded = decodePersistedDigitalCompetencyReviewCandidate(review.candidate);
+
+      if (decoded.kind !== 'OK' || run.gradeBand === null || run.proficiencyLevel === null) {
+        return { kind: 'REVIEW_PROVENANCE_INVALID' };
+      }
+
+      const assignmentResult = await insertAiAcceptedEducationPlanDigitalCompetencyAssignment(
+        transaction,
+        {
+          schoolUnitId: input.schoolUnitId,
+          educationPlanId: input.educationPlanId,
+          planRevision: plan.revision,
+          gradeLevel: plan.gradeLevel,
+          target: input.target,
+          digitalCompetencyComponentId: decoded.provenance.digitalCompetencyComponentId,
+          frameworkVersion: run.frameworkVersion,
+          gradeBand: run.gradeBand,
+          proficiencyLevel: run.proficiencyLevel,
+          subjectRequirementRefs: decoded.provenance.subjectRequirementRefs,
+          sourceReviewId: review.id,
+          sourceReviewRevision: review.revision + 1,
+          integrationSuggestion: review.integrationSuggestion,
+          learningActivity: review.learningActivity,
+          studentDigitalAction: review.studentDigitalAction,
+          productEvidence: review.productEvidence,
+          assessmentSuggestion: review.assessmentSuggestion,
+          rationale: review.rationale,
+          safetyEthicsNote: review.safetyEthicsNote,
+          actorMembershipId: input.ownerMembershipId,
+          now: input.decidedAt,
+        },
+      );
+
+      if (
+        assignmentResult.kind === 'COMPONENT_INVALID' ||
+        assignmentResult.kind === 'PROVENANCE_INVALID'
+      ) {
+        return { kind: 'REVIEW_PROVENANCE_INVALID' };
+      }
+
+      if (assignmentResult.kind === 'CONFLICT') {
+        return { kind: 'ASSIGNMENT_CONFLICT' };
+      }
+    }
+
+    const updatePredicate = isDigitalCompetency
+      ? and(
+          eq(educationPlanPedagogicalSuggestionReviews.id, input.reviewId),
+          eq(educationPlanPedagogicalSuggestionReviews.decision, 'PENDING'),
+          eq(educationPlanPedagogicalSuggestionReviews.revision, review.revision),
+        )
+      : and(
+          eq(educationPlanPedagogicalSuggestionReviews.id, input.reviewId),
+          eq(educationPlanPedagogicalSuggestionReviews.revision, review.revision),
+        );
+
+    const [updated] = await transaction
       .update(educationPlanPedagogicalSuggestionReviews)
       .set({
         target: input.decision === 'ACCEPTED' ? input.target : null,
@@ -511,7 +764,18 @@ export async function decideEducationPlanPedagogicalSuggestionReview(
         revision: sql`${educationPlanPedagogicalSuggestionReviews.revision} + 1`,
         updatedAt: input.decidedAt,
       })
-      .where(eq(educationPlanPedagogicalSuggestionReviews.id, input.reviewId));
+      .where(updatePredicate)
+      .returning({ id: educationPlanPedagogicalSuggestionReviews.id });
+
+    if (updated === undefined) {
+      if (isDigitalCompetency && input.decision === 'ACCEPTED') {
+        throw new Error(
+          'Atomic Digital Competency ACCEPT failed after assignment insertion; transaction must roll back.',
+        );
+      }
+
+      return { kind: 'REVIEW_STALE' };
+    }
 
     const suggestions = await transaction
       .select()
@@ -541,7 +805,8 @@ export async function finalizeEducationPlanWithPedagogicalReview(
           eq(educationPlans.ownerMembershipId, input.ownerMembershipId),
         ),
       )
-      .limit(1);
+      .limit(1)
+      .for('update');
 
     if (plan === undefined) {
       return { kind: 'PLAN_NOT_FOUND' };

@@ -29,6 +29,7 @@ import {
 import {
   EducationPlanFinalizationPendingReviewsError,
   EducationPlanFinalizationReviewRequiredError,
+  EducationPlanPedagogicalReviewAssignmentConflictError,
   EducationPlanPedagogicalReviewNotFoundError,
   EducationPlanPedagogicalReviewPlanFinalizedError,
   EducationPlanPedagogicalReviewService,
@@ -63,6 +64,13 @@ function throwReviewHttpError(error: unknown): never {
     throw new ConflictException({
       code: 'EDUCATION_PLAN_ALREADY_FINALIZED',
       message: 'Kế hoạch giáo dục đã được chốt.',
+    });
+  }
+
+  if (error instanceof EducationPlanPedagogicalReviewAssignmentConflictError) {
+    throw new ConflictException({
+      code: 'EDUCATION_PLAN_DIGITAL_COMPETENCY_ASSIGNMENT_CONFLICT',
+      message: 'Bài học và thành phần năng lực số này đã có một nội dung tích hợp đang hoạt động.',
     });
   }
 

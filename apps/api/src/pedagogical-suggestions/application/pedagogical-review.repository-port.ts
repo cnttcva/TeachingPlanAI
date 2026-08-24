@@ -50,7 +50,9 @@ export type EducationPlanPedagogicalReviewRepositoryRunResult =
         | 'PLAN_CHANGED'
         | 'REVIEW_NOT_FOUND'
         | 'REVIEW_STALE'
-        | 'REVIEW_TARGET_INVALID';
+        | 'REVIEW_TARGET_INVALID'
+        | 'REVIEW_PROVENANCE_INVALID'
+        | 'ASSIGNMENT_CONFLICT';
     };
 
 export type EducationPlanPedagogicalReviewRepositoryFinalizeResult =

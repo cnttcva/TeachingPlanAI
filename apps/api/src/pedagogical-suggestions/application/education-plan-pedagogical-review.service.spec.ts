@@ -6,8 +6,10 @@ import type {
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import {
   EducationPlanFinalizationPendingReviewsError,
+  EducationPlanPedagogicalReviewAssignmentConflictError,
   EducationPlanPedagogicalReviewPlanFinalizedError,
   EducationPlanPedagogicalReviewService,
+  EducationPlanPedagogicalReviewStaleError,
   EducationPlanPedagogicalReviewTargetInvalidError,
   EducationPlanPedagogicalReviewValidationError,
 } from './education-plan-pedagogical-review.service';
@@ -289,6 +291,48 @@ describe('EducationPlanPedagogicalReviewService', () => {
         },
       }),
     ).rejects.toBeInstanceOf(EducationPlanPedagogicalReviewTargetInvalidError);
+  });
+
+  it('fails closed when persisted deterministic provenance cannot support AI ACCEPT', async () => {
+    const repository = createRepository();
+
+    repository.updateReview = async () => ({
+      kind: 'REVIEW_PROVENANCE_INVALID',
+    });
+
+    const service = createService(repository);
+
+    await expect(
+      service.updateReview(principal, planId, reviewId, {
+        action: 'ACCEPT',
+        target: {
+          kind: 'PL3_DISTRIBUTION',
+          distributionIndex: 0,
+          lessonNameSnapshot: 'Bài 1. An toàn số',
+        },
+      }),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalReviewStaleError);
+  });
+
+  it('maps an atomic AI assignment conflict to the dedicated application error', async () => {
+    const repository = createRepository();
+
+    repository.updateReview = async () => ({
+      kind: 'ASSIGNMENT_CONFLICT',
+    });
+
+    const service = createService(repository);
+
+    await expect(
+      service.updateReview(principal, planId, reviewId, {
+        action: 'ACCEPT',
+        target: {
+          kind: 'PL3_DISTRIBUTION',
+          distributionIndex: 0,
+          lessonNameSnapshot: 'Bài 1. An toàn số',
+        },
+      }),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalReviewAssignmentConflictError);
   });
 
   it('blocks generation preflight for finalized plans', async () => {

@@ -7,10 +7,13 @@ import type {
   UpdateEducationPlanPedagogicalSuggestionReviewRequest,
 } from '@teaching-plan-ai/contracts';
 import {
+  decodePersistedDigitalCompetencyReviewCandidate,
   decideEducationPlanPedagogicalSuggestionReview,
   editEducationPlanPedagogicalSuggestionReview,
+  encodePersistedDigitalCompetencyReviewCandidate,
   finalizeEducationPlanWithPedagogicalReview,
   persistEducationPlanPedagogicalReviewRun,
+  persistedDigitalCompetencyReviewProvenanceKey,
   readEducationPlanById,
   readLatestEducationPlanPedagogicalReview,
   type DatabaseEducationPlanPedagogicalReview,
@@ -29,56 +32,41 @@ import type {
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { DatabaseService } from '../../infrastructure/database/database.service';
 
-export const digitalCompetencyReviewProvenanceKey = '__tpaiDigitalCompetencyProvenance';
-
-const digitalCompetencyReviewProvenanceVersion = 'DIGITAL_COMPETENCY_OPPORTUNITY_V1';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+export const digitalCompetencyReviewProvenanceKey = persistedDigitalCompetencyReviewProvenanceKey;
 
 export function encodeDigitalCompetencyReviewCandidate(
   suggestion: EducationPlanPedagogicalSuggestion,
 ): Record<string, unknown> {
   if (
     suggestion.digitalCompetencyComponentId === undefined ||
-    suggestion.digitalCompetencyComponentId.trim().length === 0 ||
-    suggestion.subjectRequirementRefs === undefined ||
-    suggestion.subjectRequirementRefs.length === 0 ||
-    suggestion.subjectRequirementRefs.some((value) => value.trim().length === 0)
+    suggestion.subjectRequirementRefs === undefined
   ) {
     throw new Error(
       'Generated Digital Competency review suggestion is missing deterministic provenance.',
     );
   }
 
-  return {
-    ...(suggestion.candidate as unknown as Record<string, unknown>),
-    [digitalCompetencyReviewProvenanceKey]: {
-      version: digitalCompetencyReviewProvenanceVersion,
-      digitalCompetencyComponentId: suggestion.digitalCompetencyComponentId,
-      subjectRequirementRefs: [...suggestion.subjectRequirementRefs],
-    },
-  };
+  try {
+    return encodePersistedDigitalCompetencyReviewCandidate(
+      suggestion.candidate as unknown as Record<string, unknown>,
+      {
+        digitalCompetencyComponentId: suggestion.digitalCompetencyComponentId,
+        subjectRequirementRefs: suggestion.subjectRequirementRefs,
+      },
+    );
+  } catch {
+    throw new Error(
+      'Generated Digital Competency review suggestion is missing deterministic provenance.',
+    );
+  }
 }
 
 export function decodeDigitalCompetencyReviewCandidate(
   value: unknown,
 ): EducationPlanDigitalCompetencyComponentCandidate {
-  if (!isRecord(value)) {
-    return value as EducationPlanDigitalCompetencyComponentCandidate;
-  }
+  const decoded = decodePersistedDigitalCompetencyReviewCandidate(value);
 
-  const provenance = value[digitalCompetencyReviewProvenanceKey];
-
-  if (!isRecord(provenance) || provenance['version'] !== digitalCompetencyReviewProvenanceVersion) {
-    return value as unknown as EducationPlanDigitalCompetencyComponentCandidate;
-  }
-
-  const candidate = { ...value };
-  delete candidate[digitalCompetencyReviewProvenanceKey];
-
-  return candidate as unknown as EducationPlanDigitalCompetencyComponentCandidate;
+  return decoded.candidate as EducationPlanDigitalCompetencyComponentCandidate;
 }
 
 function toReviewContract(
