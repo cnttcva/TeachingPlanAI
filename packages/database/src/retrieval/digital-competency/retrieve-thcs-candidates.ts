@@ -50,6 +50,8 @@ export interface ThcsDigitalCompetencyIndicatorCandidate {
 }
 
 export interface ThcsDigitalCompetencyComponentCandidate {
+  readonly digitalCompetencyComponentId: string;
+
   readonly domainCode: string;
   readonly domainName: string;
 
@@ -87,6 +89,32 @@ export interface RetrieveThcsDigitalCompetencyCandidatesResult {
   readonly candidates: readonly ThcsDigitalCompetencyComponentCandidate[];
 }
 
+export interface RetrieveThcsDigitalCompetencyCandidateContext {
+  readonly contextId: string;
+  readonly contentText: string;
+}
+
+export interface RetrieveThcsDigitalCompetencyCandidatesBatchInput {
+  readonly subjectName: string;
+  readonly gradeLevel: number;
+  readonly conditions: ThcsDigitalCompetencyRetrievalConditions;
+  readonly contexts: readonly RetrieveThcsDigitalCompetencyCandidateContext[];
+}
+
+export interface RetrieveThcsDigitalCompetencyCandidatesBatchContextResult {
+  readonly contextId: string;
+  readonly status: 'CANDIDATES_FOUND' | 'INSUFFICIENT_BASIS';
+  readonly candidates: readonly ThcsDigitalCompetencyComponentCandidate[];
+}
+
+export interface RetrieveThcsDigitalCompetencyCandidatesBatchResult {
+  readonly frameworkVersion: '1.0';
+  readonly sourceSha256: string;
+  readonly gradeBand: ThcsDigitalCompetencyGradeBand;
+  readonly proficiencyLevel: ThcsDigitalCompetencyProficiencyLevel;
+  readonly mappingRules: readonly string[];
+  readonly contexts: readonly RetrieveThcsDigitalCompetencyCandidatesBatchContextResult[];
+}
 interface RetrievalProfile {
   readonly gradeBand: ThcsDigitalCompetencyGradeBand;
   readonly proficiencyLevel: ThcsDigitalCompetencyProficiencyLevel;
@@ -314,13 +342,62 @@ function validateInput(input: RetrieveThcsDigitalCompetencyCandidatesInput): num
   return maxCandidates;
 }
 
-export async function retrieveThcsDigitalCompetencyCandidates(
-  database: Database,
-  input: RetrieveThcsDigitalCompetencyCandidatesInput,
-): Promise<RetrieveThcsDigitalCompetencyCandidatesResult> {
-  const maxCandidates = validateInput(input);
+interface LoadedThcsDigitalCompetencyCatalog {
+  readonly profile: RetrievalProfile;
+  readonly mappingRules: readonly string[];
+  readonly componentRows: readonly ComponentCatalogRow[];
+  readonly indicatorsByComponent: ReadonlyMap<
+    string,
+    readonly ThcsDigitalCompetencyIndicatorCandidate[]
+  >;
+}
 
-  const profile = getRetrievalProfile(input.gradeLevel);
+interface EvaluateThcsDigitalCompetencyContextInput {
+  readonly subjectName: string;
+  readonly contentText: string;
+  readonly conditions: ThcsDigitalCompetencyRetrievalConditions;
+}
+
+function validateBatchInput(input: RetrieveThcsDigitalCompetencyCandidatesBatchInput): void {
+  if (input.subjectName.trim().length === 0) {
+    throw new Error('THCS Digital Competency batch retrieval requires subject name.');
+  }
+
+  getRetrievalProfile(input.gradeLevel);
+
+  if (
+    input.conditions.classSize !== null &&
+    (!Number.isInteger(input.conditions.classSize) ||
+      input.conditions.classSize < 1 ||
+      input.conditions.classSize > 200)
+  ) {
+    throw new Error('THCS Digital Competency retrieval class size is invalid.');
+  }
+
+  if (input.contexts.length === 0) {
+    throw new Error('THCS Digital Competency batch retrieval requires at least one context.');
+  }
+
+  const contextIds = new Set<string>();
+
+  for (const context of input.contexts) {
+    if (context.contextId.trim().length === 0 || context.contentText.trim().length === 0) {
+      throw new Error('THCS Digital Competency batch contexts require id and canonical content.');
+    }
+
+    if (contextIds.has(context.contextId)) {
+      throw new Error(`Duplicate THCS Digital Competency batch context id: ${context.contextId}.`);
+    }
+
+    contextIds.add(context.contextId);
+  }
+}
+
+async function loadThcsDigitalCompetencyCatalog(
+  database: Database,
+  gradeLevel: number,
+): Promise<LoadedThcsDigitalCompetencyCatalog> {
+  const profile = getRetrievalProfile(gradeLevel);
 
   const activeVersionRows = await database
     .select({
@@ -444,13 +521,37 @@ export async function retrieveThcsDigitalCompetencyCandidates(
     indicatorsByComponent.set(indicator.componentId, current);
   }
 
-  const normalizedPlanCorpus = normalizeSearchText(
+  return {
+    profile,
+    mappingRules: activeVersion.mappingRules,
+    componentRows,
+    indicatorsByComponent,
+  };
+}
+
+export function buildThcsDigitalCompetencyRelationCorpus(contentText: string): string {
+  return normalizeSearchText(contentText);
+}
+
+export function findThcsDigitalCompetencyRelationTriggerMatches(
+  contentText: string,
+  triggerKeywords: readonly string[],
+): readonly string[] {
+  return findMatchedPhrases(buildThcsDigitalCompetencyRelationCorpus(contentText), triggerKeywords);
+}
+
+function evaluateThcsDigitalCompetencyCandidatesAgainstCatalog(
+  catalog: LoadedThcsDigitalCompetencyCatalog,
+  input: EvaluateThcsDigitalCompetencyContextInput,
+  maxCandidates: number | null,
+): readonly ThcsDigitalCompetencyComponentCandidate[] {
+  const normalizedContextCorpus = normalizeSearchText(
     [input.subjectName, input.contentText, input.conditions.additionalNotes].join(' '),
   );
 
   const candidates: ThcsDigitalCompetencyComponentCandidate[] = [];
 
-  for (const component of componentRows) {
+  for (const component of catalog.componentRows) {
     const metadata = component.mappingMetadata;
 
     const triggerKeywords = uniqueOriginalStrings([
@@ -458,7 +559,10 @@ export async function retrieveThcsDigitalCompetencyCandidates(
       ...metadata.triggerKeywordsAscii,
     ]);
 
-    const matchedKeywords = findMatchedPhrases(normalizedPlanCorpus, triggerKeywords);
+    const matchedKeywords = findThcsDigitalCompetencyRelationTriggerMatches(
+      input.contentText,
+      triggerKeywords,
+    );
 
     if (matchedKeywords.length === 0) {
       continue;
@@ -466,14 +570,12 @@ export async function retrieveThcsDigitalCompetencyCandidates(
 
     if (
       component.componentCode === '2.1' &&
-      !hasDigitalInteractionEvidenceAnchor(
-        [input.contentText, input.conditions.additionalNotes].join(' '),
-      )
+      !hasDigitalInteractionEvidenceAnchor(input.contentText)
     ) {
       continue;
     }
 
-    const matchedExclusions = findMatchedPhrases(normalizedPlanCorpus, metadata.exclusionCases);
+    const matchedExclusions = findMatchedPhrases(normalizedContextCorpus, metadata.exclusionCases);
 
     if (matchedExclusions.length > 0) {
       continue;
@@ -488,14 +590,14 @@ export async function retrieveThcsDigitalCompetencyCandidates(
       continue;
     }
 
-    const indicators = indicatorsByComponent.get(component.id) ?? [];
+    const indicators = catalog.indicatorsByComponent.get(component.id) ?? [];
 
     if (indicators.length === 0) {
       continue;
     }
 
     const matchedRequiredConditions = findMatchedPhrases(
-      normalizedPlanCorpus,
+      normalizedContextCorpus,
       metadata.requiredConditions,
     );
 
@@ -510,6 +612,8 @@ export async function retrieveThcsDigitalCompetencyCandidates(
       Math.min(matchedRequiredConditions.length, 3);
 
     candidates.push({
+      digitalCompetencyComponentId: component.id,
+
       domainCode: component.domainCode,
 
       domainName: component.domainName,
@@ -554,7 +658,20 @@ export async function retrieveThcsDigitalCompetencyCandidates(
     });
   });
 
-  const selectedCandidates = candidates.slice(0, maxCandidates);
+  return maxCandidates === null ? candidates : candidates.slice(0, maxCandidates);
+}
+
+export async function retrieveThcsDigitalCompetencyCandidates(
+  database: Database,
+  input: RetrieveThcsDigitalCompetencyCandidatesInput,
+): Promise<RetrieveThcsDigitalCompetencyCandidatesResult> {
+  const maxCandidates = validateInput(input);
+  const catalog = await loadThcsDigitalCompetencyCatalog(database, input.gradeLevel);
+  const selectedCandidates = evaluateThcsDigitalCompetencyCandidatesAgainstCatalog(
+    catalog,
+    input,
+    maxCandidates,
+  );
 
   return {
     status: selectedCandidates.length > 0 ? 'CANDIDATES_FOUND' : 'INSUFFICIENT_BASIS',
@@ -563,12 +680,49 @@ export async function retrieveThcsDigitalCompetencyCandidates(
 
     sourceSha256: canonicalThcsDigitalCompetencySourceSha256,
 
-    gradeBand: profile.gradeBand,
+    gradeBand: catalog.profile.gradeBand,
 
-    proficiencyLevel: profile.proficiencyLevel,
+    proficiencyLevel: catalog.profile.proficiencyLevel,
 
-    mappingRules: activeVersion.mappingRules,
+    mappingRules: catalog.mappingRules,
 
     candidates: selectedCandidates,
+  };
+}
+
+export async function retrieveThcsDigitalCompetencyCandidatesBatch(
+  database: Database,
+  input: RetrieveThcsDigitalCompetencyCandidatesBatchInput,
+): Promise<RetrieveThcsDigitalCompetencyCandidatesBatchResult> {
+  validateBatchInput(input);
+
+  const catalog = await loadThcsDigitalCompetencyCatalog(database, input.gradeLevel);
+
+  const contexts = input.contexts.map((context) => {
+    const candidates = evaluateThcsDigitalCompetencyCandidatesAgainstCatalog(
+      catalog,
+      {
+        subjectName: input.subjectName,
+        contentText: context.contentText,
+        conditions: input.conditions,
+      },
+      null,
+    );
+
+    return {
+      contextId: context.contextId,
+      status:
+        candidates.length > 0 ? ('CANDIDATES_FOUND' as const) : ('INSUFFICIENT_BASIS' as const),
+      candidates,
+    };
+  });
+
+  return {
+    frameworkVersion: '1.0',
+    sourceSha256: canonicalThcsDigitalCompetencySourceSha256,
+    gradeBand: catalog.profile.gradeBand,
+    proficiencyLevel: catalog.profile.proficiencyLevel,
+    mappingRules: catalog.mappingRules,
+    contexts,
   };
 }

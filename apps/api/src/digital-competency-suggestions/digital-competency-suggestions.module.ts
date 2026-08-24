@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 
 import type { EducationPlanDigitalCompetencyAssignmentRepository } from './application/education-plan-digital-competency-assignment.repository-port';
 import { EducationPlanDigitalCompetencyAssignmentService } from './application/education-plan-digital-competency-assignment.service';
+import type { EducationPlanDigitalCompetencyLessonOpportunityRepository } from './application/education-plan-digital-competency-lesson-opportunity.repository-port';
+import { EducationPlanDigitalCompetencyLessonOpportunityService } from './application/education-plan-digital-competency-lesson-opportunity.service';
 import type { EducationPlanDigitalCompetencyRepository } from './application/education-plan-digital-competency.repository-port';
 import { EducationPlanDigitalCompetencyService } from './application/education-plan-digital-competency.service';
 import { DrizzleEducationPlanDigitalCompetencyAssignmentRepository } from './infrastructure/drizzle-education-plan-digital-competency-assignment.repository';
@@ -33,30 +35,31 @@ const educationPlanDigitalCompetencyRepositoryToken = Symbol(
 
     {
       provide: educationPlanDigitalCompetencyAssignmentRepositoryToken,
-
       useExisting: DrizzleEducationPlanDigitalCompetencyAssignmentRepository,
     },
 
     {
       provide: educationPlanDigitalCompetencyRepositoryToken,
-
       useExisting: DrizzleEducationPlanDigitalCompetencyRepository,
     },
 
     {
       provide: EducationPlanDigitalCompetencyAssignmentService,
-
       inject: [educationPlanDigitalCompetencyAssignmentRepositoryToken],
-
       useFactory: (repository: EducationPlanDigitalCompetencyAssignmentRepository) =>
         new EducationPlanDigitalCompetencyAssignmentService(repository),
     },
 
     {
-      provide: EducationPlanDigitalCompetencyService,
-
+      provide: EducationPlanDigitalCompetencyLessonOpportunityService,
       inject: [educationPlanDigitalCompetencyRepositoryToken],
+      useFactory: (repository: EducationPlanDigitalCompetencyLessonOpportunityRepository) =>
+        new EducationPlanDigitalCompetencyLessonOpportunityService(repository),
+    },
 
+    {
+      provide: EducationPlanDigitalCompetencyService,
+      inject: [educationPlanDigitalCompetencyRepositoryToken],
       useFactory: (repository: EducationPlanDigitalCompetencyRepository) =>
         new EducationPlanDigitalCompetencyService(repository),
     },
@@ -65,6 +68,7 @@ const educationPlanDigitalCompetencyRepositoryToken = Symbol(
   exports: [
     EducationPlanDigitalCompetencyService,
     EducationPlanDigitalCompetencyAssignmentService,
+    EducationPlanDigitalCompetencyLessonOpportunityService,
   ],
 })
 export class DigitalCompetencySuggestionsModule {}
