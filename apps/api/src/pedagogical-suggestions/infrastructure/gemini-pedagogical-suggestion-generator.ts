@@ -10,21 +10,30 @@ interface GeminiStringSchema {
   description: string;
 }
 
-interface GeminiIntegerSchema {
-  type: 'integer';
-  description: string;
-}
-
-interface GeminiPedagogicalResponseSchema {
+interface GeminiPedagogicalItemSchema {
   type: 'object';
   properties: {
+    opportunityKey: GeminiStringSchema;
     integrationSuggestion: GeminiStringSchema;
     learningActivity: GeminiStringSchema;
     studentDigitalAction: GeminiStringSchema;
     productEvidence: GeminiStringSchema;
     assessmentSuggestion: GeminiStringSchema;
     rationale: GeminiStringSchema;
-    suggestedDistributionIndex: GeminiIntegerSchema;
+  };
+  required: string[];
+}
+
+interface GeminiArraySchema {
+  type: 'array';
+  description: string;
+  items: GeminiPedagogicalItemSchema;
+}
+
+interface GeminiPedagogicalResponseSchema {
+  type: 'object';
+  properties: {
+    items: GeminiArraySchema;
   };
   required: string[];
 }
@@ -68,14 +77,20 @@ export class GeminiPedagogicalSuggestionResponseInvalidError extends Error {
   }
 }
 
-const pedagogicalResponseSchema: GeminiPedagogicalResponseSchema = {
+const pedagogicalItemSchema: GeminiPedagogicalItemSchema = {
   type: 'object',
 
   properties: {
+    opportunityKey: {
+      type: 'string',
+      description:
+        'Khóa tương quan do hệ thống cung cấp. Phải trả lại nguyên văn, không sửa, không tự tạo khóa mới.',
+    },
+
     integrationSuggestion: {
       type: 'string',
       description:
-        'Đề xuất ngắn gọn cách tích hợp năng lực số vào đúng mục tiêu và nội dung bài học.',
+        'Đề xuất ngắn gọn cách tích hợp năng lực số vào đúng bài học đích đã được hệ thống xác định.',
     },
 
     learningActivity: {
@@ -104,25 +119,34 @@ const pedagogicalResponseSchema: GeminiPedagogicalResponseSchema = {
     rationale: {
       type: 'string',
       description:
-        'Giải thích ngắn gọn vì sao phương án tích hợp phù hợp với bài học, ứng viên năng lực số và điều kiện thực tế.',
-    },
-
-    suggestedDistributionIndex: {
-      type: 'integer',
-      description:
-        'Chỉ số distributionIndex của bài học phù hợp nhất trong danh sách được cung cấp; trả -1 nếu không đủ căn cứ để gợi ý bài học đích.',
+        'Giải thích ngắn gọn vì sao hoạt động phù hợp với bài học đích, năng lực số đã xác định và điều kiện thực tế.',
     },
   },
 
   required: [
+    'opportunityKey',
     'integrationSuggestion',
     'learningActivity',
     'studentDigitalAction',
     'productEvidence',
     'assessmentSuggestion',
     'rationale',
-    'suggestedDistributionIndex',
   ],
+};
+
+const pedagogicalResponseSchema: GeminiPedagogicalResponseSchema = {
+  type: 'object',
+
+  properties: {
+    items: {
+      type: 'array',
+      description:
+        'Một kết quả cho mỗi opportunityKey được cung cấp. Không bỏ sót, không trùng lặp, không thêm item.',
+      items: pedagogicalItemSchema,
+    },
+  },
+
+  required: ['items'],
 };
 
 function normalizeConfigurationValue(value: string, variable: string): string {
@@ -140,16 +164,16 @@ function buildPrompt(input: PedagogicalSuggestionGeneratorInput): string {
     'Bạn là trợ lý thiết kế hoạt động dạy học THCS của Teaching Plan AI.',
     '',
     'NHIỆM VỤ:',
-    'Đề xuất cách tích hợp sư phạm cho đúng ỨNG VIÊN NĂNG LỰC SỐ đã được hệ thống xác định bên dưới.',
+    'Viết nội dung sư phạm cho từng CƠ HỘI TÍCH HỢP đã được hệ thống xác định bằng luật tất định.',
     '',
     'RÀNG BUỘC BẮT BUỘC:',
     '1. Không tạo, sửa, thay thế, suy đoán hoặc lựa chọn thêm bất kỳ mã năng lực số nào.',
-    '2. Không đề xuất năng lực số ngoài ứng viên đã được cung cấp.',
-    '3. Học sinh phải trực tiếp thực hiện hành động số; giáo viên thao tác thay không được xem là năng lực số của học sinh.',
-    '4. Phương án phải khả thi với điều kiện thực tế của lớp và nhà trường.',
-    '5. Phải có sản phẩm hoặc minh chứng quan sát được.',
-    '6. Chỉ chọn suggestedDistributionIndex từ danh sách bài học được cung cấp; trả -1 nếu không có bài học phù hợp rõ ràng.',
-    '7. Không ghi cứng số bài, STT hoặc tên bài học vào sáu trường nội dung sư phạm; bài học đích được quản lý riêng bằng suggestedDistributionIndex.',
+    '2. Không lựa chọn bài học đích. target trong mỗi item là cố định và chỉ dùng làm ngữ cảnh.',
+    '3. Không trả về distributionIndex, target, mã năng lực, mã chỉ báo hoặc mã YCCD.',
+    '4. Phải trả lại chính xác opportunityKey của từng item; không thiếu, không trùng, không thêm khóa mới.',
+    '5. Học sinh phải trực tiếp thực hiện hành động số; giáo viên thao tác thay không được xem là năng lực số của học sinh.',
+    '6. Phương án phải khả thi với điều kiện thực tế của lớp và nhà trường.',
+    '7. Phải có sản phẩm hoặc minh chứng quan sát được.',
     '8. Hoạt động và minh chứng phải ngắn gọn, đủ để giáo viên hiểu nhanh; phần giải thích chi tiết giữ ở rationale.',
     '9. Không đưa dữ liệu cá nhân, mật khẩu hoặc thông tin nhạy cảm vào nhiệm vụ học tập.',
     '',
@@ -157,17 +181,11 @@ function buildPrompt(input: PedagogicalSuggestionGeneratorInput): string {
     `Môn học: ${input.subjectName}`,
     `Khối lớp: ${input.gradeLevel}`,
     '',
-    'NỘI DUNG KẾ HOẠCH:',
-    input.contentText,
-    '',
     'ĐIỀU KIỆN THỰC TẾ:',
     JSON.stringify(input.conditions, null, 2),
     '',
-    'ỨNG VIÊN NĂNG LỰC SỐ ĐÃ ĐƯỢC XÁC ĐỊNH:',
-    JSON.stringify(input.candidate, null, 2),
-    '',
-    'DANH SÁCH BÀI HỌC ĐÍCH HỢP LỆ:',
-    JSON.stringify(input.distributionTargets, null, 2),
+    'CÁC CƠ HỘI TÍCH HỢP ĐÃ ĐƯỢC KHÓA:',
+    JSON.stringify(input.opportunities, null, 2),
     '',
     'QUY TẮC ÁNH XẠ:',
     JSON.stringify(input.mappingRules, null, 2),

@@ -1,16 +1,15 @@
-import type {
-  EducationPlanPedagogicalSuggestionResult,
-  EducationPlanPedagogicalSuggestionTarget,
-} from '@teaching-plan-ai/contracts';
+import type { EducationPlanPedagogicalSuggestionResult } from '@teaching-plan-ai/contracts';
 import { HttpException } from '@nestjs/common';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
 import type { AuthenticatedRequest } from '../../authentication/presentation/session-authentication.guard';
 import {
-  EducationPlanDigitalCompetencyInputIncompleteError,
-  EducationPlanDigitalCompetencyNotFoundError,
-  EducationPlanDigitalCompetencyUnsupportedGradeError,
-} from '../../digital-competency-suggestions/application/education-plan-digital-competency.service';
+  EducationPlanDigitalCompetencyLessonOpportunityInputIncompleteError,
+  EducationPlanDigitalCompetencyLessonOpportunityNotFoundError,
+  EducationPlanDigitalCompetencyLessonOpportunityUnsupportedGradeError,
+} from '../../digital-competency-suggestions/application/education-plan-digital-competency-lesson-opportunity.service';
+import { EducationPlanDigitalCompetencyNotFoundError } from '../../digital-competency-suggestions/application/education-plan-digital-competency.service';
+import type { EducationPlanPedagogicalReviewService } from '../application/education-plan-pedagogical-review.service';
 import {
   EducationPlanPedagogicalSuggestionContextInvalidError,
   EducationPlanPedagogicalSuggestionGenerationInvalidError,
@@ -21,7 +20,7 @@ import {
   EducationPlanPedagogicalSuggestionProviderUnavailableError,
   EducationPlanPedagogicalSuggestionRateLimitedError,
 } from '../application/education-plan-pedagogical-suggestion-orchestration.service';
-import type { EducationPlanPedagogicalReviewService } from '../application/education-plan-pedagogical-review.service';
+import type { EducationPlanPedagogicalReviewGenerationContext } from '../application/pedagogical-review.repository-port';
 import { EducationPlanPedagogicalSuggestionController } from './education-plan-pedagogical-suggestion.controller';
 
 const principal: AuthenticatedPrincipal = {
@@ -36,6 +35,30 @@ const planId = '00000000-0000-4000-8000-000000000005';
 const request = {
   authenticatedPrincipal: principal,
 } as AuthenticatedRequest;
+
+const generationContext: EducationPlanPedagogicalReviewGenerationContext = {
+  planRevision: 3,
+  subjectName: 'Tin học',
+  gradeLevel: 6,
+  contentText: 'Nội dung đã lưu.',
+  conditions: {
+    internetAccess: 'STABLE',
+    studentDeviceAccess: 'SHARED',
+    teacherDeviceAvailable: true,
+    classroomDisplayAvailable: true,
+    computerLabAvailable: false,
+    studentDigitalReadiness: 'MIXED',
+    classSize: 40,
+    additionalNotes: '',
+  },
+  distributionTargets: [
+    {
+      kind: 'PL3_DISTRIBUTION',
+      distributionIndex: 1,
+      lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
+    },
+  ],
+};
 
 const successResult: EducationPlanPedagogicalSuggestionResult = {
   status: 'INSUFFICIENT_BASIS',
@@ -70,81 +93,57 @@ async function expectHttpError(
 function createHarness() {
   const generate = jest.fn<
     Promise<EducationPlanPedagogicalSuggestionResult>,
-    [
-      principal: AuthenticatedPrincipal,
-      id: string,
-      distributionTargets?: readonly EducationPlanPedagogicalSuggestionTarget[],
-    ]
+    [AuthenticatedPrincipal, string, EducationPlanPedagogicalReviewGenerationContext]
   >();
 
   const service = {
     generate,
   } as unknown as EducationPlanPedagogicalSuggestionOrchestrationService;
 
-  const controller = new EducationPlanPedagogicalSuggestionController(service);
+  const captureGenerationContext = jest.fn<
+    Promise<EducationPlanPedagogicalReviewGenerationContext>,
+    [AuthenticatedPrincipal, string]
+  >();
+
+  const persistGeneratedResult = jest.fn<
+    Promise<unknown>,
+    [
+      AuthenticatedPrincipal,
+      string,
+      EducationPlanPedagogicalReviewGenerationContext,
+      EducationPlanPedagogicalSuggestionResult,
+    ]
+  >();
+
+  const reviewService = {
+    captureGenerationContext,
+    persistGeneratedResult,
+  } as unknown as EducationPlanPedagogicalReviewService;
+
+  const controller = new EducationPlanPedagogicalSuggestionController(service, reviewService);
+
+  captureGenerationContext.mockResolvedValue(generationContext);
 
   return {
     controller,
     generate,
+    captureGenerationContext,
+    persistGeneratedResult,
   };
 }
 
 describe('EducationPlanPedagogicalSuggestionController', () => {
-  it('uses the authenticated principal and plan id for generation', async () => {
+  it('uses one persisted generation context for deterministic opportunity generation and review persistence', async () => {
     const harness = createHarness();
 
     harness.generate.mockResolvedValue(successResult);
+    harness.persistGeneratedResult.mockResolvedValue(undefined);
 
     await expect(harness.controller.generate(request, planId)).resolves.toEqual(successResult);
 
-    expect(harness.generate).toHaveBeenCalledWith(principal, planId, []);
-  });
-
-  it('passes persisted PL III distribution targets into AI generation', async () => {
-    const harness = createHarness();
-    const distributionTargets = [
-      {
-        kind: 'PL3_DISTRIBUTION' as const,
-        distributionIndex: 1,
-        lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
-      },
-    ];
-    const generationContext = {
-      planRevision: 3,
-      subjectName: 'Tin học',
-      gradeLevel: 6,
-      contentText: 'Nội dung đã lưu.',
-      conditions: {
-        internetAccess: 'STABLE' as const,
-        studentDeviceAccess: 'SHARED' as const,
-        teacherDeviceAvailable: true,
-        classroomDisplayAvailable: true,
-        computerLabAvailable: false,
-        studentDigitalReadiness: 'MIXED' as const,
-        classSize: 40,
-        additionalNotes: '',
-      },
-      distributionTargets,
-    };
-    const captureGenerationContext = jest.fn().mockResolvedValue(generationContext);
-    const persistGeneratedResult = jest.fn().mockResolvedValue(undefined);
-    const reviewService = {
-      captureGenerationContext,
-      persistGeneratedResult,
-    } as unknown as EducationPlanPedagogicalReviewService;
-    const controller = new EducationPlanPedagogicalSuggestionController(
-      {
-        generate: harness.generate,
-      } as unknown as EducationPlanPedagogicalSuggestionOrchestrationService,
-      reviewService,
-    );
-
-    harness.generate.mockResolvedValue(successResult);
-
-    await expect(controller.generate(request, planId)).resolves.toEqual(successResult);
-
-    expect(harness.generate).toHaveBeenCalledWith(principal, planId, distributionTargets);
-    expect(persistGeneratedResult).toHaveBeenCalledWith(
+    expect(harness.captureGenerationContext).toHaveBeenCalledWith(principal, planId);
+    expect(harness.generate).toHaveBeenCalledWith(principal, planId, generationContext);
+    expect(harness.persistGeneratedResult).toHaveBeenCalledWith(
       principal,
       planId,
       generationContext,
@@ -152,10 +151,12 @@ describe('EducationPlanPedagogicalSuggestionController', () => {
     );
   });
 
-  it('maps an inaccessible or invalid plan to HTTP 404', async () => {
+  it('maps a generation-preflight plan miss to HTTP 404', async () => {
     const harness = createHarness();
 
-    harness.generate.mockRejectedValue(new EducationPlanDigitalCompetencyNotFoundError());
+    harness.captureGenerationContext.mockRejectedValue(
+      new EducationPlanDigitalCompetencyNotFoundError(),
+    );
 
     await expectHttpError(
       harness.controller.generate(request, planId),
@@ -164,10 +165,26 @@ describe('EducationPlanPedagogicalSuggestionController', () => {
     );
   });
 
-  it('maps incomplete persisted inputs to HTTP 400', async () => {
+  it('maps a deterministic lesson-opportunity plan miss to HTTP 404', async () => {
     const harness = createHarness();
 
-    harness.generate.mockRejectedValue(new EducationPlanDigitalCompetencyInputIncompleteError());
+    harness.generate.mockRejectedValue(
+      new EducationPlanDigitalCompetencyLessonOpportunityNotFoundError(),
+    );
+
+    await expectHttpError(
+      harness.controller.generate(request, planId),
+      404,
+      'EDUCATION_PLAN_NOT_FOUND',
+    );
+  });
+
+  it('maps incomplete deterministic lesson context to HTTP 400', async () => {
+    const harness = createHarness();
+
+    harness.generate.mockRejectedValue(
+      new EducationPlanDigitalCompetencyLessonOpportunityInputIncompleteError(),
+    );
 
     await expectHttpError(
       harness.controller.generate(request, planId),
@@ -179,7 +196,9 @@ describe('EducationPlanPedagogicalSuggestionController', () => {
   it('maps unsupported THCS grade context to HTTP 400', async () => {
     const harness = createHarness();
 
-    harness.generate.mockRejectedValue(new EducationPlanDigitalCompetencyUnsupportedGradeError());
+    harness.generate.mockRejectedValue(
+      new EducationPlanDigitalCompetencyLessonOpportunityUnsupportedGradeError(),
+    );
 
     await expectHttpError(
       harness.controller.generate(request, planId),
@@ -202,12 +221,10 @@ describe('EducationPlanPedagogicalSuggestionController', () => {
     );
   });
 
-  it('maps provider quota/rate limit failures to HTTP 429', async () => {
+  it('maps provider quota or rate-limit failures to HTTP 429', async () => {
     const harness = createHarness();
 
-    harness.generate.mockRejectedValue(
-      new EducationPlanPedagogicalSuggestionRateLimitedError(),
-    );
+    harness.generate.mockRejectedValue(new EducationPlanPedagogicalSuggestionRateLimitedError());
 
     await expectHttpError(
       harness.controller.generate(request, planId),
@@ -216,35 +233,24 @@ describe('EducationPlanPedagogicalSuggestionController', () => {
     );
   });
 
-  it('maps provider runtime failures to HTTP 502', async () => {
-    const harness = createHarness();
-
-    harness.generate.mockRejectedValue(
+  it('maps provider runtime or invalid-output failures to HTTP 502', async () => {
+    for (const error of [
       new EducationPlanPedagogicalSuggestionProviderRequestFailedError(),
-    );
-
-    await expectHttpError(
-      harness.controller.generate(request, planId),
-      502,
-      'AI_PEDAGOGICAL_SUGGESTION_GENERATION_FAILED',
-    );
-  });
-
-  it('maps invalid provider output to HTTP 502', async () => {
-    const harness = createHarness();
-
-    harness.generate.mockRejectedValue(
       new EducationPlanPedagogicalSuggestionGenerationInvalidError(),
-    );
+    ]) {
+      const harness = createHarness();
 
-    await expectHttpError(
-      harness.controller.generate(request, planId),
-      502,
-      'AI_PEDAGOGICAL_SUGGESTION_GENERATION_FAILED',
-    );
+      harness.generate.mockRejectedValue(error);
+
+      await expectHttpError(
+        harness.controller.generate(request, planId),
+        502,
+        'AI_PEDAGOGICAL_SUGGESTION_GENERATION_FAILED',
+      );
+    }
   });
 
-  it('maps an invalid internal retrieval context to HTTP 500', async () => {
+  it('maps invalid deterministic contextualization state to HTTP 500', async () => {
     const harness = createHarness();
 
     harness.generate.mockRejectedValue(new EducationPlanPedagogicalSuggestionContextInvalidError());

@@ -1,11 +1,11 @@
 import type {
   EducationPlanConditions,
   EducationPlanDigitalCompetencyComponentCandidate,
+  EducationPlanDigitalCompetencyLessonOpportunityResult,
 } from '@teaching-plan-ai/contracts';
 
 import type { AuthenticatedPrincipal } from '../../authentication/application/authenticated-principal';
-import type { EducationPlanDigitalCompetencyContext } from '../../digital-competency-suggestions/application/education-plan-digital-competency.service';
-import type { EducationPlanDigitalCompetencyService } from '../../digital-competency-suggestions/application/education-plan-digital-competency.service';
+import type { EducationPlanDigitalCompetencyLessonOpportunityService } from '../../digital-competency-suggestions/application/education-plan-digital-competency-lesson-opportunity.service';
 import { EducationPlanPedagogicalSuggestionGenerationInvalidError } from './education-plan-pedagogical-suggestion.service';
 import {
   EducationPlanPedagogicalSuggestionOrchestrationService,
@@ -13,6 +13,7 @@ import {
   EducationPlanPedagogicalSuggestionProviderUnavailableError,
   EducationPlanPedagogicalSuggestionRateLimitedError,
 } from './education-plan-pedagogical-suggestion-orchestration.service';
+import type { EducationPlanPedagogicalReviewGenerationContext } from './pedagogical-review.repository-port';
 import type {
   PedagogicalSuggestionGenerator,
   PedagogicalSuggestionGeneratorInput,
@@ -37,6 +38,21 @@ const conditions: EducationPlanConditions = {
   studentDigitalReadiness: 'MIXED',
   classSize: 40,
   additionalNotes: '',
+};
+
+const generationContext: EducationPlanPedagogicalReviewGenerationContext = {
+  planRevision: 7,
+  subjectName: 'Tin học',
+  gradeLevel: 6,
+  contentText: 'Nội dung kế hoạch đã lưu.',
+  conditions,
+  distributionTargets: [
+    {
+      kind: 'PL3_DISTRIBUTION',
+      distributionIndex: 1,
+      lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
+    },
+  ],
 };
 
 const candidate: EducationPlanDigitalCompetencyComponentCandidate = {
@@ -64,56 +80,46 @@ const candidate: EducationPlanDigitalCompetencyComponentCandidate = {
   ],
 };
 
-const plan = {
-  subjectName: 'Tin học',
-  gradeLevel: 6,
-  contentText: 'Học sinh trực tiếp tìm kiếm bằng từ khóa và lọc kết quả phù hợp.',
-  conditions,
+const opportunityResult: EducationPlanDigitalCompetencyLessonOpportunityResult = {
+  status: 'CANDIDATES_FOUND',
+  planRevision: 7,
+  frameworkVersion: '1.0',
+  gradeBand: '6-7',
+  proficiencyLevel: 'TC1',
+  mappingRules: ['Học sinh phải trực tiếp thực hiện hành động số.'],
+  opportunities: [
+    {
+      target: generationContext.distributionTargets[0]!,
+      digitalCompetencyComponentId: '10000000-0000-4000-8000-000000000001',
+      subjectRequirementRefs: ['TH6-A1-R1'],
+      candidate,
+    },
+  ],
 };
 
-const insufficientContext: EducationPlanDigitalCompetencyContext = {
-  plan,
-  retrievalResult: {
-    status: 'INSUFFICIENT_BASIS',
-    frameworkVersion: '1.0',
-    gradeBand: '6-7',
-    proficiencyLevel: 'TC1',
-    mappingRules: ['Học sinh phải trực tiếp thực hiện hành động số.'],
-    candidates: [],
-  },
-};
-
-const candidateContext: EducationPlanDigitalCompetencyContext = {
-  plan,
-  retrievalResult: {
-    status: 'CANDIDATES_FOUND',
-    frameworkVersion: '1.0',
-    gradeBand: '6-7',
-    proficiencyLevel: 'TC1',
-    mappingRules: ['Học sinh phải trực tiếp thực hiện hành động số.'],
-    candidates: [candidate],
-  },
-};
-
-const generatedContent = {
-  suggestedDistributionIndex: -1,
-  integrationSuggestion: 'Tích hợp nhiệm vụ tìm kiếm và lựa chọn nguồn vào hoạt động học tập.',
-  learningActivity: 'Học sinh làm việc theo nhóm để xác định từ khóa và tìm kiếm nguồn.',
-  studentDigitalAction: 'Học sinh trực tiếp nhập từ khóa, mở kết quả và lọc nguồn.',
-  productEvidence: 'Bảng ghi từ khóa, nguồn lựa chọn và căn cứ lựa chọn.',
-  assessmentSuggestion: 'Đánh giá từ khóa, độ phù hợp của nguồn và sản phẩm nhóm.',
-  rationale: 'Phương án phù hợp với ứng viên năng lực số và thiết bị dùng chung.',
-};
+function makeGeneratedBatch(input: PedagogicalSuggestionGeneratorInput) {
+  return {
+    items: input.opportunities.map((opportunity) => ({
+      opportunityKey: opportunity.opportunityKey,
+      integrationSuggestion: 'Tích hợp nhiệm vụ tìm kiếm và lựa chọn nguồn.',
+      learningActivity: 'Học sinh làm việc theo nhóm để xác định từ khóa và tìm kiếm nguồn.',
+      studentDigitalAction: 'Học sinh trực tiếp nhập từ khóa, mở kết quả và lọc nguồn.',
+      productEvidence: 'Bảng ghi từ khóa, nguồn lựa chọn và căn cứ lựa chọn.',
+      assessmentSuggestion: 'Đánh giá từ khóa, độ phù hợp của nguồn và sản phẩm nhóm.',
+      rationale: 'Phương án phù hợp với cơ hội năng lực số đã được xác định.',
+    })),
+  };
+}
 
 function createHarness() {
-  const getCandidateContext = jest.fn<
-    Promise<EducationPlanDigitalCompetencyContext>,
+  const getLessonOpportunities = jest.fn<
+    Promise<EducationPlanDigitalCompetencyLessonOpportunityResult>,
     [AuthenticatedPrincipal, string]
   >();
 
-  const digitalCompetencyService = {
-    getCandidateContext,
-  } as unknown as EducationPlanDigitalCompetencyService;
+  const lessonOpportunityService = {
+    getLessonOpportunities,
+  } as unknown as EducationPlanDigitalCompetencyLessonOpportunityService;
 
   const resolve = jest.fn<Promise<PedagogicalSuggestionGenerator | null>, [string]>();
 
@@ -128,13 +134,13 @@ function createHarness() {
   };
 
   const service = new EducationPlanPedagogicalSuggestionOrchestrationService(
-    digitalCompetencyService,
+    lessonOpportunityService,
     resolver,
   );
 
   return {
     service,
-    getCandidateContext,
+    getLessonOpportunities,
     resolve,
     generate,
     generator,
@@ -142,62 +148,89 @@ function createHarness() {
 }
 
 describe('EducationPlanPedagogicalSuggestionOrchestrationService', () => {
-  it('returns deterministic insufficient basis without resolving an AI provider', async () => {
+  it('does not resolve an AI provider when deterministic lesson opportunities are absent', async () => {
     const harness = createHarness();
 
-    harness.getCandidateContext.mockResolvedValue(insufficientContext);
+    harness.getLessonOpportunities.mockResolvedValue({
+      status: 'NO_RELEVANT_OPPORTUNITY',
+      planRevision: generationContext.planRevision,
+      reason: 'NO_DIGITAL_COMPETENCY_MATCH',
+      opportunities: [],
+    });
 
-    const result = await harness.service.generate(principal, planId);
+    const result = await harness.service.generate(principal, planId, generationContext);
 
     expect(result.status).toBe('INSUFFICIENT_BASIS');
     expect(result.suggestions).toEqual([]);
+    expect(harness.resolve).not.toHaveBeenCalled();
+    expect(harness.generate).not.toHaveBeenCalled();
+  });
 
-    expect(harness.getCandidateContext).toHaveBeenCalledWith(principal, planId);
+  it('contextualizes only deterministic fixed lesson opportunities', async () => {
+    const harness = createHarness();
+
+    harness.getLessonOpportunities.mockResolvedValue(opportunityResult);
+    harness.resolve.mockResolvedValue(harness.generator);
+    harness.generate.mockImplementation(async (input) => makeGeneratedBatch(input));
+
+    const result = await harness.service.generate(principal, planId, generationContext);
+
+    expect(harness.resolve).toHaveBeenCalledTimes(1);
+    expect(harness.resolve).toHaveBeenCalledWith(principal.schoolUnitId);
+    expect(harness.generate).toHaveBeenCalledTimes(1);
+
+    expect(result.status).toBe('SUGGESTIONS_GENERATED');
+    expect(result.suggestions).toHaveLength(1);
+    expect(result.suggestions[0]?.suggestedTarget).toEqual(
+      opportunityResult.opportunities[0]?.target,
+    );
+    expect(result.suggestions[0]?.digitalCompetencyComponentId).toBe(
+      opportunityResult.opportunities[0]?.digitalCompetencyComponentId,
+    );
+    expect(result.suggestions[0]?.subjectRequirementRefs).toEqual(['TH6-A1-R1']);
+
+    const providerInput = harness.generate.mock.calls[0]?.[0];
+    expect(providerInput?.conditions).toEqual(conditions);
+    expect(providerInput?.opportunities[0]?.target).toEqual(
+      opportunityResult.opportunities[0]?.target,
+    );
+    expect(providerInput).not.toHaveProperty('contentText');
+    expect(providerInput).not.toHaveProperty('distributionTargets');
+  });
+
+  it('fails closed before AI when plan revision changed between generation context and opportunities', async () => {
+    const harness = createHarness();
+
+    harness.getLessonOpportunities.mockResolvedValue({
+      ...opportunityResult,
+      planRevision: generationContext.planRevision + 1,
+    });
+
+    await expect(
+      harness.service.generate(principal, planId, generationContext),
+    ).rejects.toBeInstanceOf(Error);
 
     expect(harness.resolve).not.toHaveBeenCalled();
     expect(harness.generate).not.toHaveBeenCalled();
   });
 
-  it('resolves the provider using only the authenticated SchoolUnit and generates suggestions', async () => {
-    const harness = createHarness();
-
-    harness.getCandidateContext.mockResolvedValue(candidateContext);
-    harness.resolve.mockResolvedValue(harness.generator);
-    harness.generate.mockResolvedValue(generatedContent);
-
-    const result = await harness.service.generate(principal, planId);
-
-    expect(harness.resolve).toHaveBeenCalledTimes(1);
-    expect(harness.resolve).toHaveBeenCalledWith(principal.schoolUnitId);
-
-    expect(harness.generate).toHaveBeenCalledTimes(1);
-
-    expect(result.status).toBe('SUGGESTIONS_GENERATED');
-    expect(result.suggestions).toHaveLength(1);
-
-    expect(result.suggestions[0]?.candidate.componentCode).toBe('1.1');
-    expect(result.suggestions[0]?.integrationSuggestion).toBe(
-      generatedContent.integrationSuggestion,
-    );
-  });
-
   it('fails closed when the SchoolUnit has no usable provider', async () => {
     const harness = createHarness();
 
-    harness.getCandidateContext.mockResolvedValue(candidateContext);
+    harness.getLessonOpportunities.mockResolvedValue(opportunityResult);
     harness.resolve.mockResolvedValue(null);
 
-    await expect(harness.service.generate(principal, planId)).rejects.toBeInstanceOf(
-      EducationPlanPedagogicalSuggestionProviderUnavailableError,
-    );
+    await expect(
+      harness.service.generate(principal, planId, generationContext),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionProviderUnavailableError);
 
     expect(harness.generate).not.toHaveBeenCalled();
   });
 
-  it('converts provider quota/rate limit failures into a dedicated rate-limit error', async () => {
+  it('converts provider quota or rate-limit failures into a dedicated error', async () => {
     const harness = createHarness();
 
-    harness.getCandidateContext.mockResolvedValue(candidateContext);
+    harness.getLessonOpportunities.mockResolvedValue(opportunityResult);
     harness.resolve.mockResolvedValue(harness.generator);
     harness.generate.mockRejectedValue({
       status: 429,
@@ -205,36 +238,53 @@ describe('EducationPlanPedagogicalSuggestionOrchestrationService', () => {
       message: 'Quota exceeded.',
     });
 
-    await expect(harness.service.generate(principal, planId)).rejects.toBeInstanceOf(
-      EducationPlanPedagogicalSuggestionRateLimitedError,
-    );
+    await expect(
+      harness.service.generate(principal, planId, generationContext),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionRateLimitedError);
   });
 
-  it('converts provider transport/runtime failures into a provider request failure', async () => {
+  it('converts provider transport failures into a provider request failure', async () => {
     const harness = createHarness();
 
-    harness.getCandidateContext.mockResolvedValue(candidateContext);
+    harness.getLessonOpportunities.mockResolvedValue(opportunityResult);
     harness.resolve.mockResolvedValue(harness.generator);
     harness.generate.mockRejectedValue(new Error('provider transport failed'));
 
-    await expect(harness.service.generate(principal, planId)).rejects.toBeInstanceOf(
-      EducationPlanPedagogicalSuggestionProviderRequestFailedError,
-    );
+    await expect(
+      harness.service.generate(principal, planId, generationContext),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionProviderRequestFailedError);
   });
 
-  it('preserves strict application validation failures instead of treating them as valid AI output', async () => {
+  it('preserves strict application validation failures instead of accepting provider authority', async () => {
     const harness = createHarness();
 
-    harness.getCandidateContext.mockResolvedValue(candidateContext);
+    harness.getLessonOpportunities.mockResolvedValue(opportunityResult);
     harness.resolve.mockResolvedValue(harness.generator);
-
     harness.generate.mockResolvedValue({
-      ...generatedContent,
-      indicatorCodes: ['1.1.TC1b'],
+      items: [
+        {
+          ...makeGeneratedBatch({
+            subjectName: generationContext.subjectName,
+            gradeLevel: generationContext.gradeLevel,
+            conditions,
+            frameworkVersion: '1.0',
+            mappingRules: opportunityResult.mappingRules,
+            opportunities: [
+              {
+                opportunityKey: 'opp-0',
+                target: opportunityResult.opportunities[0]!.target,
+                subjectRequirementRefs: ['TH6-A1-R1'],
+                candidate,
+              },
+            ],
+          }).items[0],
+          indicatorCodes: ['1.1.TC1b'],
+        },
+      ],
     });
 
-    await expect(harness.service.generate(principal, planId)).rejects.toBeInstanceOf(
-      EducationPlanPedagogicalSuggestionGenerationInvalidError,
-    );
+    await expect(
+      harness.service.generate(principal, planId, generationContext),
+    ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionGenerationInvalidError);
   });
 });

@@ -2,7 +2,7 @@ import { parseApiEnvironment } from '@teaching-plan-ai/configuration';
 import { Module } from '@nestjs/common';
 
 import { AuthenticationModule } from '../authentication/authentication.module';
-import { EducationPlanDigitalCompetencyService } from '../digital-competency-suggestions/application/education-plan-digital-competency.service';
+import { EducationPlanDigitalCompetencyLessonOpportunityService } from '../digital-competency-suggestions/application/education-plan-digital-competency-lesson-opportunity.service';
 import { DigitalCompetencySuggestionsModule } from '../digital-competency-suggestions/digital-competency-suggestions.module';
 import { DatabaseModule } from '../infrastructure/database/database.module';
 import { DatabaseService } from '../infrastructure/database/database.service';
@@ -68,17 +68,17 @@ export const schoolUnitPedagogicalSuggestionGeneratorResolverToken = Symbol(
       provide: EducationPlanPedagogicalSuggestionOrchestrationService,
 
       inject: [
-        EducationPlanDigitalCompetencyService,
+        EducationPlanDigitalCompetencyLessonOpportunityService,
         schoolUnitPedagogicalSuggestionGeneratorResolverToken,
       ],
 
       useFactory: (
-        digitalCompetencyService: EducationPlanDigitalCompetencyService,
+        lessonOpportunityService: EducationPlanDigitalCompetencyLessonOpportunityService,
 
         resolver: SchoolUnitPedagogicalSuggestionGeneratorResolver,
       ) =>
         new EducationPlanPedagogicalSuggestionOrchestrationService(
-          digitalCompetencyService,
+          lessonOpportunityService,
           resolver,
         ),
     },

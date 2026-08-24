@@ -1,20 +1,22 @@
 import type {
   EducationPlanConditions,
-  EducationPlanDigitalCompetencySuggestionResult,
+  EducationPlanDigitalCompetencyGradeBand,
+  EducationPlanDigitalCompetencyLessonOpportunity,
+  EducationPlanDigitalCompetencyProficiencyLevel,
   EducationPlanPedagogicalSuggestion,
   EducationPlanPedagogicalSuggestionResult,
-  EducationPlanPedagogicalSuggestionTarget,
 } from '@teaching-plan-ai/contracts';
 
 import type {
   PedagogicalSuggestionGenerator,
   PedagogicalSuggestionGeneratorInput,
+  PedagogicalSuggestionGeneratorOpportunityInput,
 } from './pedagogical-suggestion-generator-port';
 
 type UnknownRecord = Record<string, unknown>;
 
 interface GeneratedPedagogicalContent {
-  readonly suggestedDistributionIndex: number | null;
+  readonly opportunityKey: string;
   readonly integrationSuggestion: string;
   readonly learningActivity: string;
   readonly studentDigitalAction: string;
@@ -28,13 +30,17 @@ export interface EducationPlanPedagogicalSuggestionInput {
 
   readonly gradeLevel: number;
 
-  readonly contentText: string;
-
   readonly conditions: EducationPlanConditions;
 
-  readonly retrievalResult: EducationPlanDigitalCompetencySuggestionResult;
+  readonly frameworkVersion: '1.0';
 
-  readonly distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[];
+  readonly gradeBand: EducationPlanDigitalCompetencyGradeBand;
+
+  readonly proficiencyLevel: EducationPlanDigitalCompetencyProficiencyLevel;
+
+  readonly mappingRules: readonly string[];
+
+  readonly opportunities: readonly EducationPlanDigitalCompetencyLessonOpportunity[];
 }
 
 export class EducationPlanPedagogicalSuggestionGenerationInvalidError extends Error {
@@ -47,22 +53,23 @@ export class EducationPlanPedagogicalSuggestionGenerationInvalidError extends Er
 
 export class EducationPlanPedagogicalSuggestionContextInvalidError extends Error {
   constructor() {
-    super('Digital Competency retrieval context is invalid for pedagogical suggestion generation.');
+    super('Digital Competency lesson-opportunity context is invalid for pedagogical generation.');
 
     this.name = 'EducationPlanPedagogicalSuggestionContextInvalidError';
   }
 }
 
-const maximumGeneratedSuggestions = 1;
+const maximumAiOpportunitiesPerLesson = 2;
+const providerBatchSize = 6;
 
 const generatedPedagogicalKeys = [
   'assessmentSuggestion',
   'integrationSuggestion',
   'learningActivity',
+  'opportunityKey',
   'productEvidence',
   'rationale',
   'studentDigitalAction',
-  'suggestedDistributionIndex',
 ] as const;
 
 function isRecord(value: unknown): value is UnknownRecord {
@@ -83,19 +90,21 @@ function readGeneratedText(value: unknown): string {
   return normalized;
 }
 
-function readSuggestedDistributionIndex(value: unknown): number | null {
-  if (value === null) {
-    return null;
-  }
-
-  if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
+function readOpportunityKey(value: unknown): string {
+  if (typeof value !== 'string') {
     throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
   }
 
-  return value;
+  const normalized = value.trim();
+
+  if (!/^opp-[0-9]+$/u.test(normalized)) {
+    throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+  }
+
+  return normalized;
 }
 
-function parseGeneratedPedagogicalContent(value: unknown): GeneratedPedagogicalContent {
+function parseGeneratedPedagogicalItem(value: unknown): GeneratedPedagogicalContent {
   if (!isRecord(value)) {
     throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
   }
@@ -110,42 +119,57 @@ function parseGeneratedPedagogicalContent(value: unknown): GeneratedPedagogicalC
   }
 
   return {
-    suggestedDistributionIndex: readSuggestedDistributionIndex(value['suggestedDistributionIndex']),
-
+    opportunityKey: readOpportunityKey(value['opportunityKey']),
     integrationSuggestion: readGeneratedText(value['integrationSuggestion']),
-
     learningActivity: readGeneratedText(value['learningActivity']),
-
     studentDigitalAction: readGeneratedText(value['studentDigitalAction']),
-
     productEvidence: readGeneratedText(value['productEvidence']),
-
     assessmentSuggestion: readGeneratedText(value['assessmentSuggestion']),
-
     rationale: readGeneratedText(value['rationale']),
   };
 }
 
-function resolveSuggestedTarget(
-  suggestedDistributionIndex: number | null,
-  distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[],
-): EducationPlanPedagogicalSuggestionTarget | null {
-  if (suggestedDistributionIndex === null || suggestedDistributionIndex < 0) {
-    return null;
+function parseGeneratedPedagogicalBatch(
+  value: unknown,
+  expectedKeys: readonly string[],
+): ReadonlyMap<string, GeneratedPedagogicalContent> {
+  if (!isRecord(value)) {
+    throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
   }
 
-  return (
-    distributionTargets.find(
-      (target) => target.distributionIndex === suggestedDistributionIndex,
-    ) ?? null
-  );
+  const keys = Object.keys(value);
+
+  if (keys.length !== 1 || keys[0] !== 'items' || !Array.isArray(value['items'])) {
+    throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+  }
+
+  if (value['items'].length !== expectedKeys.length) {
+    throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+  }
+
+  const expected = new Set(expectedKeys);
+  const parsed = new Map<string, GeneratedPedagogicalContent>();
+
+  for (const item of value['items']) {
+    const content = parseGeneratedPedagogicalItem(item);
+
+    if (!expected.has(content.opportunityKey) || parsed.has(content.opportunityKey)) {
+      throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+    }
+
+    parsed.set(content.opportunityKey, content);
+  }
+
+  for (const key of expectedKeys) {
+    if (!parsed.has(key)) {
+      throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+    }
+  }
+
+  return parsed;
 }
 
-function validateRetrievalContext(
-  input: EducationPlanPedagogicalSuggestionInput,
-): EducationPlanDigitalCompetencySuggestionResult {
-  const retrievalResult = input.retrievalResult;
-
+function validateContext(input: EducationPlanPedagogicalSuggestionInput): void {
   const expectedGradeBand =
     input.gradeLevel >= 6 && input.gradeLevel <= 7
       ? '6-7'
@@ -159,21 +183,67 @@ function validateRetrievalContext(
   if (
     expectedGradeBand === null ||
     expectedProficiencyLevel === null ||
-    retrievalResult.gradeBand !== expectedGradeBand ||
-    retrievalResult.proficiencyLevel !== expectedProficiencyLevel
+    input.gradeBand !== expectedGradeBand ||
+    input.proficiencyLevel !== expectedProficiencyLevel
   ) {
     throw new EducationPlanPedagogicalSuggestionContextInvalidError();
   }
 
-  if (retrievalResult.status === 'INSUFFICIENT_BASIS' && retrievalResult.candidates.length !== 0) {
-    throw new EducationPlanPedagogicalSuggestionContextInvalidError();
+  for (const opportunity of input.opportunities) {
+    if (
+      opportunity.target.kind !== 'PL3_DISTRIBUTION' ||
+      !Number.isSafeInteger(opportunity.target.distributionIndex) ||
+      opportunity.target.distributionIndex < 0 ||
+      opportunity.target.lessonNameSnapshot.trim().length === 0 ||
+      opportunity.digitalCompetencyComponentId.trim().length === 0 ||
+      opportunity.subjectRequirementRefs.length === 0 ||
+      opportunity.subjectRequirementRefs.some((value) => value.trim().length === 0)
+    ) {
+      throw new EducationPlanPedagogicalSuggestionContextInvalidError();
+    }
+  }
+}
+
+function selectOpportunities(
+  opportunities: readonly EducationPlanDigitalCompetencyLessonOpportunity[],
+): readonly EducationPlanDigitalCompetencyLessonOpportunity[] {
+  const countByDistributionIndex = new Map<number, number>();
+  const selected: EducationPlanDigitalCompetencyLessonOpportunity[] = [];
+
+  for (const opportunity of opportunities) {
+    const distributionIndex = opportunity.target.distributionIndex;
+    const current = countByDistributionIndex.get(distributionIndex) ?? 0;
+
+    if (current >= maximumAiOpportunitiesPerLesson) {
+      continue;
+    }
+
+    countByDistributionIndex.set(distributionIndex, current + 1);
+    selected.push(opportunity);
   }
 
-  if (retrievalResult.status === 'CANDIDATES_FOUND' && retrievalResult.candidates.length === 0) {
-    throw new EducationPlanPedagogicalSuggestionContextInvalidError();
+  return selected;
+}
+
+function buildGeneratorOpportunities(
+  opportunities: readonly EducationPlanDigitalCompetencyLessonOpportunity[],
+): readonly PedagogicalSuggestionGeneratorOpportunityInput[] {
+  return opportunities.map((opportunity, index) => ({
+    opportunityKey: `opp-${index}`,
+    target: opportunity.target,
+    subjectRequirementRefs: opportunity.subjectRequirementRefs,
+    candidate: opportunity.candidate,
+  }));
+}
+
+function sliceIntoBatches<T>(values: readonly T[], size: number): readonly (readonly T[])[] {
+  const batches: T[][] = [];
+
+  for (let index = 0; index < values.length; index += size) {
+    batches.push(values.slice(index, index + size));
   }
 
-  return retrievalResult;
+  return batches;
 }
 
 export class EducationPlanPedagogicalSuggestionService {
@@ -182,79 +252,79 @@ export class EducationPlanPedagogicalSuggestionService {
   async generate(
     input: EducationPlanPedagogicalSuggestionInput,
   ): Promise<EducationPlanPedagogicalSuggestionResult> {
-    const retrievalResult = validateRetrievalContext(input);
+    validateContext(input);
 
-    if (retrievalResult.status === 'INSUFFICIENT_BASIS') {
+    const selectedOpportunities = selectOpportunities(input.opportunities);
+
+    if (selectedOpportunities.length === 0) {
       return {
         status: 'INSUFFICIENT_BASIS',
-
-        frameworkVersion: retrievalResult.frameworkVersion,
-
-        gradeBand: retrievalResult.gradeBand,
-
-        proficiencyLevel: retrievalResult.proficiencyLevel,
-
-        mappingRules: retrievalResult.mappingRules,
-
+        frameworkVersion: input.frameworkVersion,
+        gradeBand: input.gradeBand,
+        proficiencyLevel: input.proficiencyLevel,
+        mappingRules: input.mappingRules,
         suggestions: [],
       };
     }
 
-    const selectedCandidates = retrievalResult.candidates.slice(0, maximumGeneratedSuggestions);
+    const generatorOpportunities = buildGeneratorOpportunities(selectedOpportunities);
+    const generatedByKey = new Map<string, GeneratedPedagogicalContent>();
 
-    const suggestions: EducationPlanPedagogicalSuggestion[] = await Promise.all(
-      selectedCandidates.map(async (candidate) => {
-        const generatorInput: PedagogicalSuggestionGeneratorInput = {
-          subjectName: input.subjectName,
+    for (const batch of sliceIntoBatches(generatorOpportunities, providerBatchSize)) {
+      const generatorInput: PedagogicalSuggestionGeneratorInput = {
+        subjectName: input.subjectName,
+        gradeLevel: input.gradeLevel,
+        conditions: input.conditions,
+        frameworkVersion: input.frameworkVersion,
+        mappingRules: input.mappingRules,
+        opportunities: batch,
+      };
 
-          gradeLevel: input.gradeLevel,
+      const expectedKeys = batch.map((item) => item.opportunityKey);
+      const generatedBatch = parseGeneratedPedagogicalBatch(
+        await this.generator.generate(generatorInput),
+        expectedKeys,
+      );
 
-          contentText: input.contentText,
+      for (const [key, value] of generatedBatch) {
+        if (generatedByKey.has(key)) {
+          throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+        }
 
-          conditions: input.conditions,
+        generatedByKey.set(key, value);
+      }
+    }
 
-          frameworkVersion: retrievalResult.frameworkVersion,
+    const suggestions: EducationPlanPedagogicalSuggestion[] = selectedOpportunities.map(
+      (opportunity, index) => {
+        const key = `opp-${index}`;
+        const generated = generatedByKey.get(key);
 
-          mappingRules: retrievalResult.mappingRules,
-
-          candidate,
-
-          distributionTargets: input.distributionTargets,
-        };
-
-        const generated = parseGeneratedPedagogicalContent(
-          await this.generator.generate(generatorInput),
-        );
-
-        const {
-          suggestedDistributionIndex,
-          ...pedagogicalContent
-        } = generated;
+        if (generated === undefined) {
+          throw new EducationPlanPedagogicalSuggestionGenerationInvalidError();
+        }
 
         return {
-          candidate,
-
-          suggestedTarget: resolveSuggestedTarget(
-            suggestedDistributionIndex,
-            input.distributionTargets,
-          ),
-
-          ...pedagogicalContent,
+          candidate: opportunity.candidate,
+          digitalCompetencyComponentId: opportunity.digitalCompetencyComponentId,
+          subjectRequirementRefs: opportunity.subjectRequirementRefs,
+          suggestedTarget: opportunity.target,
+          integrationSuggestion: generated.integrationSuggestion,
+          learningActivity: generated.learningActivity,
+          studentDigitalAction: generated.studentDigitalAction,
+          productEvidence: generated.productEvidence,
+          assessmentSuggestion: generated.assessmentSuggestion,
+          rationale: generated.rationale,
         };
-      }),
+      },
     );
 
     return {
       status: 'SUGGESTIONS_GENERATED',
-
-      frameworkVersion: retrievalResult.frameworkVersion,
-
-      gradeBand: retrievalResult.gradeBand,
-
-      proficiencyLevel: retrievalResult.proficiencyLevel,
-
-      mappingRules: retrievalResult.mappingRules,
-
+      frameworkVersion: input.frameworkVersion,
+      gradeBand: input.gradeBand,
+      proficiencyLevel: input.proficiencyLevel,
+      mappingRules: input.mappingRules,
       suggestions,
     };
   }

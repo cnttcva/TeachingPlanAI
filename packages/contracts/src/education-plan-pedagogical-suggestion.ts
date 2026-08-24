@@ -19,6 +19,10 @@ export type EducationPlanPedagogicalSuggestionTarget =
 export interface EducationPlanPedagogicalSuggestion {
   readonly candidate: EducationPlanDigitalCompetencyComponentCandidate;
 
+  readonly digitalCompetencyComponentId?: string;
+
+  readonly subjectRequirementRefs?: readonly string[];
+
   readonly suggestedTarget: EducationPlanPedagogicalSuggestionTarget | null;
 
   readonly integrationSuggestion: string;

@@ -1,7 +1,7 @@
 import type {
   EducationPlanConditions,
   EducationPlanDigitalCompetencyComponentCandidate,
-  EducationPlanDigitalCompetencySuggestionResult,
+  EducationPlanDigitalCompetencyLessonOpportunity,
 } from '@teaching-plan-ai/contracts';
 
 import {
@@ -50,255 +50,234 @@ const candidate: EducationPlanDigitalCompetencyComponentCandidate = {
   ],
 };
 
-function makeCandidateResult(): EducationPlanDigitalCompetencySuggestionResult {
+function makeOpportunity(
+  distributionIndex: number,
+  componentNumber: number,
+): EducationPlanDigitalCompetencyLessonOpportunity {
   return {
-    status: 'CANDIDATES_FOUND',
-    frameworkVersion: '1.0',
-    gradeBand: '6-7',
-    proficiencyLevel: 'TC1',
-    mappingRules: [
-      'Học sinh phải trực tiếp thực hiện hành động số.',
-      'Giáo viên phải duyệt trước khi xuất.',
-    ],
-    candidates: [candidate],
+    target: {
+      kind: 'PL3_DISTRIBUTION',
+      distributionIndex,
+      lessonNameSnapshot: `Bài ${distributionIndex + 1}`,
+    },
+    digitalCompetencyComponentId: `10000000-0000-4000-8000-${String(componentNumber).padStart(12, '0')}`,
+    subjectRequirementRefs: [`REQ-${distributionIndex}-${componentNumber}`],
+    candidate: {
+      ...candidate,
+      componentCode: `1.${componentNumber}`,
+      componentName: `Thành phần ${componentNumber}`,
+      score: 100 - componentNumber,
+    },
   };
 }
 
-function makeInsufficientResult(): EducationPlanDigitalCompetencySuggestionResult {
+function makeGeneratedItem(opportunityKey: string) {
   return {
-    status: 'INSUFFICIENT_BASIS',
-    frameworkVersion: '1.0',
-    gradeBand: '6-7',
-    proficiencyLevel: 'TC1',
-    mappingRules: ['Không đủ căn cứ thì không gán mã.'],
-    candidates: [],
-  };
-}
-
-const distributionTargets = [
-  {
-    kind: 'PL3_DISTRIBUTION' as const,
-    distributionIndex: 0,
-    lessonNameSnapshot: 'Bài 1. Khởi động',
-  },
-  {
-    kind: 'PL3_DISTRIBUTION' as const,
-    distributionIndex: 1,
-    lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
-  },
-];
-
-function makeGeneratedContent() {
-  return {
-    suggestedDistributionIndex: 1,
-    integrationSuggestion: 'Tích hợp hoạt động tìm kiếm thông tin vào nhiệm vụ học tập của bài.',
-    learningActivity: 'Học sinh làm việc theo nhóm, xác định từ khóa và tìm các nguồn phù hợp.',
-    studentDigitalAction: 'Học sinh trực tiếp nhập từ khóa, xem kết quả và lọc thông tin.',
-    productEvidence: 'Bảng tổng hợp nguồn thông tin và lý do lựa chọn của từng nhóm.',
-    assessmentSuggestion:
-      'Đánh giá mức độ phù hợp của từ khóa, nguồn và căn cứ lựa chọn thông tin.',
-    rationale: 'Hoạt động tạo ra hành động số trực tiếp và sản phẩm quan sát được của học sinh.',
+    opportunityKey,
+    integrationSuggestion: `Tích hợp ${opportunityKey}.`,
+    learningActivity: `Hoạt động ${opportunityKey}.`,
+    studentDigitalAction: `Hành động số ${opportunityKey}.`,
+    productEvidence: `Minh chứng ${opportunityKey}.`,
+    assessmentSuggestion: `Đánh giá ${opportunityKey}.`,
+    rationale: `Lý do ${opportunityKey}.`,
   };
 }
 
 class FakePedagogicalSuggestionGenerator implements PedagogicalSuggestionGenerator {
   readonly inputs: PedagogicalSuggestionGeneratorInput[] = [];
 
-  constructor(private readonly outputs: unknown[]) {}
+  constructor(
+    private readonly responder: (input: PedagogicalSuggestionGeneratorInput) => unknown = (
+      input,
+    ) => ({
+      items: input.opportunities.map((opportunity) =>
+        makeGeneratedItem(opportunity.opportunityKey),
+      ),
+    }),
+  ) {}
 
   async generate(input: PedagogicalSuggestionGeneratorInput): Promise<unknown> {
     this.inputs.push(input);
-
-    return this.outputs.shift();
+    return this.responder(input);
   }
 }
 
-class DeferredPedagogicalSuggestionGenerator implements PedagogicalSuggestionGenerator {
-  readonly inputs: PedagogicalSuggestionGeneratorInput[] = [];
-  readonly resolvers: ((value: unknown) => void)[] = [];
-
-  generate(input: PedagogicalSuggestionGeneratorInput): Promise<unknown> {
-    this.inputs.push(input);
-
-    return new Promise((resolve) => {
-      this.resolvers.push(resolve);
-    });
-  }
+function makeInput(opportunities: readonly EducationPlanDigitalCompetencyLessonOpportunity[]) {
+  return {
+    subjectName: 'Tin học',
+    gradeLevel: 6,
+    conditions,
+    frameworkVersion: '1.0' as const,
+    gradeBand: '6-7' as const,
+    proficiencyLevel: 'TC1' as const,
+    mappingRules: ['Học sinh phải trực tiếp thực hiện hành động số.'],
+    opportunities,
+  };
 }
 
 describe('EducationPlanPedagogicalSuggestionService', () => {
-  it('does not call AI when deterministic retrieval has insufficient basis', async () => {
-    const generator = new FakePedagogicalSuggestionGenerator([]);
+  it('does not call AI when there is no deterministic lesson opportunity', async () => {
+    const generator = new FakePedagogicalSuggestionGenerator();
     const service = new EducationPlanPedagogicalSuggestionService(generator);
 
-    const result = await service.generate({
-      subjectName: 'Tin học',
-      gradeLevel: 6,
-      contentText: 'Học sinh đọc câu hỏi và làm bài vào vở.',
-      conditions,
-      retrievalResult: makeInsufficientResult(),
-      distributionTargets,
-    });
+    const result = await service.generate(makeInput([]));
 
     expect(result.status).toBe('INSUFFICIENT_BASIS');
     expect(result.suggestions).toEqual([]);
     expect(generator.inputs).toHaveLength(0);
   });
 
-  it('generates pedagogy for each deterministic candidate without accepting AI competency codes', async () => {
-    const generator = new FakePedagogicalSuggestionGenerator([makeGeneratedContent()]);
+  it('uses fixed deterministic targets and preserves canonical provenance', async () => {
+    const opportunity = makeOpportunity(3, 1);
+    const generator = new FakePedagogicalSuggestionGenerator();
     const service = new EducationPlanPedagogicalSuggestionService(generator);
 
-    const result = await service.generate({
-      subjectName: 'Tin học',
-      gradeLevel: 6,
-      contentText: 'Học sinh trực tiếp sử dụng công cụ tìm kiếm, nhập từ khóa và lọc kết quả.',
-      conditions,
-      retrievalResult: makeCandidateResult(),
-      distributionTargets,
-    });
+    const result = await service.generate(makeInput([opportunity]));
 
     expect(result.status).toBe('SUGGESTIONS_GENERATED');
     expect(result.suggestions).toHaveLength(1);
-    expect(result.suggestions[0]?.candidate).toEqual(candidate);
-    expect(result.suggestions[0]?.suggestedTarget).toEqual(distributionTargets[1]);
+    expect(result.suggestions[0]?.suggestedTarget).toEqual(opportunity.target);
+    expect(result.suggestions[0]?.digitalCompetencyComponentId).toBe(
+      opportunity.digitalCompetencyComponentId,
+    );
+    expect(result.suggestions[0]?.subjectRequirementRefs).toEqual(
+      opportunity.subjectRequirementRefs,
+    );
 
-    expect(result.suggestions[0]).toMatchObject({
-      integrationSuggestion: makeGeneratedContent().integrationSuggestion,
-      learningActivity: makeGeneratedContent().learningActivity,
-      studentDigitalAction: makeGeneratedContent().studentDigitalAction,
-      productEvidence: makeGeneratedContent().productEvidence,
-      assessmentSuggestion: makeGeneratedContent().assessmentSuggestion,
-      rationale: makeGeneratedContent().rationale,
-    });
-
-    expect(generator.inputs).toHaveLength(1);
-    expect(generator.inputs[0]?.candidate).toEqual(candidate);
-    expect(generator.inputs[0]?.mappingRules).toEqual(makeCandidateResult().mappingRules);
-    expect(generator.inputs[0]?.conditions).toEqual(conditions);
-    expect(generator.inputs[0]?.distributionTargets).toEqual(distributionTargets);
+    expect(generator.inputs[0]?.opportunities).toEqual([
+      {
+        opportunityKey: 'opp-0',
+        target: opportunity.target,
+        subjectRequirementRefs: opportunity.subjectRequirementRefs,
+        candidate: opportunity.candidate,
+      },
+    ]);
   });
 
-
-  it('generates only the top deterministic candidate and makes one provider request', async () => {
-    const candidates = Array.from({ length: 5 }, (_, index) => ({
-      ...candidate,
-      componentCode: `1.${index + 1}`,
-      componentName: `Thành phần ${index + 1}`,
-      score: 100 - index,
-    }));
-    const retrievalResult: EducationPlanDigitalCompetencySuggestionResult = {
-      ...makeCandidateResult(),
-      candidates,
-    };
-    const generator = new DeferredPedagogicalSuggestionGenerator();
+  it('keeps at most two AI opportunities per lesson without imposing a whole-plan quota', async () => {
+    const opportunities = [
+      makeOpportunity(0, 1),
+      makeOpportunity(0, 2),
+      makeOpportunity(0, 3),
+      makeOpportunity(1, 4),
+      makeOpportunity(1, 5),
+      makeOpportunity(1, 6),
+      makeOpportunity(2, 7),
+      makeOpportunity(2, 8),
+    ];
+    const generator = new FakePedagogicalSuggestionGenerator();
     const service = new EducationPlanPedagogicalSuggestionService(generator);
 
-    const pending = service.generate({
-      subjectName: 'Tin học',
-      gradeLevel: 6,
-      contentText: 'Học sinh trực tiếp thực hiện nhiệm vụ số.',
-      conditions,
-      retrievalResult,
-      distributionTargets,
-    });
+    const result = await service.generate(makeInput(opportunities));
 
-    await Promise.resolve();
-
+    expect(result.suggestions).toHaveLength(6);
+    expect(result.suggestions.map((item) => item.suggestedTarget?.distributionIndex)).toEqual([
+      0, 0, 1, 1, 2, 2,
+    ]);
     expect(generator.inputs).toHaveLength(1);
-    expect(generator.inputs.map((input) => input.candidate.componentCode)).toEqual(['1.1']);
+    expect(generator.inputs[0]?.opportunities).toHaveLength(6);
+  });
 
-    for (const resolve of generator.resolvers) {
-      resolve(makeGeneratedContent());
+  it('processes every selected opportunity across technical batches without truncation', async () => {
+    const opportunities = [
+      makeOpportunity(0, 1),
+      makeOpportunity(0, 2),
+      makeOpportunity(1, 3),
+      makeOpportunity(1, 4),
+      makeOpportunity(2, 5),
+      makeOpportunity(2, 6),
+      makeOpportunity(3, 7),
+    ];
+    const generator = new FakePedagogicalSuggestionGenerator();
+    const service = new EducationPlanPedagogicalSuggestionService(generator);
+
+    const result = await service.generate(makeInput(opportunities));
+
+    expect(result.suggestions).toHaveLength(7);
+    expect(generator.inputs).toHaveLength(2);
+    expect(generator.inputs[0]?.opportunities).toHaveLength(6);
+    expect(generator.inputs[1]?.opportunities).toHaveLength(1);
+    expect(
+      generator.inputs.flatMap((input) => input.opportunities.map((item) => item.opportunityKey)),
+    ).toEqual(['opp-0', 'opp-1', 'opp-2', 'opp-3', 'opp-4', 'opp-5', 'opp-6']);
+  });
+
+  it('fails closed when provider correlation keys are missing, duplicated, or unknown', async () => {
+    const opportunity = makeOpportunity(0, 1);
+
+    for (const response of [
+      { items: [] },
+      { items: [makeGeneratedItem('opp-0'), makeGeneratedItem('opp-0')] },
+      { items: [makeGeneratedItem('opp-999')] },
+    ]) {
+      const generator = new FakePedagogicalSuggestionGenerator(() => response);
+      const service = new EducationPlanPedagogicalSuggestionService(generator);
+
+      await expect(service.generate(makeInput([opportunity]))).rejects.toBeInstanceOf(
+        EducationPlanPedagogicalSuggestionGenerationInvalidError,
+      );
     }
-
-    const result = await pending;
-
-    expect(result.status).toBe('SUGGESTIONS_GENERATED');
-    expect(result.suggestions).toHaveLength(1);
-    expect(result.suggestions.map((item) => item.candidate.componentCode)).toEqual(['1.1']);
   });
 
-  it('fails closed to no suggested target when provider index is outside PL III distribution', async () => {
-    const generator = new FakePedagogicalSuggestionGenerator([
-      {
-        ...makeGeneratedContent(),
-        suggestedDistributionIndex: 999,
-      },
-    ]);
+  it('rejects provider output that attempts to return competency or target fields', async () => {
+    const opportunity = makeOpportunity(0, 1);
+    const generator = new FakePedagogicalSuggestionGenerator(() => ({
+      items: [
+        {
+          ...makeGeneratedItem('opp-0'),
+          componentCode: '1.9',
+        },
+      ],
+    }));
     const service = new EducationPlanPedagogicalSuggestionService(generator);
 
-    const result = await service.generate({
-      subjectName: 'Tin học',
-      gradeLevel: 6,
-      contentText: 'Học sinh tìm kiếm và lọc thông tin.',
-      conditions,
-      retrievalResult: makeCandidateResult(),
-      distributionTargets,
-    });
-
-    expect(result.status).toBe('SUGGESTIONS_GENERATED');
-    expect(result.suggestions[0]?.suggestedTarget).toBeNull();
-  });
-
-  it('rejects provider output that attempts to return competency codes', async () => {
-    const generator = new FakePedagogicalSuggestionGenerator([
-      {
-        ...makeGeneratedContent(),
-        indicatorCodes: ['1.1.TC1a'],
-      },
-    ]);
-
-    const service = new EducationPlanPedagogicalSuggestionService(generator);
-
-    await expect(
-      service.generate({
-        subjectName: 'Tin học',
-        gradeLevel: 6,
-        contentText: 'Học sinh tìm kiếm và lọc thông tin.',
-        conditions,
-        retrievalResult: makeCandidateResult(),
-        distributionTargets,
-      }),
-    ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionGenerationInvalidError);
+    await expect(service.generate(makeInput([opportunity]))).rejects.toBeInstanceOf(
+      EducationPlanPedagogicalSuggestionGenerationInvalidError,
+    );
   });
 
   it('rejects blank pedagogical fields from the provider', async () => {
-    const generator = new FakePedagogicalSuggestionGenerator([
-      {
-        ...makeGeneratedContent(),
-        studentDigitalAction: '   ',
-      },
-    ]);
-
+    const opportunity = makeOpportunity(0, 1);
+    const generator = new FakePedagogicalSuggestionGenerator(() => ({
+      items: [
+        {
+          ...makeGeneratedItem('opp-0'),
+          studentDigitalAction: '   ',
+        },
+      ],
+    }));
     const service = new EducationPlanPedagogicalSuggestionService(generator);
 
-    await expect(
-      service.generate({
-        subjectName: 'Tin học',
-        gradeLevel: 6,
-        contentText: 'Học sinh tìm kiếm và lọc thông tin.',
-        conditions,
-        retrievalResult: makeCandidateResult(),
-        distributionTargets,
-      }),
-    ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionGenerationInvalidError);
+    await expect(service.generate(makeInput([opportunity]))).rejects.toBeInstanceOf(
+      EducationPlanPedagogicalSuggestionGenerationInvalidError,
+    );
   });
 
-  it('rejects inconsistent grade-band retrieval context before calling AI', async () => {
-    const generator = new FakePedagogicalSuggestionGenerator([makeGeneratedContent()]);
+  it('rejects inconsistent grade-band context before calling AI', async () => {
+    const generator = new FakePedagogicalSuggestionGenerator();
     const service = new EducationPlanPedagogicalSuggestionService(generator);
 
     await expect(
       service.generate({
-        subjectName: 'Tin học',
+        ...makeInput([makeOpportunity(0, 1)]),
         gradeLevel: 8,
-        contentText: 'Học sinh tìm kiếm và lọc thông tin.',
-        conditions,
-        retrievalResult: makeCandidateResult(),
-        distributionTargets,
       }),
     ).rejects.toBeInstanceOf(EducationPlanPedagogicalSuggestionContextInvalidError);
+
+    expect(generator.inputs).toHaveLength(0);
+  });
+
+  it('rejects deterministic opportunities without YCCD provenance before calling AI', async () => {
+    const invalidOpportunity = {
+      ...makeOpportunity(0, 1),
+      subjectRequirementRefs: [],
+    };
+    const generator = new FakePedagogicalSuggestionGenerator();
+    const service = new EducationPlanPedagogicalSuggestionService(generator);
+
+    await expect(service.generate(makeInput([invalidOpportunity]))).rejects.toBeInstanceOf(
+      EducationPlanPedagogicalSuggestionContextInvalidError,
+    );
 
     expect(generator.inputs).toHaveLength(0);
   });

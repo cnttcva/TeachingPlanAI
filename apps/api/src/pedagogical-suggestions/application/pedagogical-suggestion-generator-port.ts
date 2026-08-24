@@ -4,12 +4,20 @@ import type {
   EducationPlanPedagogicalSuggestionTarget,
 } from '@teaching-plan-ai/contracts';
 
+export interface PedagogicalSuggestionGeneratorOpportunityInput {
+  readonly opportunityKey: string;
+
+  readonly target: EducationPlanPedagogicalSuggestionTarget;
+
+  readonly subjectRequirementRefs: readonly string[];
+
+  readonly candidate: EducationPlanDigitalCompetencyComponentCandidate;
+}
+
 export interface PedagogicalSuggestionGeneratorInput {
   readonly subjectName: string;
 
   readonly gradeLevel: number;
-
-  readonly contentText: string;
 
   readonly conditions: EducationPlanConditions;
 
@@ -17,17 +25,16 @@ export interface PedagogicalSuggestionGeneratorInput {
 
   readonly mappingRules: readonly string[];
 
-  readonly candidate: EducationPlanDigitalCompetencyComponentCandidate;
-
-  readonly distributionTargets: readonly EducationPlanPedagogicalSuggestionTarget[];
+  readonly opportunities: readonly PedagogicalSuggestionGeneratorOpportunityInput[];
 }
 
 export interface PedagogicalSuggestionGenerator {
   /**
    * Provider output intentionally enters the application layer as unknown.
    *
-   * The application service validates the exact allowed pedagogical fields.
-   * Competency codes are never accepted from the AI provider.
+   * The application service validates correlation keys and the exact allowed
+   * pedagogical fields. Lesson targets, competency identity, and YCCD provenance
+   * are deterministic inputs and are never accepted from the AI provider.
    */
   generate(input: PedagogicalSuggestionGeneratorInput): Promise<unknown>;
 }

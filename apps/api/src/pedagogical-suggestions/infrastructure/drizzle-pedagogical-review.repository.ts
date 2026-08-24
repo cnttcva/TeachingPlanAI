@@ -2,6 +2,7 @@ import type {
   EducationPlanDetail,
   EducationPlanDigitalCompetencyComponentCandidate,
   EducationPlanPedagogicalReviewRun,
+  EducationPlanPedagogicalSuggestion,
   EducationPlanPedagogicalSuggestionReview,
   UpdateEducationPlanPedagogicalSuggestionReviewRequest,
 } from '@teaching-plan-ai/contracts';
@@ -28,12 +29,64 @@ import type {
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports -- NestJS dependency injection requires the runtime class.
 import { DatabaseService } from '../../infrastructure/database/database.service';
 
+export const digitalCompetencyReviewProvenanceKey = '__tpaiDigitalCompetencyProvenance';
+
+const digitalCompetencyReviewProvenanceVersion = 'DIGITAL_COMPETENCY_OPPORTUNITY_V1';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function encodeDigitalCompetencyReviewCandidate(
+  suggestion: EducationPlanPedagogicalSuggestion,
+): Record<string, unknown> {
+  if (
+    suggestion.digitalCompetencyComponentId === undefined ||
+    suggestion.digitalCompetencyComponentId.trim().length === 0 ||
+    suggestion.subjectRequirementRefs === undefined ||
+    suggestion.subjectRequirementRefs.length === 0 ||
+    suggestion.subjectRequirementRefs.some((value) => value.trim().length === 0)
+  ) {
+    throw new Error(
+      'Generated Digital Competency review suggestion is missing deterministic provenance.',
+    );
+  }
+
+  return {
+    ...(suggestion.candidate as unknown as Record<string, unknown>),
+    [digitalCompetencyReviewProvenanceKey]: {
+      version: digitalCompetencyReviewProvenanceVersion,
+      digitalCompetencyComponentId: suggestion.digitalCompetencyComponentId,
+      subjectRequirementRefs: [...suggestion.subjectRequirementRefs],
+    },
+  };
+}
+
+export function decodeDigitalCompetencyReviewCandidate(
+  value: unknown,
+): EducationPlanDigitalCompetencyComponentCandidate {
+  if (!isRecord(value)) {
+    return value as EducationPlanDigitalCompetencyComponentCandidate;
+  }
+
+  const provenance = value[digitalCompetencyReviewProvenanceKey];
+
+  if (!isRecord(provenance) || provenance['version'] !== digitalCompetencyReviewProvenanceVersion) {
+    return value as unknown as EducationPlanDigitalCompetencyComponentCandidate;
+  }
+
+  const candidate = { ...value };
+  delete candidate[digitalCompetencyReviewProvenanceKey];
+
+  return candidate as unknown as EducationPlanDigitalCompetencyComponentCandidate;
+}
+
 function toReviewContract(
   row: DatabaseEducationPlanPedagogicalReview['suggestions'][number],
 ): EducationPlanPedagogicalSuggestionReview {
   return {
     id: row.id,
-    candidate: row.candidate as unknown as EducationPlanDigitalCompetencyComponentCandidate,
+    candidate: decodeDigitalCompetencyReviewCandidate(row.candidate),
     suggestedTarget: row.target,
     target: row.target,
     integrationSuggestion: row.integrationSuggestion,
@@ -162,7 +215,7 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
       proficiencyLevel: input.result.proficiencyLevel,
       mappingRules: input.result.mappingRules,
       suggestions: input.result.suggestions.map((suggestion) => ({
-        candidate: suggestion.candidate as unknown as Record<string, unknown>,
+        candidate: encodeDigitalCompetencyReviewCandidate(suggestion),
         target: suggestion.suggestedTarget,
         integrationSuggestion: suggestion.integrationSuggestion,
         learningActivity: suggestion.learningActivity,
@@ -186,10 +239,10 @@ export class DrizzlePedagogicalReviewRepository implements EducationPlanPedagogi
   async readLatest(
     scope: EducationPlanPedagogicalReviewScope,
   ): Promise<EducationPlanPedagogicalReviewRepositoryRunResult> {
-    const result = await readLatestEducationPlanPedagogicalReview(
-      this.databaseService.database,
-      { ...scope, integrationKind: 'DIGITAL_COMPETENCY' },
-    );
+    const result = await readLatestEducationPlanPedagogicalReview(this.databaseService.database, {
+      ...scope,
+      integrationKind: 'DIGITAL_COMPETENCY',
+    });
 
     if (result.kind !== 'OK') {
       return result;

@@ -67,9 +67,6 @@ const generatorInput: PedagogicalSuggestionGeneratorInput = {
 
   gradeLevel: 6,
 
-  contentText:
-    'Học sinh trực tiếp sử dụng công cụ tìm kiếm, nhập từ khóa và lọc kết quả tìm kiếm theo yêu cầu bài học.',
-
   conditions,
 
   frameworkVersion: '1.0',
@@ -79,39 +76,37 @@ const generatorInput: PedagogicalSuggestionGeneratorInput = {
     'Mỗi mã phải có sản phẩm hoặc minh chứng quan sát được.',
   ],
 
-  candidate,
-
-  distributionTargets: [
+  opportunities: [
     {
-      kind: 'PL3_DISTRIBUTION',
-      distributionIndex: 0,
-      lessonNameSnapshot: 'Bài 1. Khởi động',
-    },
-    {
-      kind: 'PL3_DISTRIBUTION',
-      distributionIndex: 1,
-      lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
+      opportunityKey: 'opp-0',
+      target: {
+        kind: 'PL3_DISTRIBUTION',
+        distributionIndex: 1,
+        lessonNameSnapshot: 'Bài 2. Tìm kiếm thông tin',
+      },
+      subjectRequirementRefs: ['TH6-A1-R1'],
+      candidate,
     },
   ],
 };
 
 const generatedContent = {
-  suggestedDistributionIndex: 1,
-  integrationSuggestion:
-    'Tích hợp nhiệm vụ tìm kiếm và lựa chọn nguồn thông tin vào hoạt động học tập.',
-
-  learningActivity:
-    'Học sinh làm việc theo nhóm để xác định từ khóa, tìm kiếm và đối chiếu các nguồn thông tin.',
-
-  studentDigitalAction:
-    'Học sinh trực tiếp nhập từ khóa, mở kết quả và lọc nguồn phù hợp với nhiệm vụ.',
-
-  productEvidence: 'Bảng ghi từ khóa, nguồn được lựa chọn và lý do lựa chọn của nhóm.',
-
-  assessmentSuggestion: 'Đánh giá tính phù hợp của từ khóa, nguồn thông tin và căn cứ lựa chọn.',
-
-  rationale:
-    'Phương án tạo hành động số trực tiếp và sản phẩm quan sát được trong điều kiện thiết bị dùng chung.',
+  items: [
+    {
+      opportunityKey: 'opp-0',
+      integrationSuggestion:
+        'Tích hợp nhiệm vụ tìm kiếm và lựa chọn nguồn thông tin vào hoạt động học tập.',
+      learningActivity:
+        'Học sinh làm việc theo nhóm để xác định từ khóa, tìm kiếm và đối chiếu các nguồn thông tin.',
+      studentDigitalAction:
+        'Học sinh trực tiếp nhập từ khóa, mở kết quả và lọc nguồn phù hợp với nhiệm vụ.',
+      productEvidence: 'Bảng ghi từ khóa, nguồn được lựa chọn và lý do lựa chọn của nhóm.',
+      assessmentSuggestion:
+        'Đánh giá tính phù hợp của từ khóa, nguồn thông tin và căn cứ lựa chọn.',
+      rationale:
+        'Phương án tạo hành động số trực tiếp và sản phẩm quan sát được trong điều kiện thiết bị dùng chung.',
+    },
+  ],
 };
 
 class FakeGeminiInteractionsClient implements GeminiInteractionsClient {
@@ -127,7 +122,7 @@ class FakeGeminiInteractionsClient implements GeminiInteractionsClient {
 }
 
 describe('GeminiPedagogicalSuggestionGenerator', () => {
-  it('sends one structured-output interaction with six pedagogical fields and one target index', async () => {
+  it('sends one structured batch response schema with correlation key and six pedagogical fields', async () => {
     const client = new FakeGeminiInteractionsClient({
       output_text: JSON.stringify(generatedContent),
     });
@@ -142,36 +137,40 @@ describe('GeminiPedagogicalSuggestionGenerator', () => {
     const request = client.requests[0];
 
     expect(request?.model).toBe('gemini-3.6-flash');
-
     expect(request?.response_format.type).toBe('text');
     expect(request?.response_format.mime_type).toBe('application/json');
+    expect(Object.keys(request?.response_format.schema.properties ?? {})).toEqual(['items']);
 
-    expect(Object.keys(request?.response_format.schema.properties ?? {}).sort()).toEqual(
+    const itemSchema = request?.response_format.schema.properties.items.items;
+
+    expect(Object.keys(itemSchema?.properties ?? {}).sort()).toEqual(
       [
         'assessmentSuggestion',
         'integrationSuggestion',
         'learningActivity',
+        'opportunityKey',
         'productEvidence',
         'rationale',
         'studentDigitalAction',
-        'suggestedDistributionIndex',
       ].sort(),
     );
 
-    expect(request?.response_format.schema.required.sort()).toEqual(
+    expect(itemSchema?.required.sort()).toEqual(
       [
         'assessmentSuggestion',
         'integrationSuggestion',
         'learningActivity',
+        'opportunityKey',
         'productEvidence',
         'rationale',
         'studentDigitalAction',
-        'suggestedDistributionIndex',
       ].sort(),
     );
+
+    expect(itemSchema?.properties).not.toHaveProperty('suggestedDistributionIndex');
   });
 
-  it('places deterministic candidate and mapping context in the Gemini prompt', async () => {
+  it('places only fixed deterministic opportunities and feasibility context in the prompt', async () => {
     const client = new FakeGeminiInteractionsClient({
       output_text: JSON.stringify(generatedContent),
     });
@@ -182,13 +181,18 @@ describe('GeminiPedagogicalSuggestionGenerator', () => {
 
     const prompt = client.requests[0]?.input ?? '';
 
-    expect(prompt).toContain('Không tạo, sửa, thay thế, suy đoán');
+    expect(prompt).toContain('Không lựa chọn bài học đích');
+    expect(prompt).toContain('"opportunityKey": "opp-0"');
     expect(prompt).toContain('"componentCode": "1.1"');
     expect(prompt).toContain('"code": "1.1.TC1b"');
-    expect(prompt).toContain('Học sinh phải trực tiếp thực hiện hành động số.');
-    expect(prompt).toContain('"studentDeviceAccess": "SHARED"');
+    expect(prompt).toContain('"subjectRequirementRefs"');
     expect(prompt).toContain('"distributionIndex": 1');
-    expect(prompt).toContain('Không ghi cứng số bài, STT hoặc tên bài học');
+    expect(prompt).toContain('"studentDeviceAccess": "SHARED"');
+
+    expect(prompt).not.toContain('DANH SÁCH BÀI HỌC ĐÍCH HỢP LỆ');
+    expect(prompt).not.toContain('suggestedDistributionIndex');
+    expect(generatorInput).not.toHaveProperty('contentText');
+    expect(generatorInput).not.toHaveProperty('distributionTargets');
   });
 
   it('rejects an empty Gemini output before it reaches the application validator', async () => {
