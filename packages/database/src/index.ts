@@ -20,6 +20,7 @@ export * from './queries/onboarding/bootstrap-school.js';
 export * from './queries/planning/create-education-plan.js';
 export * from './queries/planning/read-education-plan.js';
 export * from './queries/planning/list-education-plans.js';
+export * from './queries/planning/count-current-finalized-education-plan-lineages.js';
 export * from './queries/planning/update-education-plan-content.js';
 export * from './queries/planning/update-education-plan-conditions.js';
 export * from './queries/planning/update-education-plan-administrative-metadata.js';

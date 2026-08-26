@@ -1,39 +1,60 @@
 import Link from 'next/link';
 
-const overviewMetrics = [
-  {
-    label: 'Kế hoạch giáo dục',
-    value: '0',
-    description: 'Chưa có kế hoạch được tạo',
-    valueClass: 'text-blue-700',
-    iconClass: 'bg-blue-50 text-blue-700',
-    icon: 'KH',
-  },
-  {
-    label: 'Chờ rà soát',
-    value: '0',
-    description: 'Không có hồ sơ tồn đọng',
-    valueClass: 'text-amber-700',
-    iconClass: 'bg-amber-50 text-amber-700',
-    icon: 'RS',
-  },
-  {
-    label: 'Module dữ liệu',
-    value: '13',
-    description: 'Nguồn dữ liệu đã sẵn sàng',
-    valueClass: 'text-violet-700',
-    iconClass: 'bg-violet-50 text-violet-700',
-    icon: 'DL',
-  },
-  {
-    label: 'Trạng thái hệ thống',
-    value: 'Ổn định',
-    description: 'Sẵn sàng sử dụng',
-    valueClass: 'text-emerald-700',
-    iconClass: 'bg-emerald-50 text-emerald-700',
-    icon: '☑',
-  },
-] as const;
+import {
+  getUpstreamApiUrl,
+  readSessionToken,
+} from '@/features/authentication/authentication-bff';
+
+type UnknownRecord = Record<string, unknown>;
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function readFinalizedEducationPlanCount(value: unknown): number | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  const count = value['finalizedEducationPlanCount'];
+
+  if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
+    return null;
+  }
+
+  return count;
+}
+
+async function readDashboardFinalizedEducationPlanCount(): Promise<number | null> {
+  try {
+    const sessionToken = await readSessionToken();
+
+    if (sessionToken === null) {
+      return null;
+    }
+
+    const response = await fetch(
+      getUpstreamApiUrl('education-plan-dashboard/summary'),
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
+        cache: 'no-store',
+      },
+    );
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const payload: unknown = await response.json().catch(() => null);
+    return readFinalizedEducationPlanCount(payload);
+  } catch {
+    return null;
+  }
+}
 
 const dashboardModules = [
   {
@@ -143,7 +164,51 @@ const workflowSteps = [
   },
 ] as const;
 
-export default function Home() {
+export default async function Home() {
+  const finalizedEducationPlanCount =
+    await readDashboardFinalizedEducationPlanCount();
+
+  const overviewMetrics = [
+    {
+      label: 'Kế hoạch đã chốt',
+      value:
+        finalizedEducationPlanCount === null
+          ? '—'
+          : String(finalizedEducationPlanCount),
+      description:
+        finalizedEducationPlanCount === null
+          ? 'Chưa tải được số liệu'
+          : 'Kế hoạch giáo dục đã chốt trong đơn vị',
+      valueClass: 'text-blue-700',
+      iconClass: 'bg-blue-50 text-blue-700',
+      icon: 'KH',
+    },
+    {
+      label: 'Chờ rà soát',
+      value: '0',
+      description: 'Không có hồ sơ tồn đọng',
+      valueClass: 'text-amber-700',
+      iconClass: 'bg-amber-50 text-amber-700',
+      icon: 'RS',
+    },
+    {
+      label: 'Module dữ liệu',
+      value: '13',
+      description: 'Nguồn dữ liệu đã sẵn sàng',
+      valueClass: 'text-violet-700',
+      iconClass: 'bg-violet-50 text-violet-700',
+      icon: 'DL',
+    },
+    {
+      label: 'Trạng thái hệ thống',
+      value: 'Ổn định',
+      description: 'Sẵn sàng sử dụng',
+      valueClass: 'text-emerald-700',
+      iconClass: 'bg-emerald-50 text-emerald-700',
+      icon: '☑',
+    },
+  ] as const;
+
   return (
     <div className="space-y-5 pb-2">
       <section className="relative overflow-hidden rounded-[30px] border border-blue-100 bg-[linear-gradient(125deg,#ffffff_0%,#f8fbff_46%,#eef5ff_100%)] shadow-[0_24px_70px_rgba(30,64,175,0.08)]">
