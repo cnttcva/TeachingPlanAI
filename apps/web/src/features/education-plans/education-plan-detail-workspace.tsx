@@ -125,6 +125,7 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
   });
 
   const [contentText, setContentText] = useState('');
+  const [administrativeMetadataDirty, setAdministrativeMetadataDirty] = useState(false);
   const [manualEntryOpen, setManualEntryOpen] = useState(false);
 
   const [structuredContentRefreshKey, setStructuredContentRefreshKey] = useState(0);
@@ -139,6 +140,7 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
         }
 
         setContentText(plan.contentText ?? '');
+        setAdministrativeMetadataDirty(false);
 
         setLoadState({
           status: 'ready',
@@ -389,7 +391,9 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
       <EducationPlanAdministrativeMetadataForm
         key={`${plan.id}:${plan.subjectGroupName ?? ''}:${plan.signingPlace ?? ''}:${plan.signingDate ?? ''}`}
         plan={plan}
+        onDirtyChange={setAdministrativeMetadataDirty}
         onUpdated={(updatedPlan) => {
+          setAdministrativeMetadataDirty(false);
           setLoadState({
             status: 'ready',
             plan: updatedPlan,
@@ -416,6 +420,7 @@ export function EducationPlanDetailWorkspace({ planId }: EducationPlanDetailWork
       <EducationPlanPedagogicalSuggestions
         plan={plan}
         hasUnsavedContent={contentText !== (plan.contentText ?? '')}
+        hasUnsavedAdministrativeMetadata={administrativeMetadataDirty}
         onPlanFinalized={(updatedPlan) => {
           setLoadState({
             status: 'ready',

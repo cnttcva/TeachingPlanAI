@@ -13,6 +13,7 @@ import {
 interface EducationPlanAdministrativeMetadataFormProps {
   readonly plan: EducationPlanDetail;
   readonly onUpdated: (plan: EducationPlanDetail) => void;
+  readonly onDirtyChange: (dirty: boolean) => void;
 }
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
@@ -28,6 +29,7 @@ type SubjectGroupOptionsState =
 export function EducationPlanAdministrativeMetadataForm({
   plan,
   onUpdated,
+  onDirtyChange,
 }: EducationPlanAdministrativeMetadataFormProps) {
   const [subjectGroupName, setSubjectGroupName] = useState(plan.subjectGroupName ?? '');
   const [signingPlace, setSigningPlace] = useState(plan.signingPlace ?? '');
@@ -38,7 +40,17 @@ export function EducationPlanAdministrativeMetadataForm({
     useState<SubjectGroupOptionsState>({ status: 'loading' });
 
   const isFinalized = plan.status === 'FINALIZED';
+  const persistedSubjectGroupName = plan.subjectGroupName?.trim() ?? '';
+  const persistedSigningPlace = plan.signingPlace?.trim() ?? '';
+  const persistedSigningDate = plan.signingDate?.trim() ?? '';
+  const hasUnsavedAdministrativeMetadata =
+    subjectGroupName.trim() !== persistedSubjectGroupName ||
+    signingPlace.trim() !== persistedSigningPlace ||
+    signingDate.trim() !== persistedSigningDate;
 
+  useEffect(() => {
+    onDirtyChange(hasUnsavedAdministrativeMetadata);
+  }, [hasUnsavedAdministrativeMetadata, onDirtyChange]);
 
   useEffect(() => {
     let active = true;
@@ -215,6 +227,12 @@ export function EducationPlanAdministrativeMetadataForm({
           />
         </label>
       </div>
+
+      {hasUnsavedAdministrativeMetadata && !isFinalized ? (
+        <p role="status" className="mt-4 text-sm font-semibold text-amber-700">
+          Có thay đổi thông tin hành chính chưa lưu.
+        </p>
+      ) : null}
 
       {saveState === 'saved' ? (
         <p className="mt-4 text-sm font-semibold text-emerald-700">Đã lưu thông tin hành chính.</p>

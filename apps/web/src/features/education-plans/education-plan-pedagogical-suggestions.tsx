@@ -21,6 +21,7 @@ import {
 interface EducationPlanPedagogicalSuggestionsProps {
   readonly plan: EducationPlanDetail;
   readonly hasUnsavedContent: boolean;
+  readonly hasUnsavedAdministrativeMetadata: boolean;
   readonly onPlanFinalized: (plan: EducationPlanDetail) => void;
 }
 
@@ -132,6 +133,7 @@ function ReviewTextarea({
 export function EducationPlanPedagogicalSuggestions({
   plan,
   hasUnsavedContent,
+  hasUnsavedAdministrativeMetadata,
   onPlanFinalized,
 }: EducationPlanPedagogicalSuggestionsProps) {
   const [state, setState] = useState<ReviewState>({ status: 'loading' });
@@ -268,6 +270,16 @@ export function EducationPlanPedagogicalSuggestions({
     prerequisites.push('Nội dung đang có thay đổi chưa lưu.');
   }
 
+  const hasPersistedAdministrativeMetadata =
+    (plan.subjectGroupName?.trim().length ?? 0) > 0 &&
+    (plan.signingPlace?.trim().length ?? 0) > 0 &&
+    (plan.signingDate?.trim().length ?? 0) > 0;
+  const administrativeMetadataFinalizationMessage = hasUnsavedAdministrativeMetadata
+    ? 'Thông tin hành chính có thay đổi chưa lưu. Vui lòng lưu thông tin hành chính trước khi chốt kế hoạch.'
+    : hasPersistedAdministrativeMetadata
+      ? null
+      : 'Cần khai báo và lưu Tổ chuyên môn, địa danh ký và ngày ký trước khi chốt kế hoạch.';
+
   const isFinalized = plan.status === 'FINALIZED';
   const run = state.status === 'ready' ? state.run : null;
   const isStale = !isFinalized && run !== null && run.planRevision !== plan.revision;
@@ -294,14 +306,16 @@ export function EducationPlanPedagogicalSuggestions({
 
   const canGenerate = prerequisites.length === 0 && !isFinalized && busyAction === null;
 
-  const canFinalize =
+  const finalizationRequirementsMet =
     !isFinalized &&
     !hasUnsavedContent &&
+    administrativeMetadataFinalizationMessage === null &&
     run !== null &&
     !isStale &&
     allReviewed &&
-    acceptedTargetsValid &&
-    busyAction === null;
+    acceptedTargetsValid;
+
+  const canFinalize = finalizationRequirementsMet && busyAction === null;
 
   const reviewSuggestions =
     run?.status === 'SUGGESTIONS_GENERATED' ? run.suggestions : [];
@@ -503,6 +517,15 @@ export function EducationPlanPedagogicalSuggestions({
               <li key={item}>{item}</li>
             ))}
           </ul>
+        </div>
+      ) : null}
+
+      {!isFinalized && administrativeMetadataFinalizationMessage !== null ? (
+        <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+          <p className="text-sm font-semibold text-amber-900">Chưa thể chốt kế hoạch</p>
+          <p className="mt-2 text-sm text-amber-800">
+            {administrativeMetadataFinalizationMessage}
+          </p>
         </div>
       ) : null}
 
@@ -831,7 +854,9 @@ export function EducationPlanPedagogicalSuggestions({
         <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
           {allReviewed
             ? acceptedTargetsValid
-              ? 'Tất cả đề xuất đã được giáo viên quyết định và các đề xuất được chấp nhận đã có bài học đích hợp lệ. Có thể chốt Kế hoạch giáo dục.'
+              ? finalizationRequirementsMet
+                ? 'Tất cả đề xuất đã được giáo viên quyết định và các đề xuất được chấp nhận đã có bài học đích hợp lệ. Có thể chốt Kế hoạch giáo dục.'
+                : 'Tất cả đề xuất đã được giáo viên quyết định và các đề xuất được chấp nhận đã có bài học đích hợp lệ. Hãy hoàn tất các điều kiện còn thiếu ở phía trên trước khi chốt kế hoạch.'
               : 'Có đề xuất đã chấp nhận nhưng chưa có bài học đích hợp lệ. Hãy chọn lại bài học và chấp nhận trước khi chốt.'
             : 'Cần chấp nhận hoặc từ chối tất cả đề xuất trước khi chốt Kế hoạch giáo dục.'}
         </div>
